@@ -1,8 +1,7 @@
 # examples — five worked briefs (read by `write` and `plan`, and by `fix` only when a worked shape helps)
 
 Illustrative. Paths, commands and names in angle brackets are placeholders: fill them from the project's own
-`REVIEW.md` and `CLAUDE.md`, never from these examples. Each shows the rough ask, then what it becomes. Every
-Claude Code brief also gets the agentic-tool warning from `SKILL.md`, left out here to keep the shapes short.
+`REVIEW.md` and `CLAUDE.md`, never from these examples. Each shows the rough ask, then what it becomes.
 
 ## 1. One-liner (Claude Code): a small, obvious change
 

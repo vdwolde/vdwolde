@@ -1,7 +1,7 @@
 ---
 name: review-runner
 description: Code reviewer for one lens (performance, security or tests) that may run read-only commands. Dispatched by /code; not for direct use. Use when: /code needs a lens that runs audits, benchmarks or tests.
-tools: Read, Grep, Glob, Bash, LSP, ToolSearch
+tools: Read, Grep, Glob, Bash, PowerShell, LSP, ToolSearch
 omitClaudeMd: true
 hooks:
   Stop:

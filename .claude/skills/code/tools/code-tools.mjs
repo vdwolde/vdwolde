@@ -1493,7 +1493,19 @@ const BASE_BY_PATH = [
   [/auth|login|session|password/i, /^Authentication for personal web apps\b/i],
 ];
 // The sections of the base CLAUDE.md for these lenses and files, whole, plus an index of the ones left out (with their line
-// ranges) so a reviewer can read any of them with Read when its files fall under it.
+// ranges) so a reviewer can read any of them with Read when its files fall under it. A section moved to .claude/docs/ keeps
+// its heading in CLAUDE.md with a summary and a link; the full section of the same title is taken from that file instead.
+function fullSection(baseDir, h, rows) {
+  const stub = rows.slice(h.start, h.end).join('\n').trimEnd();
+  const m = /\]\(\.claude\/docs\/([\w.-]+\.md)\)/.exec(stub);
+  if (!m) return stub;
+  const doc = (readText(path.join(baseDir, '.claude', 'docs', m[1])) || '').split(/\r?\n/);
+  const at = doc.findIndex((l) => l.trim() === `## ${h.title}`);
+  if (at < 0) return stub;
+  let end = doc.findIndex((l, i) => i > at && /^## /.test(l));
+  if (end < 0) end = doc.length;
+  return doc.slice(at, end).join('\n').trimEnd();
+}
 function baseRules(baseFile, lenses, files) {
   const text = readText(baseFile) || '';
   const rows = text.split(/\r?\n/); const heads = [];
@@ -1503,8 +1515,9 @@ function baseRules(baseFile, lenses, files) {
   const docs = lenses.some((l) => ['conventions', 'docs'].includes(l));
   const wanted = (h) => BASE_ALWAYS.test(h.title) || (docs && BASE_DOCS.test(h.title)) || BASE_BY_PATH.some(([pathRe, headRe]) => headRe.test(h.title) && paths.some((p) => pathRe.test(p)));
   const take = heads.filter(wanted); const left = heads.filter((h) => !wanted(h));
+  const baseDir = path.dirname(baseFile);
   return {
-    text: take.map((h) => rows.slice(h.start, h.end).join('\n').trimEnd()).join('\n\n'),
+    text: take.map((h) => fullSection(baseDir, h, rows)).join('\n\n'),
     left: left.map((h) => `${h.title} (lines ${h.start + 1}-${h.end})`),
   };
 }
@@ -1855,7 +1868,7 @@ function cmdRunPrep(root, args) {
   if (got.domains) out.push('domain candidates (confirm each against the boundary it names, then `run save shared --append` the line `Domain files: <ids>` and one `Excluded: <id> — <reason>` per rejected candidate):', ...got.domains.split('\n').slice(0, 14).map((l) => `  ${l}`));
   const trust = (got.entrypoints || '').split('\n').filter((l) => /public route|webhook route/.test(l));
   if (trust.length) out.push('trust leads:', ...trust.slice(0, 8).map((l) => `  ${l.trim()}`));
-  out.push('still yours: the fast gates (parallel Bash calls, with a time limit), and for security a three-line trust-boundary sketch; save both with `run save shared --append` under `## all` or `## <lens>` headings');
+  out.push('still yours: the fast gates (parallel shell calls, with a time limit), and for security a three-line trust-boundary sketch; save both with `run save shared --append` under `## all` or `## <lens>` headings');
   return out.join('\n');
 }
 
@@ -2523,7 +2536,9 @@ function selfTest() {
         try {
           fs.mkdirSync(path.join(b, 'Projects', 'X'), { recursive: true }); fs.mkdirSync(path.join(b, '.claude'), { recursive: true });
           fs.writeFileSync(path.join(b, '.claude', 'projects.json'), '{}');
-          fs.writeFileSync(path.join(b, 'CLAUDE.md'), '# Base\n\n## Hard rules — start here\nHR-TEXT\n\n## Docs-first\nDOCS-TEXT\n\n## Windows dev-machine hygiene\nWIN-TEXT\n\n## Syncing two machines\nSYNC-TEXT\n');
+          fs.writeFileSync(path.join(b, 'CLAUDE.md'), '# Base\n\n## Hard rules — start here\nHR-TEXT\n\n## Docs-first\nDOCS-TEXT\n\n## Windows dev-machine hygiene\nWIN-STUB, see [windows.md](.claude/docs/windows.md)\n\n## Syncing two machines\nSYNC-TEXT\n');
+          fs.mkdirSync(path.join(b, '.claude', 'docs'), { recursive: true });
+          fs.writeFileSync(path.join(b, '.claude', 'docs', 'windows.md'), '# W\n\n## One-click launchers\nLAUNCH-TEXT\n\n## Windows dev-machine hygiene\nWIN-TEXT\n');
           fs.writeFileSync(path.join(b, 'Projects', 'X', 'CLAUDE.md'), '# X\nPROJECT-TEXT\n');
           const proj = path.join(b, 'Projects', 'X');
           const rules = (root, lenses, files) => inlineRules(root, b, {}, lenses, { files: files.map((file) => ({ file })), shared: false, langs: false }).join('\n');
@@ -2532,6 +2547,7 @@ function selfTest() {
           assert.match(c, /NOT inlined[^\n]*Docs-first \(lines \d+-\d+\)[^\n]*Windows dev-machine hygiene \(lines/, 'what was left out is listed with its line range');
           assert.match(rules(proj, ['conventions'], ['src/a.js']), /DOCS-TEXT/); assert.doesNotMatch(rules(proj, ['conventions'], ['src/a.js']), /WIN-TEXT/);
           assert.match(rules(proj, ['correctness'], ['tools/run.ps1']), /WIN-TEXT/, 'a PowerShell file brings the Windows rules');
+          assert.doesNotMatch(rules(proj, ['correctness'], ['tools/run.ps1']), /WIN-STUB|LAUNCH-TEXT/, 'a moved section is taken whole from its docs file, and only that section');
           assert.match(rules(proj, ['security'], ['projects.json']), /SYNC-TEXT/);
           const self = rules(b, ['correctness'], ['src/a.js']);
           assert.match(self, /also the Development Base rules/); assert.equal((self.match(/HR-TEXT/g) || []).length, 1, 'the base is not inlined twice');

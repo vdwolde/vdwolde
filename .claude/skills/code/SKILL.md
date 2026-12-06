@@ -82,7 +82,7 @@ only what is missing.
   each brief carries the ones for the stacks of its own shard's files. Skip `prep` on a resume when `run status`
   lists `prep` among the artifacts.
 - **Gates are yours.** `gates` lists the project's own commands (`.claude/REVIEW.md` first). Run the **fast** ones
-  the mode needs (lint, format check, typecheck; tests too when fast) **as parallel Bash calls in one message, with
+  the mode needs (lint, format check, typecheck; tests too when fast) **as parallel shell calls in one message, with
   a time limit, keeping only the first failing lines**, and report each as `pass` / `fail` / `unavailable` /
   `blocked`. A gate that did not run did not pass. Ask before a slow one on a large repo. Use trusted host
   processes (`uvx ruff`, `npx`, `dotnet`); `yarn` and `pnpm` are not installed. Never run a command that writes.

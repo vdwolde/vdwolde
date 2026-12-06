@@ -85,8 +85,8 @@ Report at milestones and whenever a Stop Condition is hit: what changed, and whe
 ```
 
 The Stop Conditions mirror the list in `Development Base/CLAUDE.md` § Stop and ask before. Drop the review-pass
-line only for a brief aimed at a repo outside this base. Append the agentic-tool warning from `SKILL.md`. For
-file-heavy investigation, say it can be handed to a subagent so it stays out of the main context.
+line only for a brief aimed at a repo outside this base. For file-heavy investigation, say it can be handed to a
+subagent so it stays out of the main context.
 
 **Machine notes.** If the brief makes Claude Code run commands, add these lines so the first command does not
 fail (from `Development Base/CLAUDE.md` § Windows dev-machine hygiene):

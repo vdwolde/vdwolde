@@ -54,8 +54,7 @@ An attended brief can lean on a question being asked. This one cannot, so it car
 ## Output
 
 The brief in the Task Brief shape from [write.md](write.md), with the items above covered in its fields
-(Stop Conditions carry the forbidden list; Progress becomes the output and failure report), and the agentic-tool
-warning. Then a short note, at most three lines:
+(Stop Conditions carry the forbidden list; Progress becomes the output and failure report). Then a short note, at most three lines:
 
 ```text
 Before you schedule it: run it once by hand in report-only mode and read the output.

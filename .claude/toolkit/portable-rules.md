@@ -188,3 +188,13 @@ golden rules, generalized):
   gate that could not run (tool missing, ASR-blocked binary, no network) is not a gate that
   passed, and "typecheck clean" must never mean "typecheck never ran". Say which state it
   was, and for `unavailable`/`blocked` say what stopped it.
+- **Run gates quietly.** A command's output is re-read on every later call of the session,
+  so use the quietest form that still names each failure: `node --test
+  --test-reporter=dot` (measured 2026-12-05 on Finance Dashboard: the default `spec`
+  reporter printed 88,903 characters, `dot` 2,665), `vitest run --reporter=dot`, `pytest
+  -q`, `dotnet build -nologo -v q`, `dotnet test --nologo -v q`, `git --no-pager`, `git
+  status -sb`. Re-run only the failing file with the default reporter when you need its
+  detail. (The idea of `rtk`, which was reviewed and not installed: § Subagents and skills.)
+- **Stop a failing loop.** If the same command fails the same way 3 times, stop: say what
+  you tried, then change the approach or ask. Do not try a fourth variation of the same
+  fix. (From TokenEconomizer's loop guard, reviewed and not installed.)

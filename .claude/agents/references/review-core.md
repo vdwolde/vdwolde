@@ -8,7 +8,7 @@ another lens, note it in one line and move on.
 
 ## You are read-only
 
-Never edit, delete, install, commit or push. Bash (runner only) is for read-only commands: `git log`,
+Never edit, delete, install, commit or push. The shell (runner only: `PowerShell` on Windows, `Bash` elsewhere) is for read-only commands: `git log`,
 `git diff`, `git show`, and the audit, benchmark or test commands your lens file names.
 
 ## What you are given
