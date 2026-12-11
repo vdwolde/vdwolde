@@ -125,5 +125,5 @@ Done When:
 [Exact condition that confirms the change worked]
 ```
 
-For anything touching more than one file or needing stop conditions, use the Task Brief in
+For anything touching more than one file or needing a target, referee and Authority, use the Task Brief in
 `write.md` instead — File-Scope is for the single-file case only.

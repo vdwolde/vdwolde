@@ -1,6 +1,6 @@
 ---
 name: prompt
-description: Turns a rough idea into a ready-to-paste prompt or brief, in six modes — write (a new brief or prompt, in three sizes), fix (diagnose a prompt that gave bad output), adapt (move a prompt between targets), plan (split a big task into ordered briefs), agent (a subagent, skill, system prompt or CLAUDE.md rule) and unattended (a brief for a routine, loop or headless run). Targets are Claude Code and Claude chat/API; runs only when asked for a prompt or brief. Use when: write me a prompt, write a Claude Code brief, fix this prompt, adapt this prompt, split this into briefs, write a subagent, brief for a scheduled run.
+description: Turns a rough idea into a ready-to-paste prompt or brief, raised to a 10x-100x target on the same axis, pinned to a hard invariant and ended only by a proven floor. Six modes: write (three sizes), fix (repair a prompt that gave bad output), adapt (move a prompt between targets), plan (split a big task into ordered briefs), agent (a subagent, skill, system prompt or CLAUDE.md rule), unattended (a routine, loop or headless run). Targets: Claude Code and Claude chat/API. Use when: write me a prompt, fix this prompt, adapt this prompt, split this into briefs, write a subagent, brief for a scheduled run, be delusional, 100x this.
 ---
 
 # /prompt
@@ -10,6 +10,16 @@ general prompt-engineering reference: it produces what the mode names, ready to 
 into Claude chat/API. Forked and trimmed from the third-party `prompt-master` skill (MIT, nidhinjs); see
 `~/Development/Development Base/.claude/TOOLING.md` for the harvest note and `LICENSE` for attribution. `/prompt help` prints the mode
 table below and stops.
+
+**Every prompt is raised.** In every mode, the output asks for an order-of-magnitude target on the axis the user
+already named (10x to 100x on a number, half of something gone, every case instead of one, every hidden rule
+proven), pinned to an invariant that does not move, judged by a referee frozen before the first change, and
+ended only by the target or a proven floor: no proof, no floor, no stopping. Claude Code briefs run as missions:
+the main session orchestrates on Opus at high effort, Sonnet subagents at medium effort implement, analyse and
+verify, and Haiku subagents at medium effort discover and fetch. They work on the current branch and make every
+change without stopping to ask. How to raise a prompt: [delusional.md](references/delusional.md). The rules the
+run itself follows: [mission-protocol.md](references/mission-protocol.md), which briefs cite instead of copying.
+The user opts out per request with "tame".
 
 ## Step 1 — Pick the mode
 
@@ -34,7 +44,7 @@ response, so there is nothing to lose. `/prompt resume` continues the latest ope
 
 **Other skills own other jobs.** The `prompt-optimizer` account skill is a general, Dutch-language method for
 any AI system; use it when the user wants that method or a target outside Claude. `/prompt` is for Claude Code
-and Claude chat/API and follows this base's brief format (scope lock, stop conditions, real gate commands).
+and Claude chat/API and follows this base's brief format (scope lock, raised target, frozen referee, proven floor, real gate commands).
 
 ## Hard rules
 
@@ -42,6 +52,9 @@ and Claude chat/API and follows this base's brief format (scope lock, stop condi
   `agent` target Claude Code; an `agent` for a skill or subagent file has no other target to confirm.
 - Never ask more than 3 clarifying questions in total, across the whole run.
 - Do not discuss prompt-engineering theory or name template or framework names in the output.
+- Never output a prompt without the raise (Step A of [delusional.md](references/delusional.md)) unless the user
+  said "tame". The raise changes the target, never the scope: no added feature, dashboard or side quest.
+- Never invent a baseline number. Write `measure in Phase 0` when it is not known.
 - Do not pad the output with explanations the user did not request.
 - Build one prompt at a time, ready to paste. **`plan` is the one exception:** it returns an ordered set.
 - Never add Tree of Thought, Graph of Thought, Mixture of Experts, Universal Self-Consistency or prompt
@@ -50,7 +63,7 @@ and Claude chat/API and follows this base's brief format (scope lock, stop condi
 
 ## Step 2 — Establish the target. Never assume it.
 
-- **Claude Code**: agentic, runs tools, edits files. Needs scope locks and stop conditions.
+- **Claude Code**: agentic, runs tools, edits files. Needs a scope lock, an Authority section and the protocol pointer.
 - **Claude chat/API**: a single conversational turn. Needs an explicit output format, length and structure.
 
 If the user did not name one, ask (`AskUserQuestion`, the two options plus `Other`). If the user names a tool
@@ -72,20 +85,28 @@ for another tool can be the *input* to `adapt`; the output is always one of the 
 
 1. The copyable block (for `plan`, the briefs in run order).
 2. One plain line: `Target: <Claude Code | Claude chat/API> · Optimized: <what and why>`.
-3. A 1–2 line setup note, only if the text genuinely needs one before pasting.
+3. One plain line: `Raised: <today's ask> -> <target> · Lever: <lever> · Floor: <experiment, or "binary">`.
+4. A 1–2 line setup note, only if the text genuinely needs one before pasting. A Claude Code Standard or Full
+   brief always gets one: start the session on Opus at high effort (`/model`); delete the commit line in
+   Authority if you do not want local commits.
 
 ## Before delivering, verify
 
 1. Is the target correct and is the text shaped for it?
-2. Are the critical constraints (scope, stop conditions, acceptance criteria) near the top, not buried?
+2. Are the critical constraints (target, invariant, scope, Authority, gates) near the top, not buried?
 3. Is each instruction in plain words at its real strength, with the reason beside any hard constraint?
 4. Is every banned technique out, unless asked for?
 5. Would it work on the first attempt, with zero re-prompts? If a placeholder remains, is it marked
    `[PLACEHOLDER]` and named in the setup note?
+6. Is the target raised on the same axis, with an invariant, a frozen referee, a floor experiment (or a binary
+   target) and a first slice? Does a Claude Code brief cite the protocol instead of copying it, and does no
+   ambition pattern (35 to 45 in `patterns.md`) remain?
 
 ## Reference files
 
-Read only what the mode needs: [templates.md](references/templates.md) (RTF, Chain of Thought, Few-Shot,
-File-Scope shapes), [patterns.md](references/patterns.md) (the 34 failure patterns, used by `fix`),
-[examples.md](references/examples.md) (five worked briefs, used by `write` and `plan`) and
+Read only what the mode needs: [delusional.md](references/delusional.md) (every mode: the raise and the
+blocks a prompt carries), [mission-protocol.md](references/mission-protocol.md) (the run-time rules a brief
+cites; read it when a brief needs a detail from it), [templates.md](references/templates.md) (RTF, Chain of Thought, Few-Shot,
+File-Scope shapes), [patterns.md](references/patterns.md) (the 45 failure patterns, used by `fix`),
+[examples.md](references/examples.md) (six worked briefs, used by `write` and `plan`) and
 [skeletons.md](references/skeletons.md) (empty shapes for the `agent` mode).

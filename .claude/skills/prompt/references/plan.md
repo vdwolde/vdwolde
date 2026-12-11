@@ -12,7 +12,11 @@ of the job: a brief that failed or changed an assumption, and the rest of the pl
 2. **Cut by disjoint scope, not by topic.** Each brief owns a set of files that no other brief touches. Build
    the ownership matrix (below) and fix every file that has two owners: give it one owner and make the other
    brief read it only, or merge the two briefs. If two parts cannot be separated, they are one brief.
-3. **Contract first.** If two briefs share an interface (a type, an API shape, a schema, a file format, a
+3. **Ground truth first.** Raise the target with [delusional.md](delusional.md) Step A; each target becomes a
+   track. **Brief 0** is the ground truth: Phase 0 of [mission-protocol.md](mission-protocol.md) (baselines,
+   the referee, the floor experiments, the holdout split), frozen for every later brief. The referee row of
+   the ownership matrix belongs to the orchestrator only: no brief writes it. **Contract first** as well: if
+   two briefs share an interface (a type, an API shape, a schema, a file format, a
    function signature), write **Brief 0** that produces only that contract (the types, the schema, a stub),
    and make every brief that uses it depend on Brief 0. After wave 0 the contract is frozen: a later brief
    that wants to change it stops and asks, and the plan is re-planned.
@@ -34,9 +38,11 @@ of the job: a brief that failed or changed an assumption, and the rest of the pl
    `finish prompt` after delivering. The other modes are one response each and need no checkpoint.
 6. **Write each brief standalone**, in the Task Brief shape from [write.md](write.md): Objective, Context
    (pointers, plus what the earlier briefs produced and where), Target State, Scope (work only in, do not
-   touch), Constraints, Acceptance Criteria, Stop Conditions, Progress. Add one field: **Hands off**, what it
+   touch), Target, Invariant, Levers, Floor, First slice, Authority, Gates, Mission folder. Add one field: **Hands off**, what it
    leaves for the next brief (the files, names or contracts the next brief relies on). A brief must make sense
-   with no other brief and no conversation open next to it.
+   with no other brief and no conversation open next to it. Each brief cites the mission protocol and carries
+   its track's Target, Invariant, Levers, Floor and First slice; its Authority section replaces Stop
+   Conditions.
 7. **Carry state between sessions in `.claude/HANDOFF.md`**, the project's own convention (template:
    `Development Base/templates/docs/HANDOFF.md`). Each brief's Scope lists `.claude/HANDOFF.md` as writable, and its
    last step appends one entry: what changed, and what the next brief relies on (its Hands off). Each later
@@ -83,10 +89,12 @@ How to run it: <see below>
 
 ## How to run it (suggest, never start)
 
-Default: one session per brief, in order, with the gate between waves. Briefs in the same wave touch disjoint
-files, so they can run as parallel subagents, each in its own git worktree if the user wants isolation. Use a
-Workflow script only if the user has asked for multi-agent orchestration in their own words. Never launch any
-of this: the user does.
+Default: one orchestrator session (Opus at high effort) that runs the plan under the mission protocol and
+hands each brief to a worker subagent (Sonnet at medium effort), wave by wave, with the gate between waves.
+Briefs in the same wave touch disjoint files; parallel workers each get their own worktree in the mission
+folder (protocol § 2). One session per brief also works: the ledger carries the state. Use a Workflow script
+only if the user has asked for multi-agent orchestration in their own words. Never launch any of this: the
+user does.
 
 ## Re-plan: a brief failed, or a fact changed
 
@@ -104,8 +112,9 @@ The user pastes what happened (the result, the `HANDOFF.md` entry, or a summary 
 
 ## Rules
 
-Every brief carries its own Stop Conditions, including never committing or pushing. No brief assumes a
-decision another brief has not made yet. If a brief is still too big (more than about one screen of Target
+Every brief cites the mission protocol, whose never-list forbids pushing; local commits per kept slice follow
+the brief's Authority line. No brief assumes a decision another brief has not made yet. A track stops only with
+its target met or an accepted floor certificate. If a brief is still too big (more than about one screen of Target
 State), split it again.
 
 ## Next

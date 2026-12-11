@@ -1,6 +1,6 @@
 # Failure Patterns Reference
 
-34 patterns that waste tokens and cause re-prompts, scoped to Claude Code and Claude chat/API —
+45 patterns that waste tokens and cause re-prompts, scoped to Claude Code and Claude chat/API —
 the only two targets `/prompt` covers. Read this file when the user pastes a prompt to fix, or a
 brief is underperforming and needs diagnosis. Used by `fix` mode (`fix.md`), which shows the top three
 changes and why; flag first any fix that would change the user's stated intent.
@@ -56,7 +56,7 @@ changed.
 |---|---|---|---|
 | 18 | **No scope boundary** | "fix my app" | "Fix only the login form validation in `src/auth.js`. Touch nothing else." |
 | 19 | **No stack constraints** | "build a React component" | "React 18, TypeScript strict, no new dependency, Tailwind only" |
-| 20 | **No stop condition for an agent** | "build the whole feature" | Explicit stop conditions plus a ✅ checkpoint after each step |
+| 20 | **No end condition for an agent** | "build the whole feature" | An explicit end: the target met and verified, or an accepted floor certificate; plus a ledger line after each slice |
 | 21 | **No file path for a code edit** | "update the login function" | "Update `handleLogin()` in `src/pages/Login.tsx` only" |
 | 22 | **Pasting the whole codebase as context** | Full repo context on every prompt | Scope to the relevant function and file only, point at docs by path for the rest |
 
@@ -82,6 +82,27 @@ changed.
 | 29 | **No target state** | "add authentication" | "`src/middleware/auth.js` with JWT verify. `POST /login` and `POST /register` in `src/routes/auth.js`" |
 | 30 | **Silent agent** | No progress output requested | "After each step output: ✅ [what was completed] — [files affected]" |
 | 31 | **Unlocked filesystem** | No file restrictions stated | "Only edit files inside `src/`. Do not touch `package.json`, `.env`, or any config file." |
-| 32 | **No human review trigger** | Agent decides everything autonomously | "Stop and ask before: deleting any file, adding any dependency, or changing a database schema" |
+| 32 | **No decision boundary** | Agent decides everything autonomously, or stops to ask at every turn | An Authority section: what is pre-approved, and a short never-list whose leads are parked with their measured gain while the run goes on (`mission-protocol.md` § 3) |
 | 33 | **Vague first turn** | "fix the auth bug" — no scope, no files, no criteria | Claude Code reads instructions literally and won't fill in missing context with a guess. Front-load intent, file scope, constraints, and acceptance criteria in the first turn — use the Task Brief in `write.md`. |
 | 34 | **Context rot on a long session** | Repeatedly correcting the same session for 60+ turns | New task = new session. Compact when context fills rather than letting corrections stack. Spin off a subagent for file-heavy investigation so it stays out of the main context. |
+
+---
+
+## Ambition Patterns
+
+Checked first by `fix`, and by every mode before delivering (`delusional.md`). The fix for a tame prompt is a
+bigger target on the same axis, never a wider scope.
+
+| # | Pattern | Before | After |
+|---|---|---|---|
+| 35 | **Tame target** | "make it a bit faster", "clean up some dead code" | "100x faster on <measure>, or a certified floor"; "delete 50% of <counted lines>, nothing a user can see changes" |
+| 36 | **Ambition without an invariant** | "delete half the codebase" | "...; the characterisation harness shows zero difference. A break counts as zero" |
+| 37 | **Scope creep dressed as ambition** | "100x faster and add a cache dashboard" | Same axis only: "100x faster". The dashboard is a separate task |
+| 38 | **Self-graded result** | "run the tests and tell me if it worked" | "A different agent re-runs the gates and the benchmark; nobody grades their own work" |
+| 39 | **Argued floor** | "if 100x is impossible, explain why" | "Prove it: a measured lower-bound experiment, 95% of the gap attributed, a removal experiment per invariant item, a failed counter-attack" |
+| 40 | **Stop on a plateau** | "stop when the gains get small" | "Small gains trigger a floor-certificate attempt, not a stop. No certificate, no stopping" |
+| 41 | **Gameable referee** | The run writes or edits the checks that judge it | "The referee is captured from unchanged code in Phase 0, hashed and frozen; a sealed holdout decides anything chosen by optimisation" |
+| 42 | **No measured baseline** | "make it 10x faster" with no starting number | "Phase 0: median and spread of 5 runs, with the command and the log path, before any change" |
+| 43 | **Noise-blind win** | One run before, one run after | "Median of 5; a gain inside the spread is no gain" |
+| 44 | **Mid-run question** | "ask me if you are unsure" in a long run | "Park the decision in the ledger with its measured gain and continue with the next lever" |
+| 45 | **Mission without memory** | A multi-session run with no written state | "Keep LEDGER.md after every slice; a fresh session resumes from it alone" |

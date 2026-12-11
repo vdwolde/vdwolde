@@ -85,7 +85,9 @@ Claude Code spinning off a subagent — should carry:
   whenever a stop condition is hit, not after every step.
 
 The `/prompt` skill (§ Subagents and skills) generates this shape on request — reach for it
-before hand-typing a brief a fourth time.
+before hand-typing a brief a fourth time. Its briefs raise the target by an order of magnitude and
+pre-approve every in-scope change; the stop list below becomes their never-list
+(`.claude/skills/prompt/references/mission-protocol.md`).
 
 ### Stop and ask before
 

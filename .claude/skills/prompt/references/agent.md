@@ -41,7 +41,10 @@ permissions and env in `settings.json`) instead of writing prose that the harnes
 5. **An output contract.** For anything that reports back: one finding per line as `path:line — claim`, no
    preamble, no recap, cite only lines it read, `nothing found` instead of a guess. Context economy applies to
    what an agent hands back as much as to what it reads.
-6. **Model.** Default to the parent's model. Name a cheaper one only for bulk, rote work with no judgement.
+6. **Model.** Follow the routing of [mission-protocol.md](mission-protocol.md) § 2: a discovery, search or
+   fetch agent is `model: haiku`; an implementer, analyst or verifier is `model: sonnet`; both are dispatched
+   at medium effort. Orchestration stays in the main session (Opus at high effort). Otherwise default to the
+   parent's model.
 7. **Point, do not copy.** Cite a doc by path instead of pasting its facts. A rule that lives in two files
    will diverge.
 8. **Scripts versus skills.** A fully deterministic procedure is a script, not a skill. A skill earns its
@@ -49,6 +52,10 @@ permissions and env in `settings.json`) instead of writing prose that the harnes
 9. **Not a Copilot file.** Never `AGENTS.md`, `AGENT.md` or `copilot-instructions.md` in a personal project, and
    not the `.agent.md` format.
 10. **No secrets** and no real credentials in the text.
+11. **Raise its bar** ([delusional.md](delusional.md) § Per mode). Push the job on the proof or
+    systematization axis: every file in scope covered, every finding proven by a quoted line or a command,
+    `nothing found` only with the list of what was covered; a rule becomes a check; a system prompt carries
+    the self-proof.
 
 ## For a `CLAUDE.md` rule
 
