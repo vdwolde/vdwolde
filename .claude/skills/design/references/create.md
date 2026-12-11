@@ -75,6 +75,13 @@ Build from the chosen direction's catalog rows. Never invent values.
    `~/.claude/agents/references/modern-web.md` before writing markup, CSS or client-side JS: it names the
    platform feature to use (overlays, forms and validation, image priority, colour scheme, motion) and the
    fallback a feature newer than Baseline Widely available needs. The house style still owns every visual value.
+   **Build outside in** (after Astryx's layout guides, MIT): settle the shell and the width of each fixed region
+   before any content, then one lead and one primary action per region, then the lightest container that groups
+   it ([craft-checks.md](craft-checks.md) rules 52 to 58). Content first drifts into a padded column of cards.
+   Every region that loads data gets four states: loading (a skeleton in the shape of what comes), empty (what
+   belongs here and the one action that fills it), error (what broke and what to do) and full. A fact the brief did
+   not give (a price, a date, a count, a quote) is a visibly marked slot the user fills, never an invented value
+   (signs.md group D; root `CLAUDE.md` § Data handling).
 2. **Look at it** ([verify.md](verify.md) § 2, or ask for a screenshot on desktop). Fix the system now.
 3. Build the rest. With more than four screens left, fan out to at most three parallel subagents (the
    parent's model). Each brief carries the token file path, the component list, the content brief and its

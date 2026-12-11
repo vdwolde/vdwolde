@@ -72,3 +72,29 @@ credit, a link to the licence and an indication of changes. That indication is t
 | `examples/dashboard.html`, `hero.html`, `store.html`, `assets/blob.webp` | Not folded | Deliberately sloppy practice screens; upstream keeps them. Not needed to run the passes |
 | `agents/openai.yaml` | Not folded | Codex manifest; this machine uses Claude Code only |
 | `README.md`, `CITATION.cff`, `LICENSE`, `.claude-plugin/*` | Not folded | Install and packaging; the credit and licence link are in this file |
+
+## Second harvest
+
+Harvested 2026-12-11 from three MIT-licensed packages, read from their published tarballs and never run. MIT allows
+use and change with the copyright notice kept; no file or passage was copied, every idea below is restated in our own
+words and re-implemented, so the notices are recorded here as credit.
+
+- **Hallmark** 2.0.0, `nutlope/hallmark` on GitHub, © 2026 Hallmark contributors, MIT.
+- **unslop-anything** 3.5.0 on npm, © Erkam Yaman, MIT. It credits `idnd` (MIT) for its fix ladder.
+- **@astryxdesign/cli** 0.7.22 on npm, © Meta Platforms, Inc., MIT.
+
+| Idea | From | Where it lives now | What changed |
+|---|---|---|---|
+| Record links, fields, handlers, test ids before an edit; check after | Hallmark | `design-tools.mjs wiring`; improve, polish, overhaul; [../verify.md](../verify.md) § 2 step 13 | Our own scanner, also reads XAML; a missing item is exit code 2 |
+| Truth signs (group D) | unslop-anything | [signs.md](signs.md) D1–D8 | Written as patterns; Critical; never waivable |
+| Quiet-default signs (group Q, L10–L13, V6, V7, M6) | Hallmark, unslop-anything | [signs.md](signs.md) | Brand notes added; X8 in [conflicts.md](conflicts.md) still decides labels |
+| Rank task and truth above looks | unslop-anything | [../verify.md](../verify.md) § 4 | Mapped to our severities |
+| Container ladder, records as rows, control sizes | Astryx | [../craft-checks.md](../craft-checks.md) rules 52–59 | Numbers set to the vdWolde grid |
+| Unnamed control, wrapping label, crowded heading, card soup, nested card, mixed controls | Hallmark gates, Astryx | `tools/ui-audit.js` | Re-implemented as geometry checks; candidates, not verdicts |
+| Reviewer's first word, what the old did better, what must not dilute | Hallmark | [../review.md](../review.md) | Max 8 findings; `ship` replaces `nothing` |
+| Fix ladder, remove before adding | unslop-anything (idnd) | [passes.md](passes.md) § Rules of every fix | Combined with the nine passes |
+| Waivers, scorecard, saved audits | Hallmark, unslop-anything | [../polish.md](../polish.md) | A waiver needs the owner; 3 waivers make a house rule |
+| A direction as a material | Hallmark theme format | [../directions.md](../directions.md) § Direction as a material | Fields kept, theme files and fonts not taken; a house style skips it |
+
+Not taken: Hallmark's 50 themes and pictures, its random layout draws, its image generation and lint hook;
+unslop-anything's scorer and default ramp; the Astryx CLI and component set.

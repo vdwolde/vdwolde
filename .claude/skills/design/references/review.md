@@ -49,18 +49,39 @@ line, DESIGN.md), the scope lock (read only; change nothing), the output contrac
 > Then: put each screen beside its reference (if any) and name the one difference. Squint: what does the eye
 > land on first, and is it the thing the screen is for?
 >
-> Return a ranked list, **structure and hierarchy first, then density and spacing, then motion if you can see
-> it, then polish**. One line each: `<image> — <what you would screenshot> — <the fix>`. Rank by how much of the
-> screen it spoils, not by how easy it is to fix.
+> Then the copy: name any heading that would pass unchanged on a competitor's screen. And the group Q test:
+> cover the logo; could this be a bank, a fitness app and a to-do list equally?
+>
+> **Your first line is one word:** `recapture` (an image is missing, blank, cut off or shows the wrong thing:
+> list what to retake and stop), `rebuild` (the first screen fails the read wholesale), `fix` (findings follow) or
+> `ship` (nothing owed).
+>
+> Then a ranked list of **at most eight** findings, **structure and hierarchy first, then density and spacing,
+> then motion if you can see it, then polish**. One line each: `<image> — <what you would screenshot> — <the fix>`.
+> Rank by how much of the screen it spoils, not by how easy it is to fix.
+>
+> Then one line: does the Design Read describe the screens in front of you? Name the largest gap, or say none.
+> When you were given "before" images, one more line: what did the old version do better? Name anything a user
+> could do, read or find before that is harder now, or say nothing. Close with one line: what must not be diluted
+> while these findings are fixed.
 >
 > Rules: the bar for a finding is a picture; quote the file. A predicted failure is not a finding, and neither is
-> a predicted pass. Do not fix anything and do not soften a finding because the work is nearly there. Platform
+> a predicted pass. Do not fix anything and do not soften a finding because the work is nearly there. A direction
+> you would not have chosen is not a finding; a defect in the direction that was chosen is. Platform
 > conventions are not placeholders (a Windows title bar, a system control, a browser's own widgets): never send
 > back a convention, only an invented accent or a redrawn control. Say what you could not check. If there is
-> nothing, say `nothing` and list the images you looked at. No preamble, no recap.
+> nothing, say `ship` and list the images you looked at. No preamble, no recap.
 
 ## Use the answer
 
+- **Act on the first word.** `recapture`: retake the images it names and send them again; this does not use up the
+  one review. `rebuild`: the plan changes before any CSS does; say so to the user. `fix`: work the list. `ship`:
+  record it and stop looking.
+- **Score each fix yourself** against a recapture of the same screen at the same size: `resolved`, `partial` or
+  `unresolved`, with one line of reason. Send the recaptures back for one scoring round only when the first word was
+  `rebuild` or a finding named a truth or accessibility floor; scoring is not a second review.
+- Record the outcome in the report in one line: `fresh-eye review: fix · 6 findings · 5 resolved, 1 partial ·
+  old did better: none · keep: the ledger table's density`.
 - Treat each line as a candidate, like the audit's. Look at the image it points at before you act.
 - Sign findings (an ID from signs.md) are fixed in the pass order of [unslop/passes.md](unslop/passes.md) and
   [craft-checks.md](craft-checks.md) § 7, never one by one in the order they came back.
@@ -73,4 +94,6 @@ line, DESIGN.md), the scope lock (read only; change nothing), the output contrac
 - A review that returns `nothing` after you looked at the same screens yourself ten times is the signal to
   stop, not to look an eleventh.
 
-Adapted from the review protocol of `benjitaylor/skills` › `stageshow` (MIT, © 2026 Benji Taylor).
+Adapted from the review protocol of `benjitaylor/skills` › `stageshow` (MIT, © 2026 Benji Taylor). The one-word
+verdict, the cap of eight, "what did the old version do better", "what must not be diluted" and the self-scored
+fixes follow Hallmark's finish review (MIT, Together AI), restated here.

@@ -152,11 +152,13 @@ whole-app `polish` (Phase 4) end with [review.md](references/review.md): a fresh
 screenshots. Each playbook skips phases that do not apply and says so in one line.
 
 **Helper:** `node ~/.claude/skills/design/tools/design-tools.mjs` (`contrast`, `oklch`, `hex`, `ramp`,
-`retint`, `inventory`) does the maths a model gets wrong. Use it, never an estimate. It only reads and prints,
-except `snapshot` (a page as one HTML file plus a `.live.png`; before and after shots into the project's `.state/`)
+`retint`, `inventory`, `wiring`) does the maths a model gets wrong. Use it, never an estimate. `wiring` records the
+links, fields, handlers, test ids and files of the scope before an edit (`--save`) and names what went missing after it
+(`--against`); improve, polish and overhaul run it. It only reads and prints, except `wiring --save`, `snapshot` (a page as one HTML file plus a `.live.png`; before and after shots into the project's `.state/`)
 and `story` (the before-to-after video, [unslop/story.md](references/unslop/story.md)), which need Playwright.
 Three browser-side scripts run through chrome-devtools `evaluate_script` (`sourcePath`): `tools/ui-audit.js`
-(geometry: insets, clipping, uneven padding, rows, icons, targets; verify.md § 2 step 10),
+(geometry: insets, clipping, uneven padding, rows, icons, targets, unnamed controls, card soup, nested cards;
+verify.md § 2 step 10),
 `tools/motion-probe.js` (animations, jumps, pops, anchor drift; step 11) and `tools/contrast-probe.js` (the text
 colour pairs a page renders, for `design-tools.mjs contrast`; step 6). They read the page and report
 candidates, never verdicts; `tools/fixtures/` holds the self-check pages of the first two.
@@ -173,8 +175,9 @@ gaps go in `.claude/PRODUCT.md`'s known-gaps table, never only in chat. A mode m
 
 **How hard to press.** Judge the result as the most exacting designer you know would, the one who screenshots
 the single wrong thing and sends it back with "what is this?": a word against a card edge, a title sitting on its
-subtitle, a menu that hops. If you can picture that screenshot, you have found the next fix. Fix the largest
-visible fault first (structure and hierarchy, then spacing, then motion, then polish), and end every report
+subtitle, a menu that hops. If you can picture that screenshot, you have found the next fix. A screen that blocks the
+task or shows something untrue (a failed load shown as empty, a plausible zero, a dead button) comes before any look:
+the order is task, truth, structure and hierarchy, spacing, motion, polish ([verify.md](references/verify.md) § 4). End every report
 with a `Not checked:` line ([verify.md](references/verify.md) § 6); a clean tool run is not approval.
 
 ## Stop and ask before

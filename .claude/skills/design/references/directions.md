@@ -49,9 +49,50 @@ the user knows what they are choosing between: familiar, a step away, or a bet.
 - WPF/WinUI/Avalonia: no web-only effects (backdrop blur, mix-blend, scroll-driven CSS). Check
   `stacks/wpf.csv` before promising one.
 
+## Direction as a material
+
+Learned from Hallmark's theme files (MIT, see [unslop/README.md](unslop/README.md) § Second harvest). A direction
+says what the page is **made of**, never what it contains: no section order, no hero shape, no component the
+page must include, no rule about space. Layout stays with the playbook and the craft checks, the same for
+every direction. Write each direction as this block before any code:
+
+| Field | What to write |
+|---|---|
+| `paper` | band (`light` above 85 % L, `mid` 30–85, `dark` below 30), then the L and hue of the page surface |
+| `display` | the class (roman serif, high-contrast serif, slab, grotesk, heavy grotesk, geometric, rounded, condensed, mono, pixel, handwritten), then the face |
+| `accent` | band (`warm` 10–60°, `cool` 200–300°, `neutral` below 0.05 chroma, or a named hue), then the hue |
+| `posture` | how much colour the page carries: `restrained` (one signal), `committed` (the accent owns some bands), `full-palette` (several hues with roles), `drenched` (the accent is the surface) |
+| `material` | one line: paper, ink, faces, surface, signal. Materials only, never objects |
+| `photo` | the one treatment every photograph takes: natural, warm, muted, mono, duotone of two tokens, or a tint |
+
+Then, in this order: **tokens** in OKLCH (paper 1–3, ink 1–2, muted, rule, accent, accent-ink, focus, the font
+tokens, card radius, pill radius, hairline, card shadow, display tracking and weight); **type** (display and body
+with weights, tracking, case and leading; labels in the body face a step smaller, sentence case, untracked);
+**surfaces** (4–6 lines: where rules run, radius, depth, which bands, how photographs are framed, the texture
+budget); **range** (3–4 lines: what the material makes without a photograph, such as a figure in the display
+face, a table drawn in rules, the accent as a band that holds a form); **controls** (the button pair, links,
+inputs, where the accent may sit); **motion** (speed, easing, what may move); **voice** (one line); **do-nots**
+(3–5 failure modes of this material, not a repeat of a general rule).
+
+Rules that come with it:
+
+- **Two directions differ in at least two of** `paper`, `display`, `accent` and `posture`, on top of § The rule.
+  Hue alone is not a difference.
+- **The calibrated contradictions.** These are the generated look unless the material itself is the reason:
+  cream paper + high-contrast serif + terracotta accent; mono labels on a material that is not mono; tracked
+  capitals on labels, tags or controls; one coloured or bold word in a heading; middle-dot meta and arrow
+  suffixes; an italic display as decoration; glow and radial halos on dark. A direction that wants one says so in
+  its `material` line, or it does not have it.
+- **Every value is a token.** Durations, easings, colours and space in the build hint come from the token block,
+  never a raw number or a named colour.
+- **Fonts are self-hosted.** `next/font` or local files, never a font CDN link in the page; check each face's
+  licence (OFL or the foundry's own) before it goes into a build.
+- **A house style replaces this step.** vdWolde and Liquid Glass are fixed materials already; this block is for
+  projects with no house style (client sites, the Website Builder `builds/`).
+
 ## What each direction gets
 
-A two-to-three word name, the five axis values, its label (familiar / a step away / a bet), one sentence
+A two-to-three word name, the five axis values, the material block (§ Direction as a material), its label (familiar / a step away / a bet), one sentence
 on who it is right for, and two costs: **what you give up** by choosing it, and **what it costs to apply**
 (for an existing app: how many components and literals change, any new dependency, the risk; take the
 counts from the overhaul baseline). A direction missing either cost is not finished.

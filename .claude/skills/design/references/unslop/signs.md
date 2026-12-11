@@ -14,6 +14,28 @@ escaped for markdown: type `|` when you run it.
 **Brand** names where the vdWolde Brand Guide changes the fix; [conflicts.md](conflicts.md) has the reason. In a
 vdWolde project the brand's value always wins over the fix in this list.
 
+**Order.** Group D comes first because users leave over it, not over a gradient ([../verify.md](../verify.md) § 4:
+task, then truth, then the look). Group Q is the look that replaced the purple one: calm, tasteful and just as
+generic; check every *after* screenshot against it, so a fix does not swap one default for another. A sign kept on
+purpose is waived on the record ([../polish.md](../polish.md) § Waivers), never left unexplained.
+
+## Truth (D)
+
+The screen says something that is not so. These outrank every visual sign; most are Critical
+([../verify.md](../verify.md) § 4). Code can only suggest them: confirm on the running screen, ideally with the
+request failing (devtools offline, or a stopped backend).
+
+| ID | Sign | Find it | Fix | Brand |
+|---|---|---|---|---|
+| D1 | A failed load shown as empty ("No orders yet"), as zero or as a stale list | `catch\s*(\([^)]*\))?\s*\{\s*\}\|\.catch\(\s*\(\)\s*=>\s*(\[\]\|null\|0\|undefined)` | An error state that says what failed and offers Try again; keep the last good data marked as old | Root `CLAUDE.md` § Data handling |
+| D2 | A missing value shown as a plausible zero or a blank | `\?\?\s*0\b\|\|\|\s*0\b\|toFixed\(` near a value that can be missing | `n/a`, or the reason it is missing | § Data handling: "n/a", never a plausible zero |
+| D3 | A total, count or average worked out from one page of results | eye; `\.length\b` beside "total", "all" or a count label | Take the total from the server, or label it "on this page" | |
+| D4 | "Live", "real-time", "just now" or "up to date" on cached or polled data | `(?i)\b(live\|real-?time\|just now\|up to date\|synced)\b` | Show the real age ("updated 4 min ago") | |
+| D5 | A form or action that reports success with no request behind it (the fake send) | eye; `(?i)>\s*(sent\|saved\|thanks\|thank you\|you're on the list)\b` near an `onSubmit` with no request | No success state until it is wired; say plainly that nothing was sent | |
+| D6 | A control that does nothing or goes somewhere its label does not say | `href=["']#["']\|onClick=\{\s*\(\)\s*=>\s*\{\s*\}\s*\}` | Wire it, or remove it | |
+| D7 | A number, quote, logo, rating or count nobody supplied or measured | as W7 and L7; `(value\|stat\|count\|total)=\{?["']?\d` on a stat component | The user's own figure, a marked placeholder, or nothing | Never fabricate (§ Data handling) |
+| D8 | A trust or privacy claim the code contradicts ("no tracking" beside an analytics script) | `(?i)no tracking\|privacy[- ]first\|we never` | Make the claim true or remove it | |
+
 ## Surfaces and colour (C)
 
 | ID | Sign | Find it | Fix | Brand |
@@ -97,6 +119,10 @@ vdWolde project the brand's value always wins over the fix in this list.
 | L7 | Unsourced social proof (`Trusted by 10,000+ teams`, star rows) | `(?i)trusted by\|loved by\|\d[\d,.]*\+\s*(teams\|users\|customers\|companies)\|★` | Ask if real; quiet and specific, or remove | |
 | L8 | Parallax, elements floating on scroll | `(?i)parallax\|useScroll\|scrollY\|data-speed` | Static layout | |
 | L9 | Feature cards with an emoji, bold title, vague line | I1 | Fewer features, concrete copy, line icons or none | |
+| L10 | The hero's headline, its one sentence and the primary action not all visible at 1280 x 800 | eye (screenshot at 1280 x 800) | Smaller display size, tighter leading, a shorter lede | |
+| L11 | More than about 80 words in one screen of a landing page, or more than two text blocks before the hero's action | eye | One idea per screen: a headline, one sentence, the action; the rest earns its own screen | Sites only, never app screens |
+| L12 | The stock close: every page ends on an email sign-up band, whatever the page is for | `type=["']email["']` in the last section | End on what the visitor came to do (book, buy, download, the address and hours) | |
+| L13 | The stock anatomy: hero beside a picture, a row of figures, three steps, a showcase, an email band, in that order, on a page that is not software | eye | Build from the category's own sections (the menu, the timetable, the issues, the work) | |
 
 ## Visuals (V)
 
@@ -107,6 +133,8 @@ vdWolde project the brand's value always wins over the fix in this list.
 | V3 | Text, fake buttons or a fake logo baked into an image | eye | Real text in the page, a clean image | |
 | V4 | An image with a hard edge and a different black | eye | Edges matched to the page, soft mask | |
 | V5 | A visual on every section | eye | One visual where it helps, usually the hero | |
+| V6 | A hand-drawn browser bar (three dots, a URL pill) or OS window, or a styled-div mock of a product that exists and could be captured | `(?i)traffic-?light\|window-dots\|browser-(bar\|chrome\|frame)` | A real screenshot of the product in a `<figure>`, or no chrome | X3 for app icons |
+| V7 | A drawn illustration of the subject (a loaf, a plant, a person) past icon size, or an empty gradient box where a photograph belongs | eye; inline `<svg>` over 120 px with no `role="img"` and no data | A real photograph, the product itself, or type at scale | |
 
 ## Motion (M)
 
@@ -117,6 +145,7 @@ vdWolde project the brand's value always wins over the fix in this list.
 | M3 | Bouncy springs and overshoot on simple UI | `(?i)spring\|bounce\|cubic-bezier\([^)]*,\s*1\.[1-9]` | One ease-out curve | Brand enter/leave curves (X6) |
 | M4 | Everything flying in on load from different sides | eye; `motion\.\|initial=\{\{\|animate-(in\|slide)` | One short fade and rise, small stagger | |
 | M5 | Animating width, height, top or left | `transition(-property)?:[^;]*\b(width\|height\|top\|left\|margin)\|transition-\[(width\|height)` | Transform and opacity | |
+| M6 | Content hidden at rest: a reveal starts at `opacity: 0` and waits for a script, so the page is blank when the script fails or runs late | `opacity:\s*0\|opacity-0\|data-aos` next to a reveal class or an `IntersectionObserver` | Visible by default; hide only under a class the script sets first (`.js .reveal`), or animate from visible with `@starting-style` | |
 
 ## Right to left (R)
 
@@ -135,6 +164,25 @@ Only for a screen that is, or should be, Arabic, Persian, Urdu or Hebrew. Fixes 
 | R9 | Western and Arabic-Indic digits mixed | `[\x{0660}-\x{0669}\x{06F0}-\x{06F9}]` |
 | R10 | Bidi breaks (`12%+`), tight line height clipping marks | eye |
 | R11 | Latin punctuation, Arabic hype and greetings, effects on scripture | eye |
+
+## The quiet default (Q)
+
+The look that replaced the purple one: everything on white or graphite, a rounded card with a hairline on every
+group, one accent, an icon tile on every row. It reads as calm and could belong to any product. The test: cover the
+logo and the name; if the screen could be a bank, a fitness app and a to-do list equally, it is this default.
+
+| ID | Sign | Find it | Fix | Brand |
+|---|---|---|---|---|
+| Q1 | An icon in a tinted rounded square at the start of every row, card or nav item | `(size\|[hw])-(8\|9\|10\|11\|12)[^"']*rounded[^"']*bg-\|bg-[\w-]+/(5\|10\|15)[^"']*rounded` | The icon inline in the text colour, or no icon | |
+| Q2 | Meta joined with middle dots (`Design · 5 min · Tuesday`) and an arrow glued to link text (`Learn more →`) | `·[^·<]{1,40}·\|&middot;\|\s(→\|&rarr;)\s*["'<]` | Line breaks, columns or a hairline; a verb as the link label. One dot in a byline or a live state is fine | |
+| Q3 | One word of a heading set apart by colour, weight, italic or a highlight | `<h[1-3][^>]*>[^<]*<(span\|em\|strong\|mark\|i\|b)\b` | The whole heading one weight and one colour; a line break or a second line at a second size | |
+| Q4 | The eyebrow: short inert text above a heading that only names it (`FEATURES`, `Our story`, a pill over the H1). Test: delete it; if only a name for what follows was lost, it was an eyebrow | T2 and L1 patterns; eye | Never just delete it: let the heading say its subject in its first two words, use a real caption, or open with nothing. Legal: a `<label>`, `<th>`, `<figcaption>`, a byline, a unit, a live status | X8: labels in sentence case at `--type-ui` |
+| Q5 | Grey secondary text under every title that repeats it in other words | `text-muted-foreground` on the line after a heading; eye | Delete it, or say a new fact | |
+| Q6 | One fact (a price, a date, a count) printed in three or more places on a screen or page | eye | Say it once, where it does work | |
+| Q7 | A main screen that opens on a greeting and a row of stat tiles instead of the thing people came to do | W1, K6, K7; eye | Lead with the task or the item that needs attention; figures beside it, smaller | |
+| Q8 | Card soup: four or more records each in its own card, stacked | `audit: card-soup` | Rows with dividers (a table for columns, a list for single lines); a card is for a self-contained widget | |
+| Q9 | A framed card inside a framed card | `audit: nested-card` | One containment layer; an inner group takes a fill step or a gap, never a second frame | |
+| Q10 | Hierarchy made with boxes and borders instead of type and space: remove every border and the groups can no longer be named | eye; `audit: crowded-head` | Group with tight gaps inside, generous gaps between; rank with weight and colour before size or containers | |
 
 ## Template look (P)
 

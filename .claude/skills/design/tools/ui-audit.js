@@ -13,6 +13,9 @@
    https://github.com/benjitaylor/skills), re-implemented here for real UI. The px values are defaults:
    when the project has a spacing token, a brand wins (vdWolde: 4 8 12 16 24 32 48).
    Self-check: tools/fixtures/ui-audit-bad.html reports every check once, ui-audit-good.html reports none.
+   The structure and naming checks (unnamed-control, label-wrap, mixed-controls, crowded-head, card-soup, nested-card)
+   follow ideas from Hallmark (MIT, Together AI), Astryx's layout guides (MIT, Meta) and unslop-anything (MIT, Erkam
+   Yaman), re-implemented here; no code was copied.
 */
 () => {
   const W = innerWidth, H = innerHeight;
@@ -460,13 +463,90 @@
     }
   });
 
+  /* ---- structure and naming (Hallmark 49a, 71; Astryx layout; unslop-anything floor; all MIT, re-implemented) ---- */
+  const FORM = /^(INPUT|TEXTAREA|SELECT|BUTTON|PROGRESS|METER)$/;
+  run('unnamed-control', () => {
+    const q = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=menuitem],[role=combobox]';
+    const txt = (x) => (x?.textContent || '').trim();
+    for (const e of els.filter((x) => x.matches(q))) {
+      if (e.closest('[aria-hidden=true],[inert]')) continue;
+      const lb = (e.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+      const named = (e.getAttribute('aria-label') || '').trim() || lb.some((id) => txt(document.getElementById(id))) ||
+        (e.labels && [...e.labels].some((l) => txt(l))) || (e.getAttribute('title') || '').trim() ||
+        (e.tagName === 'INPUT' && /^(submit|button|reset)$/.test(e.type) && e.value) || (e.tagName === 'INPUT' && e.type === 'image' && e.alt) ||
+        (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && (txt(e) || [...e.querySelectorAll('img[alt],svg title')].some((i) => (i.alt || i.textContent || '').trim())));
+      if (named) continue;
+      if ((e.getAttribute('placeholder') || '').trim()) add('unnamed-control', e, `named only by its placeholder "${e.getAttribute('placeholder').slice(0, 24)}": the name vanishes as the user types; add a label`, 'note');
+      else add('unnamed-control', e, 'no accessible name (no text, label, aria-label or title): a screen reader says only its role', 'fail');
+    }
+  });
+  run('label-wrap', () => {
+    for (const x of runs) {
+      if (x.lines > 1 && x.el.closest('button,[role=button],[role=tab],nav a,header a')) add('label-wrap', x.el, `control label "${x.text.slice(0, 30)}" wraps onto ${x.lines} lines: shorten it or give it room`);
+    }
+  });
+  run('mixed-controls', () => {
+    const ctl = els.filter((x) => x.matches('button,select,input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]),[role=button],[role=combobox]') && R(x).height >= 20);
+    const seen = new Set();
+    for (const a of ctl) {
+      const p = a.parentElement;
+      if (!p || seen.has(p) || !/flex|grid/.test(S(p).display)) continue;
+      const row = ctl.filter((b) => b.parentElement === p && Math.min(R(a).bottom, R(b).bottom) - Math.max(R(a).top, R(b).top) > 0.5 * Math.min(R(a).height, R(b).height));
+      if (row.length < 2) continue;
+      seen.add(p);
+      const hs = row.map((b) => R(b).height);
+      if (Math.max(...hs) - Math.min(...hs) > 2) add('mixed-controls', p, `${row.length} controls in one row range from ${r1(Math.min(...hs))} to ${r1(Math.max(...hs))}px tall: one control size per row`);
+    }
+  });
+  run('crowded-head', () => {
+    for (const h of els.filter((x) => /^H[2-4]$/.test(x.tagName))) {
+      let box = h.parentElement;
+      while (box && box !== document.body && !enclosed(box)) box = box.parentElement;
+      if (box && box !== document.body && R(box).height < 200) continue;
+      let prev = h.previousElementSibling, next = h.nextElementSibling;
+      while (prev && !vis(prev)) prev = prev.previousElementSibling;
+      while (next && !vis(next)) next = next.nextElementSibling;
+      if (!prev || !next) continue;
+      const above = R(h).top - R(prev).bottom, below = R(next).top - R(h).bottom;
+      if (above >= 0 && below > 0 && above < 0.75 * below && below - above >= 12) add('crowded-head', h, `heading sits ${r1(above)}px below what precedes it and ${r1(below)}px above what it heads: it reads as the end of the last group (space above at least twice the space below)`);
+    }
+  });
+  run('card-soup', () => {
+    const seen = new Set();
+    for (const c of surfaces) {
+      const p = c.parentElement;
+      if (!p || seen.has(p)) continue;
+      seen.add(p);
+      const isRecord = (k) => vis(k) && enclosed(k) && !FORM.test(k.tagName) && R(k).height <= 120;
+      let best = 0, n = 0, prev = null;
+      for (const k of p.children) {
+        if (!isRecord(k)) { n = 0; prev = null; continue; }
+        const stacked = prev && k.tagName === prev.tagName && R(k).top >= R(prev).bottom - 1 && Math.abs(R(k).left - R(prev).left) <= 2;
+        n = stacked ? n + 1 : 1;
+        prev = k;
+        best = Math.max(best, n);
+      }
+      if (best >= 4) add('card-soup', p, `${best} records stacked in one column, each in its own card: records read faster as rows with dividers (a card is for a self-contained widget)`);
+    }
+  });
+  run('nested-card', () => {
+    const framed = (e) => { const s = S(e); return (s.boxShadow !== 'none' && !/^rgba?\(0, 0, 0, 0\)/.test(s.boxShadow)) || sides.filter((k) => num(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && alpha(s['border' + k + 'Color']) > 0.02).length >= 3; };
+    for (const c of surfaces) {
+      if (FORM.test(c.tagName) || c.matches('[role=button],[role=dialog],[role=menu],[role=listbox],[role=tooltip]') || !framed(c)) continue;
+      let a = c.parentElement;
+      for (let i = 0; i < 4 && a && a !== document.body; i++, a = a.parentElement) {
+        if (enclosed(a) && framed(a) && R(c).width > 0.5 * R(a).width) { add('nested-card', c, `a framed card inside the framed card ${sel(a)}: one containment layer (a well takes a fill, not a second frame)`); break; }
+      }
+    }
+  });
+
   /* ---- result ---- */
   const rank = { fail: 0, candidate: 1, note: 2 };
   const perCheck = {};
   const findings = out.sort((a, b) => rank[a.severity] - rank[b.severity]).filter((f) => (perCheck[f.check] = (perCheck[f.check] || 0) + 1) <= 4).slice(0, 40);
   const iframes = document.querySelectorAll('iframe').length, shadows = everything.filter((e) => e.shadowRoot).length;
   return {
-    tool: 'ui-audit v1 (candidates, not verdicts)',
+    tool: 'ui-audit v2 (candidates, not verdicts)',
     viewport: { w: W, h: H, dpr: devicePixelRatio, scheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', coarse: matchMedia('(pointer: coarse)').matches },
     scanned: { elements: els.length, textRuns: runs.length, surfaces: surfaces.length, icons: icons.length, iframesNotEntered: iframes, shadowRootsNotEntered: shadows, truncatedAt4000: truncated },
     inconclusive: els.length < 5 || runs.length === 0,

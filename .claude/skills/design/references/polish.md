@@ -18,6 +18,11 @@ format: it is the long-lived result of the pass, and for an `audit` it is the wh
 
 ## Phase 1 — Consistency inventory
 
+**Unless this is an `audit`, record the wiring first:** `node ~/.claude/skills/design/tools/design-tools.mjs wiring
+<paths in scope> --save <project>/.state/design/wiring-before.json`. It lists every link, field name, handler, test
+id, id, form action, script and file, so [verify.md](verify.md) § 2 step 13 can prove at the end that the polish
+dropped none of them.
+
 Run `node ~/.claude/skills/design/tools/design-tools.mjs inventory <paths in scope>`. It finds colour,
 font-size, radius, shadow, duration and z-index literals outside token definitions (CSS, markup, JS/TS,
 XAML, Tailwind arbitrary values), clusters near-duplicate colours, and lists duplicate tokens, unused-token
@@ -48,11 +53,27 @@ at its real size (10 px at 320 wide is the floor); `ui-audit.js` at 390 and 320 
 
 ## Phase 4 — Audit
 
+**Your own read first, before any tool,** so the checklists do not become the review. Name the one or two tasks
+people come to each screen in scope for. Walk each one as three people: a first-time user; a returning user in a
+hurry (one thumb at 390 wide, keyboard only at 1280); and a user with 200% zoom and a screen reader on (the
+accessibility snapshot of verify.md § 2 step 3). Note what slows each of them: those notes are the task findings that
+rank first (verify.md § 4). Then check the truth: load each data region with its request failing (devtools offline
+or a stopped backend) and look for signs.md group D.
+
+**Compare with sibling screens** (after Astryx's review guide, MIT, Meta). For a named screen or a diff, open at least
+two other screens of the app that do the same or a nearby job, and note their header, actions, layout, spacing,
+density, states and narrow-width behaviour. A difference from them is a finding; a documented app convention
+(`branding/DESIGN.md`, the project's docs) is not, even where it differs from generic advice. Cite the sibling or the
+doc behind each such finding.
+
 Run [verify.md](verify.md) § 2 (web) or § 3 (desktop). Beyond contrast (4.5:1 text, 3:1 large text and UI
 parts), a visible `:focus-visible` and a complete keyboard path, check the WCAG 2.2 AA items: target size
 at least 24×24px (2.5.8), focus not hidden behind sticky UI (2.4.11), a non-drag alternative to any drag
 (2.5.7), no loss of content at 200% zoom, colour never the only signal, real `<button>` / `<a>` / label
-elements, icon-only buttons named, a global reduced-motion rule.
+elements, icon-only buttons named, a global reduced-motion rule. On the web also: zoom is never disabled (no
+`maximum-scale=1` or `user-scalable=no`); form fields have a visible label (a placeholder is not one), the right
+`type` and `autocomplete`, an error next to the field in words, and keep what was typed after an error; filters,
+tabs, search and pagination that someone would share live in the URL, and Back returns to the previous view.
 
 **Then walk [ux-details.md](ux-details.md):** decide for each of the twenty whether it fits this app, report every
 fitting detail that is missing as a finding in the same format, and (unless this is an `audit`) build them one
@@ -116,23 +137,71 @@ an ESLint Tailwind rule) adds a dependency, so ask before adding one.
    rule this pass revealed, and a dated changelog line.
 2. Every finding not fixed goes into `.claude/PRODUCT.md`'s known-gaps table with its severity.
 3. A recurring pattern extracted into a component is named in DESIGN.md's component section.
+4. Every sign the user chose to keep goes under `## Waived` in DESIGN.md (§ Waivers below).
+
+## Waivers
+
+A sign from [unslop/signs.md](unslop/signs.md) may stay when there is a real reason: the brand, a user need, a
+platform rule (after Hallmark's waivers on the record, MIT, Together AI). It is then recorded, so the next audit does
+not raise it again and nobody mistakes a choice for an accident.
+
+- **Where:** a `## Waived` list in `branding/DESIGN.md`, one line each: `<ID> · <where it applies> · <reason> ·
+  <date>`, for example `Q2 · the release list's version · build · date line · the dot separates three facts the
+  release notes always show together · 2026-12-11`.
+- **The reason is about this product** and names something in it. "Looks fine", "by design", "brand" alone, or a
+  reason copied word for word from another waiver, is not a reason: the sign stays a finding.
+- **Who decides:** the user. A pass may propose a waiver (in the report's Ask first section); it never writes one
+  on its own.
+- **What cannot be waived:** the truth signs (D1 to D8), the Critical-on-sight list ([verify.md](verify.md) § 4), and
+  any accessibility floor. Those are fixed.
+- **A brand choice is not a waiver:** what [unslop/conflicts.md](unslop/conflicts.md) already lists is never a
+  finding in a vdWolde project. The same sign waived on three screens is a house rule: propose a line in DESIGN.md's
+  Do/Don't table instead.
+- An audit reports a waived sign under Waived (verify.md § 4), never under the findings.
 
 ## Report
 
 A full polish returns counts, then the gates. An `audit` returns the **ranked findings list** instead
-(`path:line — claim — severity — fix`, no preamble), then the gates.
+(`path:line — claim — severity — fix`, no preamble, in the order of verify.md § 4), then Ask first, Waived and
+Worth keeping, then the scorecard, then the gates.
 
 - Inventory: `<n>` literals found, `<n>` merged into tokens, `<n>` near-duplicate clusters resolved.
 - Harden / audit: `<n>` fixed, `<n>` logged (each with severity).
 - Gates, each as `pass` / `fail` / `unavailable` / `blocked` with the reason: project quality gate,
-  contrast, keyboard path, console, reduced motion, accessibility score, geometry audit, performance
+  contrast, keyboard path, console, reduced motion, accessibility score, geometry audit, wiring, performance
   before → after (median of 3, raw values).
-- Findings in the order to fix them: structure and hierarchy, then spacing, then motion, then polish.
+- Findings in the order to fix them: task, truth, structure and hierarchy, spacing, motion, polish.
 - `Not checked:` the states, widths, modes and interactions you did not look at, and whether the fresh-eye
   review ran (verify.md § 6).
 
+**The scorecard** (an `audit`, and a whole-app polish before and after; after unslop-anything's report, MIT). Six
+dimensions, each 0 to 4, each with its reason: the worst finding in it, or what earned the 4. A score is a summary of
+the findings, never a finding of its own, and never a number without its reason.
+
+| Dimension | Asks | 0 | 4 |
+|---|---|---|---|
+| Task | Can people do what they came for, directly, with nothing in the way and the control where they expect it? | Core task blocked or interrupted | Direct, reachable with one thumb or one Tab |
+| Truth | Do the numbers, labels and states say what is so? | A failure shown as empty, invented data | Every number and state real and labelled |
+| Platform fit | Real buttons and links, URLs and Back that work, focus, zoom, native controls; on desktop, the OS conventions | Breaks the platform | A fluent user trusts every screen |
+| States | Loading, empty, error, offline, pressed, keyboard | Happy path only | Every state designed and reachable |
+| Access | Targets, contrast, text scaling, names, order, reduced motion | Unusable with a screen reader or 200% zoom | Named, ordered, scales cleanly |
+| Specificity | Does it look like this product, not a template (signs.md groups P and Q)? | Could be any product | Built from this product's content and voice |
+
+Write it as one line: `Score 17/24 · Task 3 · Truth 2 · Platform 3 · States 2 · Access 4 · Specificity 3`. Mark a
+dimension judged from code only with `~` (`~2`). Bands: 21 to 24 ready, minor polish; 16 to 20 fix the weak
+dimensions; 11 to 15 significant work; 0 to 10 start with Task and Truth.
+
+**Save the audit, and compare on the next one.** Write the report to `<project>/.state/design/audits/<YYYY-MM-DD-HHmm>-<scope>.md`
+(local time, 24-hour; scope as a short slug, `home`, `checkout`; never overwrite: add `-2`). When the user asks for a
+follow-up ("audit it again", "is it better now"), read the newest audit of the same scope, re-check each earlier
+finding on the same screens with the same test, and report each as `resolved`, `partial` or `unresolved` with its
+evidence, then the score per dimension as `Truth 2 -> 3`. A new finding is listed as new, never folded into an old one.
+The `.state/` folder is gitignored (root `CLAUDE.md` hard rule 14); the known-gaps table stays the durable record.
+
 ## Done when
 
+- [ ] `wiring --against` the record of Phase 1 lists nothing missing, or each missing item is named with the
+      user's agreement (an `audit` edits nothing and skips this).
 - [ ] No literal that should be a token remains, or each is listed with a reason.
 - [ ] Similar elements share structure and style.
 - [ ] No route, screen or feature was added.

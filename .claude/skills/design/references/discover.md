@@ -40,7 +40,7 @@ Style line of `branding/DESIGN.md` as `<name> (house style, references/styles/<i
 book: skip create Phase 3 direction-picking and skip overhaul's three-directions step unless the user asks for
 alternatives; "apply <style> to this app" is an overhaul-class change to the Style line, ask once to confirm
 scope if it would restyle an existing UI; for a web project on the user's baseline (Tailwind v4 + shadcn on Base
-UI) in the Website Builder repo use the builder layer at `playbook/styles/liquid-glass/layer/` (README there),
+UI) in the Website Builder repo use the builder layer at `app/playbook/styles/liquid-glass/layer/` (README there),
 elsewhere use `anywhere.md`'s section for the detected stack. A vague word ("glassy", "frosted") is not a name:
 it follows the catalog path below. "Apple Liquid Glass", or a SwiftUI/UIKit/AppKit project, means the
 `liquid-glass` catalog row (Apple's lens material), a different thing; the house style's row is

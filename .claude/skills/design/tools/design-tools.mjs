@@ -2,7 +2,8 @@
 // design-tools.mjs -- deterministic helpers for the /design skill. Zero dependencies. Read-only:
 // it prints to stdout and never writes a project file. Two exceptions, both ported from unslop (CC BY 4.0, see
 // § snapshot and story): `snapshot` and `story` load Playwright (and ffmpeg for story) only when they run, and write
-// only the output paths you name (story also uses a temporary .story-frames folder next to the story file).
+// only the output paths you name (story also uses a temporary .story-frames folder next to the story file). A third:
+// `wiring --save` writes the one record file you name (in the project's .state/).
 //
 //   node design-tools.mjs contrast <fg> <bg> [<fg> <bg> ...]   WCAG ratio per pair
 //   node design-tools.mjs oklch <colour>                       hex / rgb() / oklch() -> oklch(L C H)
@@ -12,6 +13,8 @@
 //   node design-tools.mjs inventory <path...> [--top 15] [--delta 0.03] [--json]
 //   node design-tools.mjs snapshot <url|file> <out.html> [label] [--dark|--light] [--width 1440] [--height 810]
 //   node design-tools.mjs story <story.html> <out.mp4> [--wide]  |  story <story.html> --play
+//   node design-tools.mjs wiring <path...> [--save <record.json> | --against <record.json>] [--json]
+//                                                               links, fields, handlers, test ids, ids, files; exit 2 if any went missing
 //   node design-tools.mjs --self-test
 //
 // Colours accepted: #rgb #rrggbb #rrggbbaa rgb(r g b) rgb(r, g, b) color(srgb r g b) oklch(L C H) (L as 0-1 or %).
@@ -362,6 +365,148 @@ function inventory(paths, { top = 15, delta = 0.03, json = false } = {}) {
   return L.join('\n');
 }
 
+// ---------- wiring: what the markup is connected to, recorded before a change and checked after it ----------
+// Idea from Hallmark's `--before`/`--kept` record (MIT, Together AI) and unslop-anything's record.js (MIT, Erkam Yaman);
+// re-implemented here, no code copied. A restyle may change every class and token; it may not drop a link, a field
+// name, a handler, a test id, an id another element points at, a form action, a script, or a file. Static: it reads
+// source text (HTML, JSX/TSX, Vue, Svelte, Astro, Razor, XAML) with a small tag scanner, so a dynamic value counts
+// by its expression text (`href={url}`), and wiring built in plain JS (addEventListener) is not seen: say so.
+
+const FIELD_TAG = /^(input|select|textarea|button|form|fieldset|output|(?=[A-Z])[\w.]*(Input|Select|Textarea|TextArea|Field|Checkbox|CheckBox|Radio\w*|Switch|Slider|Combobox|ComboBox|DatePicker|Toggle))$/;
+const XAML_HANDLER = /^(Click|Command|Checked|Unchecked|SelectionChanged|TextChanged|ValueChanged|Loaded|Closing|KeyDown|PreviewKeyDown|MouseDown|MouseLeftButtonDown|Tapped|Toggled|Executed)$/;
+const WIRING_KINDS = ['file', 'link', 'action', 'field', 'handler', 'testid', 'id', 'ref', 'asset'];
+
+function skipBraces(t, i) {
+  let d = 0;
+  for (let k = i; k < t.length && k < i + 4000; k++) {
+    const c = t[k];
+    if (c === '"' || c === "'" || c === '`') { const e = t.indexOf(c, k + 1); if (e < 0) return t.length; k = e; continue; }
+    if (c === '{') d++;
+    else if (c === '}' && --d === 0) return k + 1;
+  }
+  return Math.min(t.length, i + 4000);
+}
+
+function scanTags(text) {
+  const tags = [];
+  const re = /<([A-Za-z][\w.:-]*)/g;
+  for (let m; (m = re.exec(text));) {
+    let i = re.lastIndex;
+    const attrs = [];
+    for (let guard = 0; i < text.length && guard < 200; guard++) {
+      while (i < text.length && /\s/.test(text[i])) i++;
+      if (text[i] === '>' || (text[i] === '/' && text[i + 1] === '>')) break;
+      if (text[i] === '{') { i = skipBraces(text, i); continue; }
+      const am = /^[@:\w.-]+/.exec(text.slice(i, i + 80));
+      if (!am) break;
+      const name = am[0], at = i;
+      i += name.length;
+      while (i < text.length && /[ \t]/.test(text[i])) i++;
+      if (text[i] !== '=') continue;
+      i++;
+      while (i < text.length && /\s/.test(text[i])) i++;
+      let value;
+      if (text[i] === '"' || text[i] === "'") { const e = text.indexOf(text[i], i + 1); if (e < 0) break; value = text.slice(i + 1, e); i = e + 1; }
+      else if (text[i] === '{') { const e = skipBraces(text, i); value = text.slice(i, e); i = e; }
+      else { const vm = /^[^\s>]+/.exec(text.slice(i, i + 200)); if (!vm) break; value = vm[0]; i += value.length; }
+      attrs.push({ name, value, at });
+    }
+    if (attrs.length) tags.push({ tag: m[1], attrs });
+    re.lastIndex = Math.max(re.lastIndex, i);
+  }
+  return tags;
+}
+
+function wiringKind(tag, name, xaml) {
+  const n = name.toLowerCase();
+  if (n === 'href' || n === 'xlink:href') return /^link$/i.test(tag) ? 'asset' : 'link';
+  if (name === 'to' && /link$/i.test(tag)) return 'link';
+  if (/^(action|formaction|method|formmethod)$/.test(n)) return 'action';
+  if (n === 'src' && /^script$/i.test(tag)) return 'asset';
+  if (n === 'name' && !xaml && FIELD_TAG.test(tag)) return 'field';
+  if (/^(data-testid|data-test|data-test-id|data-cy|data-qa|automationproperties\.automationid)$/.test(n)) return 'testid';
+  if (n === 'id' || name === 'x:Name' || (xaml && name === 'Name')) return 'id';
+  if (/^(for|htmlfor|aria-controls|aria-labelledby|aria-describedby|aria-owns|list)$/.test(n)) return 'ref';
+  if (/^on[A-Z]/.test(name) || /^on[a-z]{3,}$/.test(name) || name.startsWith('@') || name.startsWith('v-on:') || name.startsWith('on:')) return 'handler';
+  if (xaml && XAML_HANDLER.test(name)) return 'handler';
+  return null;
+}
+
+function collectWiring(paths) {
+  const first = path.resolve(paths[0]);
+  const root = fs.existsSync(first) && fs.statSync(first).isDirectory() ? first : path.dirname(first);
+  const items = Object.fromEntries(WIRING_KINDS.map((k) => [k, {}]));
+  const put = (kind, key, loc) => { const e = (items[kind][key] ||= { n: 0, at: [] }); e.n++; if (e.at.length < 5) e.at.push(loc); };
+  const files = [...new Set(paths.flatMap((p) => walk(p)))];
+  for (const f of files) {
+    const rel = path.relative(root, f).split(path.sep).join('/');
+    put('file', rel, rel);
+    const ext = path.extname(f).toLowerCase();
+    if (/^\.(css|scss|less)$/.test(ext)) continue;
+    const xaml = ext === '.xaml' || ext === '.axaml';
+    const text = fs.readFileSync(f, 'utf8');
+    const lineAt = (i) => text.slice(0, i).split('\n').length;
+    for (const { tag, attrs } of scanTags(text)) {
+      for (const a of attrs) {
+        const kind = wiringKind(tag, a.name, xaml);
+        if (!kind) continue;
+        const v = a.value.replace(/\s+/g, ' ').trim().slice(0, 160);
+        if (!v) continue;
+        const key = kind === 'handler' || kind === 'ref' || kind === 'action' ? `${a.name}=${v}` : v;
+        put(kind, key, `${rel}:${lineAt(a.at)}`);
+      }
+    }
+  }
+  return { tool: 'design-tools wiring v1', root, files: files.length, items };
+}
+
+function compareWiring(before, now) {
+  const missing = [];
+  let added = 0;
+  for (const kind of WIRING_KINDS) {
+    const b = before.items?.[kind] || {}, a = now.items[kind] || {};
+    for (const [key, e] of Object.entries(b)) {
+      const left = a[key]?.n || 0;
+      if (left < e.n) missing.push({ kind, key, was: e.n, now: left, at: e.at });
+    }
+    for (const [key, e] of Object.entries(a)) if ((b[key]?.n || 0) < e.n) added += e.n - (b[key]?.n || 0);
+  }
+  return { missing, added };
+}
+
+function cmdWiring(args) {
+  const usage = 'usage: wiring <path...> [--save <record.json>] [--against <record.json>] [--json]';
+  let save = null, against = null, json = false;
+  const paths = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--save') save = args[++i];
+    else if (args[i] === '--against') against = args[++i];
+    else if (args[i] === '--json') json = true;
+    else paths.push(args[i]);
+  }
+  if (!paths.length || (save === undefined) || (against === undefined)) throw new Error(usage);
+  if (save && against) throw new Error('--save records and --against compares; pass one');
+  const now = collectWiring(paths);
+  const tally = WIRING_KINDS.map((k) => `${k} ${Object.values(now.items[k]).reduce((s, e) => s + e.n, 0)}`).join(' · ');
+  if (save) {
+    fs.mkdirSync(path.dirname(path.resolve(save)), { recursive: true });
+    fs.writeFileSync(save, JSON.stringify(now, null, 1));
+    return `wiring recorded: ${now.files} file(s) · ${tally}\nsaved to ${save} (keep it out of git: the project's .state/ folder)`;
+  }
+  if (against) {
+    const before = JSON.parse(fs.readFileSync(against, 'utf8'));
+    const { missing, added } = compareWiring(before, now);
+    if (json) { if (missing.length) process.exitCode = 2; return JSON.stringify({ missing, added }, null, 1); }
+    const L = [`wiring check against ${against}: ${missing.length} missing, ${added} new`];
+    for (const m of missing) L.push(`  MISSING ${m.kind}  ${m.key}  (was ${m.was}, now ${m.now}; was at ${m.at.join(', ')})`);
+    if (missing.length) { process.exitCode = 2; L.push('Restore each one, or record why it went (the user agreed to drop it) in the report. Never drop one silently.'); }
+    else L.push('nothing the record held is gone (static check: wiring built in plain JS is not seen)');
+    return L.join('\n');
+  }
+  if (json) return JSON.stringify(now, null, 1);
+  return `wiring: ${now.files} file(s) · ${tally}\nRecord with --save <project>/.state/design/wiring-before.json before the change; check with --against after it.`;
+}
+
 // ---------- catalog: row lookup in the local CSV data set, and sections of the big reference documents ----------
 // The data set is large (styles.csv alone is 154 KB) and a lookup needs a few rows, so these print only what matches.
 
@@ -501,8 +646,8 @@ function resolveAll(name) {
 const resolveFromGlobal = (name) => resolveAll(name)[0] ?? null;
 
 function browserKit() {
-  // A project may pin its own Playwright whose Chromium build was never downloaded (Inspiration Gallery pins
-  // 1.62.1, the shared browser is 1.64's), so take the first install whose browser actually exists.
+  // A project may pin its own Playwright whose Chromium build was never downloaded (a project's pin can be
+  // older than the shared browser), so take the first install whose browser actually exists.
   const kits = [...resolveAll('playwright'), ...resolveAll('playwright-core')];
   if (!kits.length) throw new Error('Playwright is not installed: npm install -g --save-exact playwright@1.64.1 (it uses the Chromium already in PLAYWRIGHT_BROWSERS_PATH)');
   const usable = (kit) => { try { return fs.existsSync(kit.chromium.executablePath()); } catch { return false; } };
@@ -1243,6 +1388,32 @@ function selfTest() {
     let linked = false;
     try { fs.symlinkSync(path.join(dir, 'site-private', 'secret.txt'), path.join(site, 'link-out')); linked = true; } catch { /* Windows without symlink rights */ }
     if (linked) assert.equal(resolveStoryFile(site, '/__story/link-out'), null, 'symlink out');
+    // wiring: a restyle keeps every item; dropping a handler, a field and a file is reported, nothing else is
+    const app = path.join(dir, 'app');
+    fs.mkdirSync(app);
+    const jsx = `export function Form({ onSave }) {\n  const ok = a < b && c > d;\n  return (<form action="/api/save" method="post" className="card p-4">\n    <label htmlFor="email">Email</label>\n    <Input id="email" name="email" data-testid="email-field" />\n    <button type="submit" onClick={() => onSave({ id: 1 })} className="btn">Save</button>\n    <a href={\`/u/\${user.id}\`}>Profile</a> <Link to="/settings">Settings</Link>\n  </form>);\n}\n`;
+    fs.writeFileSync(path.join(app, 'form.tsx'), jsx);
+    fs.writeFileSync(path.join(app, 'page.html'), '<script src="/app.js"></script><a href="/help" onclick="track()">Help</a>\n');
+    fs.writeFileSync(path.join(app, 'Main.xaml'), '<Window x:Name="Root"><Button Click="Save_Click" Command="{Binding SaveCommand}" AutomationProperties.AutomationId="SaveBtn"/></Window>\n');
+    fs.writeFileSync(path.join(app, 'old.css'), '.card { color: red; }\n');
+    const rec = path.join(dir, 'state', 'wiring.json');
+    assert.match(cmdWiring([app, '--save', rec]), /4 file\(s\)/);
+    const r0 = JSON.parse(fs.readFileSync(rec, 'utf8')).items;
+    assert.ok(r0.link['/help'] && r0.link['/settings'] && r0.link['{`/u/${user.id}`}'], 'links, a router Link and a dynamic href');
+    assert.ok(r0.field.email && r0.testid['email-field'] && r0.testid.SaveBtn && r0.id.email && r0.id.Root, 'field, test ids, ids');
+    assert.ok(r0.handler['onClick={() => onSave({ id: 1 })}'] && r0.handler['onclick=track()'] && r0.handler['Click=Save_Click'] && r0.handler['Command={Binding SaveCommand}'], 'JSX, inline HTML and XAML handlers');
+    assert.ok(r0.action['action=/api/save'] && r0.ref['htmlFor=email'] && r0.asset['/app.js'], 'action, label ref, script');
+    assert.equal(Object.keys(r0.field).length, 1, 'a JS comparison is not a tag with fields');
+    fs.writeFileSync(path.join(app, 'form.tsx'), jsx.replace(/className="[^"]*"/g, 'className="stack gap-3 rounded-lg"').replace('<button', '<button\n     '));
+    assert.match(cmdWiring([app, '--against', rec]), /0 missing/, 'a restyle loses nothing');
+    process.exitCode = 0;
+    fs.writeFileSync(path.join(app, 'form.tsx'), jsx.replace(' name="email"', '').replace(' onClick={() => onSave({ id: 1 })}', ''));
+    fs.rmSync(path.join(app, 'old.css'));
+    const lost = cmdWiring([app, '--against', rec]);
+    assert.match(lost, /3 missing/); assert.match(lost, /MISSING field {2}email/); assert.match(lost, /MISSING handler {2}onClick=/); assert.match(lost, /MISSING file {2}old\.css/);
+    assert.equal(process.exitCode, 2, 'exit code 2 when something went missing');
+    process.exitCode = 0;
+    assert.throws(() => cmdWiring([app, '--save']), /usage: wiring/); assert.throws(() => cmdWiring([app, '--save', 'a', '--against', 'b']), /pass one/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -1265,6 +1436,7 @@ function main(argv) {
     case 'section': return cmdSection(rest);
     case 'snapshot': return cmdSnapshot(rest);
     case 'story': return cmdStory(rest);
+    case 'wiring': return cmdWiring(rest);
     case 'inventory': {
       const opt = { top: 15, delta: 0.03, json: false };
       const paths = [];
@@ -1278,7 +1450,7 @@ function main(argv) {
       return inventory(paths, opt);
     }
     default:
-      return 'usage: contrast <fg> <bg> ... | oklch <colour> | hex <colour> | ramp <colour> [--steps N] | retint <colour> <target> | inventory <path...> [--top N] [--delta D] [--json] | catalog <file> [--q words] [--where Col=regex] [--cols A,B] [--limit N] [--full] [--list] | toc <md file> | section <md file> <heading regex> [--full] | snapshot <url|file> <out.html> [label] [--dark|--light] [--width N] [--height N] | story <story.html> <out.mp4> [--wide] | story <story.html> --play | --self-test';
+      return 'usage: contrast <fg> <bg> ... | oklch <colour> | hex <colour> | ramp <colour> [--steps N] | retint <colour> <target> | inventory <path...> [--top N] [--delta D] [--json] | catalog <file> [--q words] [--where Col=regex] [--cols A,B] [--limit N] [--full] [--list] | toc <md file> | section <md file> <heading regex> [--full] | snapshot <url|file> <out.html> [label] [--dark|--light] [--width N] [--height N] | story <story.html> <out.mp4> [--wide] | story <story.html> --play | wiring <path...> [--save <record.json> | --against <record.json>] [--json] | --self-test';
   }
 }
 

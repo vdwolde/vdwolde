@@ -14,7 +14,9 @@ asking again.
 ## Phase 0 — Look first
 
 Web: capture "before" screenshots of the screens in scope ([verify.md](verify.md) § 1–2). Desktop: ask the
-user for one. Note the current value of every token you expect to change.
+user for one. Note the current value of every token you expect to change. Record the wiring of the files in
+scope: `design-tools.mjs wiring <paths> --save <project>/.state/design/wiring-before.json` (a dial changes the
+look; it never drops a link, a field name or a handler).
 
 ## Phase 1 — Intake
 
@@ -81,6 +83,7 @@ Do not silently widen the pass and do not silently refuse.
 - [ ] List every token and value changed, old → new. This is the diff the user reviews.
 - [ ] The four locked fingerprint lines are unchanged (or amended, with the changelog line).
 - [ ] Reduced-motion still collapses all motion. No new infinite loops.
+- [ ] `wiring --against` the Phase 0 record lists nothing missing ([verify.md](verify.md) § 2 step 13).
 - [ ] Project quality gate reported as `pass` / `fail` / `unavailable` / `blocked`.
 
 Then offer **one more step**, **back off one step** (using the recorded old values) or **keep it**.

@@ -52,10 +52,13 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
 10. **Geometry audit** ([tools/ui-audit.js](../tools/ui-audit.js)): `evaluate_script` with `sourcePath` set to the
     absolute path of `~/.claude/skills/design/tools/ui-audit.js` (build it from `%USERPROFILE%`, never a
     hard-coded user folder), once at each width of step 1 and once more in dark mode. It returns candidates
-    for about 30 defects: text jammed against a card edge, uneven padding and insets, clipped or cut text,
+    for about 36 defects: text jammed against a card edge, uneven padding and insets, clipped or cut text,
     text touching a neighbour, edges 1 to 3 px out of line, title and subtitle too tight, fat and loose rows,
     mixed icon sets, emoji icons, clipped glyphs, targets under 24 px, text under 10 px, a heading without
-    `text-wrap: balance`, and more. **Each is a candidate**: screenshot it and read the selector's code before
+    `text-wrap: balance`, a control with no accessible name (`unnamed-control`), a button or nav label that wraps
+    (`label-wrap`), controls of different heights in one row (`mixed-controls`), a heading closer to what precedes it
+    than to what it heads (`crowded-head`), four or more records each in its own card (`card-soup`), a framed card
+    inside a framed card (`nested-card`), and more. **Each is a candidate**: screenshot it and read the selector's code before
     you report it, then rate it with [craft-checks.md](craft-checks.md), which says what each one means and
     how to fix it (15 KB: read it only when the audit returned candidates, and only the rules for the checks that fired). `inconclusive: true`, or a `scanned` block near zero (a canvas, an iframe-only page), makes
     the gate `unavailable`, not `pass`. It does not enter iframes or shadow roots; say so in the report.
@@ -66,6 +69,12 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
 12. **Forced colours and contrast preference:** `emulate` `forcedColors: active` (the web form of Windows High
     Contrast) and `prefersContrast: more`, one screenshot each: text, borders and focus rings stay visible and
     no meaning is lost (an icon-only state, a colour-only badge). Reset to `auto`.
+13. **Wiring** (every mode that edited an existing screen): `design-tools.mjs wiring <the same paths> --against
+    <project>/.state/design/wiring-before.json`, the record the playbook saved before its first edit. Exit code 2
+    lists each link, field name, handler, test id, id, form action, script or file that is gone. Restore each one,
+    or name it in the report with the user's agreement to drop it; never drop one silently. The scan is static:
+    wiring built in plain JS (`addEventListener`, a router config) is not seen, so name that in `Not checked`.
+    No record saved before the edit makes the gate `unavailable`, never `pass`.
 
 ## 3. The look, desktop (screenshot plus XAML)
 
@@ -81,23 +90,49 @@ Geometry has no script on desktop, so Grep the XAML for what `ui-audit.js` finds
 padding), `Margin` / `Padding` literals off the project's spacing scale, a nested `CornerRadius` that is not
 the outer radius minus the padding, icon boxes of mixed sizes, `FontSize` under 12, text with no `Margin` from
 a neighbouring box. Keep the platform's own conventions (title bar, accelerators, the OS control behaviour) and
-never draw platform chrome from memory: ask for a screenshot of the real thing.
+never draw platform chrome from memory: ask for a screenshot of the real thing. The wiring check of § 2 step 13
+reads XAML too (`Click`, `Command`, `x:Name`, `AutomationProperties.AutomationId`): run it the same way.
 
 ## 4. Finding format
 
 One line each, grouped by severity, no preamble: `path:line — claim — Critical | High | Medium | Low — fix`.
 Take the severity from the matching row of the stack CSV or `ux-guidelines.csv` when there is one;
-otherwise Critical = blocks use or fails a contrast or keyboard floor, High = visibly broken in a common
-case, Medium = inconsistent or rough, Low = taste. Cite only lines you read. Say `nothing found` rather
-than guess. A finding from the geometry audit cites its selector in place of `path:line` until you have
-found the source line. Within a severity, list the largest visible fault first: structure and hierarchy,
-then motion, then polish, because that is the order to fix them in.
+otherwise Critical = blocks a task, gives wrong information, or fails a contrast or keyboard floor, High =
+visibly broken in a common case, Medium = inconsistent or rough, Low = taste. Cite only lines you read. Say
+`nothing found` rather than guess. A finding from the geometry audit cites its selector in place of
+`path:line` until you have found the source line.
+
+**Critical on sight.** These are Critical the moment you see one, whatever a tool says, and one is enough to
+make the verdict "not ready": a control with no accessible name or no visible focus; a control a pointer reaches
+and a keyboard does not, or a key that acts with no visible result; content clipped at 320 px wide, at 200% zoom
+or at the largest text size, or a sticky bar that covers the focused field; meaning carried by colour alone; a
+destructive action with neither undo nor confirmation; an error with no way to recover, or a truncated value with
+no way to read it whole; a failed request shown as an empty state, a zero or a total, or a form that says it
+succeeded when nothing was sent (signs.md group D).
+
+**Rank by what users lose, then by what they see.** Within a severity, list in this order, which is also the order
+to fix in: (1) **task**: the one or two jobs people come to the screen for take extra steps, are blocked by a
+popup, a promo or an AI panel, or their control moved, vanished or does nothing; (2) **truth**: a number, label or
+state that is not so (signs.md group D); (3) structure and hierarchy; (4) spacing; (5) motion; (6) polish.
+Users leave over the first two far more than over a gradient (unslop-anything's study of 5 million app-store
+reviews: about a third of low ratings say "it's broken", 2% name AI or the look).
+
+**Keep the list readable.** Report one root cause once, with its count and its locations, never ten lines for one
+token. Keep Low short: past eight, list the top eight and give the count of the rest. A screen that is healthy gets
+a short report that says so; a report that invents problems to fill its sections is its own kind of slop.
+
+**An audit report adds three short sections** after the findings, each left out when empty: **Ask first** (a fix
+that would move a frequently used control, change the navigation, the visual identity or a URL: propose it, never
+apply it unasked), **Waived** (each sign kept on the record, [polish.md](polish.md) § Waivers, with its reason)
+and **Worth keeping** (what already works and must survive the fixes; at least one line, so the fix pass knows what
+not to dilute).
 
 ## 5. Gates
 
 Report each as `pass`, `fail`, `unavailable` or `blocked`, with the reason for the last two. A gate that
 could not run did not pass. Typical gates: the project quality gate (`.claude/REVIEW.md`), contrast,
-keyboard path, console clean, reduced motion, accessibility score, geometry audit, performance (polish only).
+keyboard path, console clean, reduced motion, accessibility score, geometry audit, wiring (§ 2 step 13, any
+pass that edited an existing screen), performance (polish only).
 Two rules from the audit: a tool that returned candidates and no verdict does not make a gate `pass`; and a
 finding is never cleared by hiding, removing or suppressing the thing it points at (a `overflow: hidden`
 over clipped text, a deleted label). Look again: either it is wrong and gets fixed, or it is right and you
@@ -109,3 +144,15 @@ End every report with a `Not checked:` line: the states, widths, modes (dark, fo
 screens you did not look at, and what the tools covered against what you looked at yourself. A clean tool
 result is not approval; it says only that its checks found nothing. The line goes in the report and, when a
 mode writes it, in the changelog line of `branding/DESIGN.md`; no separate handover file.
+
+Each kind of evidence proves only part of the picture (after Astryx's review guide, MIT, Meta). A claim outside
+what its evidence can prove is written `not verified`, never as a finding and never as a pass:
+
+| Evidence | Proves | Cannot prove |
+|---|---|---|
+| Source only | What the code says: tokens, literals, markup, wiring, handlers | How it renders, wraps, scales or moves; that an asset loads; contrast on a real background |
+| A screenshot | What that one state looks like at that size and mode | Which code made it; any other state, width or mode; interaction |
+| The live page with the tools | Geometry, contrast, names, focus path, motion at the widths you ran | Real data, other roles, a slow network, a real device |
+| Project gates (build, typecheck, tests) | That the code still builds and its tests still pass | That the screen is any good |
+
+When you reviewed from code only, mark each visual claim `~` (estimated) and say so in the Reviewed line.

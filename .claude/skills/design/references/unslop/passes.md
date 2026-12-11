@@ -37,11 +37,16 @@ for an image: [effects.md](effects.md). A presentation video of the passes: [sto
    shell, never the `.bat`, and in a quiet mode where the app offers one (no browser pop-up). In Git Bash, prefix
    `MSYS_NO_PATHCONV=1` when a route argument starts with `/`, or it is rewritten into a Windows path. Screens behind
    an outside login (a Spotify room) are audited from code only; say so under "Not checked".
-2. **Audit.** Walk [signs.md](signs.md): run its "Find it" patterns over the UI source, then walk the screenshots
-   for the "eye" rows. One line per sign: `path:line — <ID> <sign> — <fix>`. Arabic, Persian, Urdu or Hebrew:
-   read [rtl.md](rtl.md) first; its rules win where they differ.
+2. **Audit.** First form your own read, so the sign list does not become the review: walk the screen's one or two
+   top tasks as three people, a first-time user, a returning user in a hurry (one thumb on a phone, keyboard only on
+   a desktop), and a user with the largest text and a screen reader on, and note what slows each of them. Then walk
+   [signs.md](signs.md), group D (truth) first: run its "Find it" patterns over the UI source, then walk the
+   screenshots for the "eye" rows. One line per sign: `path:line — <ID> <sign> — <fix>`. A sign recorded under
+   Waived in `branding/DESIGN.md` is not reported again. Arabic, Persian, Urdu or Hebrew: read [rtl.md](rtl.md)
+   first; its rules win where they differ.
 3. **Decide how much to change.**
-   - **Heavy slop** (many signs across colour, type, icons, copy): the full process below.
+   - **Heavy slop** (many signs across colour, type, icons, copy, or a task or truth finding that changes what the
+     screen shows): the full process below.
    - **Light slop** (mostly designed, a few signs): polish only what the audit found. Take the direction from the
      existing brand, keep palette, type, layout and visual. Bigger ideas go into the report as suggestions.
      **A vdWolde project is always at most this**, since its brand is the direction.
@@ -49,7 +54,9 @@ for an image: [effects.md](effects.md). A presentation video of the passes: [sto
      Never change a good screen to make it different.
 4. **Set the direction and stop.** Write it (below), show the audit and the direction, and wait for the user before
    editing (`AskUserQuestion` when available). Skip the wait only when the user already said to just do it.
-5. **Fix in nine passes, in order.** Finish a pass across the whole screen before the next. When nearly every line
+   Before the first edit, record the wiring: `design-tools.mjs wiring <the files in scope> --save
+   <project>/.state/design/wiring-before.json` ([../verify.md](../verify.md) § 2 step 13 checks it at the end).
+5. **Fix the truth findings (pass 0), then nine passes, in order.** Finish a pass across the whole screen before the next. When nearly every line
    changes, plan the passes in order and write the screen in one go, as long as every pass is applied. Spacing comes
    first because everything reads differently once the rhythm is right; copy before type and layout because the
    headline's length decides its size; visuals and motion last because they must fit a screen that already works.
@@ -74,6 +81,30 @@ Five short lines, derived from what the page says the product does and for whom.
 write only Product, Moments and Signature, inside the brand (conflicts.md X4). If the product has a real brand
 (logo, colour, typeface that is not slop), keep it; a violet-to-blue gradient, sparkles and glow are slop even in a
 logo, unless the user says otherwise.
+
+## Rules of every fix
+
+- **Remove before adding.** Most screens improve by losing containers, colours, captions and copy.
+- **The fix ladder.** Take the first rung that works: delete it; use the platform's own element (`<button>`,
+  `<dialog>`, `<details>`, a native `<select>`, a WPF control); reuse a token the project already has; correct the
+  value; only then add a token or a wrapper. A fix that adds code where deleting would do is a finding of its own.
+  (From idnd via unslop-anything, MIT; the same ladder as root `CLAUDE.md` § Coding principles.)
+- **Keep what people know.** A frequently used control, a gesture, a URL or a keyboard shortcut stays where it is;
+  moving, removing or redefining one is an Ask first item, never a fix.
+- **Keep the wiring.** Business logic, data flow, analytics, every link, field name, handler and test id stay. The
+  wiring record of step 4 proves it.
+- **Never swap one default for another.** The common failed fix turns a purple, sparkly screen into the quiet default
+  of [signs.md](signs.md) group Q. Content first, the product's own nouns, colour with a job, one bright element.
+
+## 0. Truth
+
+- A failed load says what failed and offers Try again; the last good data, if shown, is marked as old (D1).
+- A missing value reads `n/a` or the reason, never a plausible zero (D2; root `CLAUDE.md` § Data handling).
+- Totals come from the source, or say "on this page" (D3). Freshness words match the real age of the data (D4).
+- A form or action shows success only after the request succeeded; until it is wired it says nothing was sent (D5).
+- A control does what its label says, or it goes (D6). Invented figures, quotes and logos go, or become marked
+  placeholders the user fills (D7, D8). Ask the user whether a claim is real before you keep it.
+- Code alone cannot prove most of these: break the request (devtools offline, a stopped backend) and look.
 
 ## 1. Spacing
 
@@ -207,6 +238,15 @@ logo, unless the user says otherwise.
 - [ ] No looping or bouncy motion, one easing curve, no animated layout properties
 - [ ] Template check: swap the product name for another's. Would the screen still fit? Then push the copy, the
       moments and the signature harder
+- [ ] Neighbour test: would a competitor in the same category get this exact screen from the same request? If yes,
+      change one decision and say which
+- [ ] No group Q sign added by the fix: count the containers, borders and tinted fills (they went down), and every
+      colour on screen carries a meaning
+- [ ] Every small dot, badge and pill shows a status, with a word or a shape beside the colour
+- [ ] The top task's control is in the same place or better, reachable with one thumb or one Tab
+- [ ] The truth findings are gone, checked with the request failing; nothing invented was kept
+- [ ] `wiring --against` lists nothing missing, or each missing item is named with the user's agreement
+- [ ] Say what you did not check: a check that did not run is not a pass
 
 ---
 

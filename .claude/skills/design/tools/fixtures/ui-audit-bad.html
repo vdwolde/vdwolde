@@ -10,7 +10,8 @@
   page-overflow small-text words-cut clipped hit-target control-fit spills tight-inset uneven-padding
   uneven-inset lopsided touching near-tangent tight-control unit-wrapped stack-gap fat-row loose-list
   text-wrap tabular-nums mixed-icons emoji-icon clipped-glyph onion-skin translucent-icon tight-mark
-  squeezed gap-collapse double-corner overlay-room.
+  squeezed gap-collapse double-corner overlay-room unnamed-control label-wrap mixed-controls crowded-head
+  card-soup nested-card.
   A key from this list that is missing means a check regressed. ui-audit-good.html must report none.
 -->
 <style>
@@ -81,6 +82,23 @@
 <section id="gap-collapse"><div style="display:flex;gap:16px"><div style="width:60px;height:30px;background:#dfd">A</div><div style="width:60px;height:30px;background:#dfd;margin-left:-10px">B</div></div></section>
 
 <section id="double-corner"><div style="width:240px;border:1px solid #ccc;border-radius:16px;overflow:hidden"><div style="height:60px;background:#9cf;border-radius:6px"></div></div></section>
+
+<section id="unnamed-control"><button style="width:32px;height:32px;padding:0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10"/></svg></button></section>
+
+<section id="label-wrap"><button style="width:72px;min-height:32px;padding:4px 8px">Save all changes now</button></section>
+
+<section id="mixed-controls"><div style="display:flex;gap:8px;align-items:center"><input aria-label="Search" style="height:40px"><button style="height:28px;padding:0 12px">Go</button></div></section>
+
+<section id="crowded-head"><p style="margin:0">Intro paragraph</p><h3 style="margin:8px 0 32px">Crowded heading</h3><p style="margin:0">Body under it</p></section>
+
+<section id="card-soup"><div style="width:300px">
+  <div style="border:1px solid #bbb;border-radius:8px;padding:8px 12px">Order 1041</div>
+  <div style="border:1px solid #bbb;border-radius:8px;padding:8px 12px">Order 1042</div>
+  <div style="border:1px solid #bbb;border-radius:8px;padding:8px 12px">Order 1043</div>
+  <div style="border:1px solid #bbb;border-radius:8px;padding:8px 12px">Order 1044</div>
+</div></section>
+
+<section id="nested-card"><div class="card" style="padding:16px"><div style="border:1px solid #bbb;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.15);padding:12px;background:#fff">Card in a card</div></div></section>
 
 <div id="overlay-room" role="dialog" style="position:fixed;left:6px;top:200px;width:200px;height:80px;background:#fff;border:1px solid #888;padding:12px">Dialog near the edge</div>
 

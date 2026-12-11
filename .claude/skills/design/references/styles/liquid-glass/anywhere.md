@@ -312,9 +312,52 @@ Per-element blur via `Material`; continuous corners natively; elliptical gradien
 - **Frost:** `.ultraThinMaterial` gives the blur (radius and alpha are system-defined; names `unverified` here), so a text plate adds an explicit white 0.72 overlay plus rim and lip. **Gel:** `ZStack` of layers; `EllipticalGradient` (iOS 17+, `unverified`) for the 70% x 60% bloom; a tiled `Image` for grain.
 
 ```swift
-struct LGGel: View {   // untested sketch
+import SwiftUI
+
+extension Color {
+    /// 0xRRGGBB in sRGB.
+    init(hex: UInt32, opacity: Double = 1) {
+        self.init(.sRGB,
+                  red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255,
+                  opacity: opacity)
+    }
+}
+
+/// Springs (2.5). `response` = 2 pi / sqrt(tension); `dampingFraction` = z.
+extension Animation {
+    static let lgSheet = Animation.spring(response: 0.424, dampingFraction: 0.71)
+    static let lgPress = Animation.spring(response: 0.314, dampingFraction: 0.70)
+    static let lgHover = Animation.spring(response: 0.390, dampingFraction: 0.93)
+}
+
+/// Grain: a 128 px noise tile generated at first use with a fixed seed (no asset file).
+enum LGGrain {
+    static let tile: Image = {
+        let side = 128
+        var state: UInt64 = 7
+        var bytes = [UInt8](repeating: 255, count: side * side * 4)
+        for i in 0..<(side * side) {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            let v = UInt8(truncatingIfNeeded: state >> 56)
+            bytes[i * 4] = v; bytes[i * 4 + 1] = v; bytes[i * 4 + 2] = v
+        }
+        let provider = CGDataProvider(data: Data(bytes) as CFData)!
+        let cg = CGImage(width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: side * 4,
+                         space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+                         provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
+        return Image(decorative: cg, scale: 1)
+    }()
+}
+
+/// Gel tile (2.3 c).
+struct LGGel: View {
     var top = Color(hex: 0xC2D69B), mid = Color(hex: 0x5BAB4B), core = Color(hex: 0x3B943C)
-    var bottom = Color(hex: 0x8FCF9A), rim = Color(hex: 0xBFE3C0), module: CGFloat = 144
+    var bottom = Color(hex: 0x8FCF9A), rim = Color(hex: 0xBFE3C0)
+    var highlight = 0.16            // 0.06 on deep ramps
+    var module: CGFloat = 144
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: module * 0.24, style: .continuous)
         ZStack {
@@ -322,16 +365,45 @@ struct LGGel: View {   // untested sketch
             EllipticalGradient(stops: [.init(color: core, location: 0), .init(color: mid, location: 0.45),
                                        .init(color: mid.opacity(0), location: 1)],
                                center: UnitPoint(x: 0.5, y: 0.7), startRadiusFraction: 0, endRadiusFraction: 0.7)
-            RadialGradient(colors: [.white.opacity(0.16 /* 0.06 on deep ramps */), .clear], center: UnitPoint(x: 0.2, y: 0.15), startRadius: 0, endRadius: 80)
+            RadialGradient(colors: [Color.white.opacity(highlight), .clear], center: UnitPoint(x: 0.2, y: 0.15), startRadius: 0, endRadius: 80)
             shape.strokeBorder(rim, lineWidth: module * 0.05).blur(radius: 6)
-            Image("grain128").resizable(resizingMode: .tile).opacity(0.03).blendMode(.overlay)
-        }.clipShape(shape)
+            LGGrain.tile.resizable(resizingMode: .tile).opacity(0.03).blendMode(.overlay)
+        }
+        .frame(width: module, height: module)
+        .clipShape(shape)
     }
 }
-// LGFrost (untested): content.padding(20).background(.ultraThinMaterial, in: shape).background(shape.fill(.white.opacity(text ? 0.72 : 0.22)))
-//   .overlay(shape.strokeBorder(LinearGradient(white 0.6 -> 0.25 @0.45 -> 0.5, .topLeading -> .bottomTrailing), lineWidth: 1.5))
-//   .overlay(alignment: .bottom) { LinearGradient(white 0.5 -> clear, bottom -> top).frame(height: 8).clipShape(shape) }
+
+/// Frost plate (2.3 b): Material for the blur, the white tint on top of it, rim, lip, all clipped to one continuous corner.
+struct LGFrost<Content: View>: View {
+    var text = true
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
+        content()
+            .padding(20)
+            .background {
+                ZStack {
+                    shape.fill(.ultraThinMaterial)
+                    shape.fill(Color.white.opacity(text ? 0.72 : 0.22))
+                }
+            }
+            .overlay(shape.strokeBorder(
+                LinearGradient(stops: [.init(color: Color.white.opacity(0.6), location: 0),
+                                       .init(color: Color.white.opacity(0.25), location: 0.45),
+                                       .init(color: Color.white.opacity(0.5), location: 1)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                lineWidth: 1.5))
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [Color.white.opacity(0.5), .clear], startPoint: .bottom, endPoint: .top).frame(height: 8)
+            }
+            .clipShape(shape)
+    }
+}
 ```
+
+**Status: CI-compiled, result pending.** This block is `app/playbook/styles/liquid-glass/proof/swiftui/Sources/LGProof/LiquidGlass.swift`, built with `swift build` on a macOS runner by `.github/workflows/liquid-glass.yml` (job `swiftui`), which also renders one frame with `ImageRenderer` and checks pixels. Notes: `Color(hex:)` is not a SwiftUI API, so it is defined above; the tint and the Material are one `ZStack` (a second `.background` call would put the tint behind the Material); the lip strip is clipped by the plate's outer `clipShape` (clipping the 8 pt strip to the plate shape would draw a wrong corner); the grain tile is generated in code, no `grain128` asset.
 
 - **Springs:** `.spring(response: 2*pi/sqrt(tension), dampingFraction: z)`: sheet `(0.424, 0.71)`, press `(0.314, 0.70)` with `scaleEffect(0.97)`, hover `(0.390, 0.93)`. The mapping is derived here (`unverified`).
 - **Accessibility:** `@Environment(\.accessibilityReduceTransparency)` swaps the plate for the opaque card, `\.accessibilityReduceMotion` stops drift and squish; `.frame(minWidth: 44, minHeight: 44)`; `.accessibilityHidden(true)` on the dot numeral with the real value as the container label.
@@ -343,22 +415,109 @@ struct LGGel: View {   // untested sketch
 - **Backdrop options:** (1) *blur-copy trick* (no library; ground is an image or gradient you control): draw the same ground inside the plate, shifted by the plate's position, clipped and blurred. (2) A library such as Haze (`hazeSource` / `hazeEffect` with a blur, tint, noise style); names and minSdk `unverified`. Below API 31 show the opaque plate (white 0.92) with rim and lip.
 
 ```kotlin
-// untested sketch: frost plate via the blur-copy trick
-@Composable fun LgFrost(ground: @Composable () -> Unit, plateOffset: IntOffset, modifier: Modifier = Modifier,
-                        text: Boolean = true, content: @Composable BoxScope.() -> Unit) {
-    val shape = RoundedCornerShape(32.dp)   // circular arcs; see squircle note
-    val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+// Imports omitted; the file with them is proof/compose/src/main/kotlin/liquidglass/LiquidGlass.kt
+// Squircle: a Shape whose outline is the cubic-bezier path of 2.4 (k = 0.66).
+class SquircleShape(private val radius: Dp, private val k: Float = 0.66f) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val w = size.width
+        val h = size.height
+        val r = with(density) { radius.toPx() }.coerceAtMost(minOf(w, h) / 2f)
+        val c = r * (1f - k)
+        return Outline.Generic(Path().apply {
+            moveTo(0f, r); cubicTo(0f, c, c, 0f, r, 0f); lineTo(w - r, 0f)
+            cubicTo(w - c, 0f, w, c, w, r); lineTo(w, h - r)
+            cubicTo(w, h - c, w - c, h, w - r, h); lineTo(r, h)
+            cubicTo(c, h, 0f, h - c, 0f, h - r); close()
+        })
+    }
+}
+
+// Springs (2.5): the dampingRatio is z, the stiffness is the tension k. Whether Compose's stiffness equals the CSS tension is checked by the proof.
+val LgSheetSpring = spring<Float>(dampingRatio = 0.71f, stiffness = 220f)
+val LgPressSpring = spring<Float>(dampingRatio = 0.70f, stiffness = 400f)
+val LgHoverSpring = spring<Float>(dampingRatio = 0.93f, stiffness = 260f)
+
+// Frost plate via the blur-copy trick (no library): the same ground is drawn inside the plate, shifted by the plate's position and blurred.
+// canBlur is false below API 31 (Android passes Build.VERSION.SDK_INT >= Build.VERSION_CODES.S), then the plate is opaque white 0.92.
+@Composable
+fun LgFrost(
+    ground: @Composable () -> Unit,
+    groundSize: DpSize,
+    plateOffset: IntOffset,
+    modifier: Modifier = Modifier,
+    text: Boolean = true,
+    canBlur: Boolean = true,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val shape = SquircleShape(32.dp)
     Box(modifier.clip(shape)) {
-        if (canBlur) Box(Modifier.matchParentSize().offset { -plateOffset }.blur(24.dp)) { ground() }
+        if (canBlur) {
+            Box(Modifier.requiredSize(groundSize).offset { IntOffset(-plateOffset.x, -plateOffset.y) }.blur(24.dp)) { ground() }
+        }
         Box(Modifier.matchParentSize().background(Color.White.copy(alpha = if (!canBlur) 0.92f else if (text) 0.72f else 0.22f)))
-        Box(Modifier.matchParentSize().border(1.5.dp,
-            Brush.linearGradient(listOf(Color.White.copy(0.6f), Color.White.copy(0.25f), Color.White.copy(0.5f))), shape))
+        Box(
+            Modifier.matchParentSize().border(
+                1.5.dp,
+                Brush.linearGradient(listOf(Color.White.copy(0.6f), Color.White.copy(0.25f), Color.White.copy(0.5f))),
+                shape,
+            ),
+        )
         content()
     }
 }
+
+// Grain: a 128 px alpha-baked noise tile, fixed seed, drawn once with common Canvas calls.
+private fun grainTile(): ImageBitmap {
+    val bitmap = ImageBitmap(128, 128)
+    val rnd = Random(7)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(128f, 128f)) {
+        repeat(128 * 128 / 2) {
+            val v = rnd.nextFloat()
+            drawRect(Color(v, v, v, 1f), Offset(rnd.nextInt(128).toFloat(), rnd.nextInt(128).toFloat()), Size(1f, 1f))
+        }
+    }
+    return bitmap
+}
+
+// Gel tile (2.3 c): vertical ramp, a 70% x 60% bloom (a circle scaled 0.857 on Y), the white highlight, the pale rim wash, grain last.
+@Composable
+fun LgGel(
+    modifier: Modifier = Modifier,
+    top: Color = Color(0xFFC2D69B), mid: Color = Color(0xFF5BAB4B), core: Color = Color(0xFF3B943C),
+    bottom: Color = Color(0xFF8FCF9A), rim: Color = Color(0xFFBFE3C0),
+    highlight: Float = 0.16f, // 0.06 on deep ramps
+    radius: Dp = 43.dp,
+    content: @Composable BoxScope.() -> Unit = {},
+) {
+    val shape = SquircleShape(radius)
+    val grain = remember { ShaderBrush(ImageShader(grainTile(), TileMode.Repeated, TileMode.Repeated)) }
+    Box(
+        modifier
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(top, bottom)))
+            .drawBehind {
+                val bloom = Brush.radialGradient(
+                    0f to core, 0.45f to mid, 1f to mid.copy(alpha = 0f),
+                    center = Offset(size.width / 2f, size.height * 0.7f), radius = size.width * 0.7f,
+                )
+                scale(1f, 0.857f, pivot = Offset(size.width / 2f, size.height * 0.7f)) {
+                    drawCircle(bloom, radius = size.width * 0.7f, center = Offset(size.width / 2f, size.height * 0.7f))
+                }
+                drawCircle(
+                    Brush.radialGradient(listOf(Color.White.copy(alpha = highlight), Color.Transparent), center = Offset(size.width * 0.2f, size.height * 0.15f), radius = size.width * 0.55f),
+                    radius = size.width * 0.55f, center = Offset(size.width * 0.2f, size.height * 0.15f),
+                )
+                drawRect(rim.copy(alpha = 0.35f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = size.width * 0.05f))
+                drawRect(grain, alpha = 0.03f, blendMode = BlendMode.Overlay)
+            },
+        content = content,
+    )
+}
 ```
 
-- **Squircle:** `RoundedCornerShape` is circular; write a `Shape` whose `createOutline` builds a `Path` with `cubicTo` from §2.4. No built-in superellipse that I verified (`unverified`).
+**Status: CI-compiled, result pending.** This block is `app/playbook/styles/liquid-glass/proof/compose/src/main/kotlin/liquidglass/LiquidGlass.kt`, compiled as Compose Multiplatform Desktop (JVM; plain Compose UI, so the same source runs on Android) by `.github/workflows/liquid-glass.yml` (job `compose`), which renders one frame to PNG with `ImageComposeScene` and asserts it is not blank. Notes: `Build.VERSION.SDK_INT` is Android-only, so the plate takes `canBlur` (Android passes `Build.VERSION.SDK_INT >= Build.VERSION_CODES.S`); the blur-copy trick draws the ground at the scene's size (`groundSize`), shifted by the plate offset, not at the plate's size; the squircle `Shape`, the gel and the grain tile are written out.
+
+- **Squircle:** `RoundedCornerShape` is circular; `SquircleShape` above builds a `Path` with `cubicTo` from §2.4. No built-in superellipse that I verified (`unverified`).
 - **Gel:** `Brush.radialGradient` is circular; scale for the ellipse: `drawBehind { scale(1f, 0.857f, pivot = Offset(size.width/2, size.height*0.7f)) { drawCircle(brush, radius = size.width*0.7f) } }`. Grain: `ShaderBrush(ImageShader(bitmap, TileMode.Repeated, TileMode.Repeated))` at alpha 0.03, `BlendMode.Overlay`.
 - **Springs:** `spring(dampingRatio = 0.71f, stiffness = 220f)` sheet, `0.70f / 400f` press, `0.93f / 260f` hover; direct stiffness mapping `unverified`.
 - **Gotchas:** `graphicsLayer` effects render offscreen and clip to bounds, so blur spill needs outsets (https://developer.android.com/develop/ui/compose/graphics/draw/modifiers); update the plate offset on scroll and layout; touch targets at least 44 (Android's own is 48 dp).
@@ -380,7 +539,7 @@ struct LGGel: View {   // untested sketch
 
 ### 3.7 WPF (the user's desktop stack)
 
-**Verified 2026-10 on .NET 8 WPF.** A real window in the style (gel bento with dot-matrix numerals, pill tabs and glass icon buttons; a frost-plate stack over a multi-blob ground; a dark node board) was built from the `dotnet-wpf` archetype in a scratch copy, compiled (0 errors, 0 warnings under the archetype's `latest-recommended` analyzers) and rendered with `RenderTargetBitmap`: `playbook/styles/liquid-glass/proof/wpf/lg-proof-wpf.png` in Website Builder. The canonical, drop-in recipe is the `wpf/` folder next to this file (`LiquidGlass.xaml`, `SquircleBorder.cs`, `GlassParts.cs`, `README.md`); the excerpts below are copied from it. "Verified" below means seen in that build or render, not read from docs.
+**Verified 2026-10 on .NET 8 WPF.** A real window in the style (gel bento with dot-matrix numerals, pill tabs and glass icon buttons; a frost-plate stack over a multi-blob ground; a dark node board) was built from the `dotnet-wpf` archetype in a scratch copy, compiled (0 errors, 0 warnings under the archetype's `latest-recommended` analyzers) and rendered with `RenderTargetBitmap`: `app/playbook/styles/liquid-glass/proof/wpf/lg-proof-wpf.png` in Website Builder. The canonical, drop-in recipe is the `wpf/` folder next to this file (`LiquidGlass.xaml`, `SquircleBorder.cs`, `GlassParts.cs`, `README.md`); the excerpts below are copied from it. "Verified" below means seen in that build or render, not read from docs.
 
 Template shape (`templates/archetypes/dotnet-wpf`): `net8.0-windows`, x64, MVVM, no UI library by default. The recipe adds **no NuGet package**: two `.cs` files and one `ResourceDictionary`.
 
@@ -517,6 +676,109 @@ public sealed class SpringEase : EasingFunctionBase {
 - **In-app acrylic:** `AcrylicBrush` as a `Background` blurs the app's own content; it turns solid with Transparency effects off, in Battery Saver or on low-end hardware (free reduce-transparency); do not place panes edge to edge (seams) (https://learn.microsoft.com/en-us/windows/apps/design/style/acrylic). Tuning properties (`TintColor`, `TintOpacity`, `TintLuminosityOpacity`, `FallbackColor`): `unverified`.
 - **Matte, gel:** `ThemeShadow` (`Translation="0,0,32"`) is system elevation, not a 0.05-alpha shadow (`unverified`); for the exact shadow use a Composition drop shadow (`unverified`) or hairline only. `RadialGradientBrush` in WinUI 3 (App SDK version) `unverified`; alternatives `compositor.CreateRadialGradientBrush()` (`unverified`) or baked PNGs. Squircle: Composition `CreateGeometricClip` with a Win2D path (`unverified`). Springs: `SpringScalarNaturalMotionAnimation` `DampingRatio` = z, `Period` = the "response" column of §2.5 (`unverified`).
 
+**Recipe as code (`app/playbook/styles/liquid-glass/proof/winui/`, unpackaged WinUI 3, Windows App SDK pinned exact).** The XAML of `MainWindow.xaml`, content of the `Window`:
+
+```xml
+    <!-- anywhere.md 3.8, as XAML: in-app AcrylicBrush frost, the gel (vertical ramp + RadialGradientBrush bloom 70% x 60% at 50% / 70%), a ThemeShadow. -->
+    <Grid x:Name="Root" Padding="24" ColumnSpacing="24">
+        <Grid.Resources>
+            <AcrylicBrush x:Key="LgFrostBrush" TintColor="#FFFFFFFF" TintOpacity="0.72" TintLuminosityOpacity="0.9" FallbackColor="#EBFFFFFF" />
+            <LinearGradientBrush x:Key="LgGelRamp" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#C2D69B" Offset="0" />
+                <GradientStop Color="#8FCF9A" Offset="1" />
+            </LinearGradientBrush>
+            <RadialGradientBrush x:Key="LgGelBloom" Center="0.5,0.7" GradientOrigin="0.5,0.7" RadiusX="0.7" RadiusY="0.6">
+                <GradientStop Color="#3B943C" Offset="0" />
+                <GradientStop Color="#5BAB4B" Offset="0.45" />
+                <GradientStop Color="#005BAB4B" Offset="1" />
+            </RadialGradientBrush>
+        </Grid.Resources>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <Grid x:Name="FrostHost" Grid.Column="0" Width="360" Height="240">
+            <Border x:Name="Frost" Background="{StaticResource LgFrostBrush}" CornerRadius="32" Padding="20"
+                    BorderBrush="#99FFFFFF" BorderThickness="1.5" Translation="0,0,32">
+                <Border.Shadow>
+                    <ThemeShadow />
+                </Border.Shadow>
+                <TextBlock Text="Frost plate" Foreground="#FF121212" />
+            </Border>
+        </Grid>
+
+        <Grid x:Name="Gel" Grid.Column="1" Width="288" Height="240">
+            <Border CornerRadius="43" Background="{StaticResource LgGelRamp}" />
+            <Border CornerRadius="43" Background="{StaticResource LgGelBloom}" />
+        </Grid>
+    </Grid>
+```
+
+The code-behind (`MainWindow.xaml.cs`, usings omitted; `Microsoft.Graphics.Win2D` 1.3.2 is the one extra package, for the squircle path):
+
+```csharp
+public sealed partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        // Window material: Mica Alt for the long-lived window (acrylic is for transient surfaces).
+        SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
+
+#if WINAPPSDK2
+        // Per-element backdrop (Windows App SDK 2.0+): a true frost plate inside its own bounds and corner radius.
+        var plate = new SystemBackdropElement { CornerRadius = new CornerRadius(32), SystemBackdrop = new DesktopAcrylicBackdrop() };
+        FrostHost.Children.Insert(0, plate);
+#endif
+
+        Root.Loaded += (_, _) => ApplyComposition();
+    }
+
+    // Squircle clip: the cubic-bezier path of 2.4 (k = 0.66) as a Composition geometric clip through a Win2D path.
+    public static CompositionGeometricClip SquircleClip(Compositor compositor, float w, float h, float r, float k = 0.66f)
+    {
+        float c = r * (1f - k);
+        using var pb = new CanvasPathBuilder(CanvasDevice.GetSharedDevice());
+        pb.BeginFigure(0f, r);
+        pb.AddCubicBezier(new Vector2(0f, c), new Vector2(c, 0f), new Vector2(r, 0f));
+        pb.AddLine(w - r, 0f);
+        pb.AddCubicBezier(new Vector2(w - c, 0f), new Vector2(w, c), new Vector2(w, r));
+        pb.AddLine(w, h - r);
+        pb.AddCubicBezier(new Vector2(w, h - c), new Vector2(w - c, h), new Vector2(w - r, h));
+        pb.AddLine(r, h);
+        pb.AddCubicBezier(new Vector2(c, h), new Vector2(0f, h - c), new Vector2(0f, h - r));
+        pb.EndFigure(CanvasFigureLoop.Closed);
+        using var geometry = CanvasGeometry.CreatePath(pb);
+        return compositor.CreateGeometricClip(compositor.CreatePathGeometry(new CompositionPath(geometry)));
+    }
+
+    // Spring (2.5): DampingRatio = z, Period = the "response" column (sheet 0.424 s, z 0.71).
+    public static SpringScalarNaturalMotionAnimation Sheet(Compositor compositor)
+    {
+        var spring = compositor.CreateSpringScalarAnimation();
+        spring.DampingRatio = 0.71f;
+        spring.Period = TimeSpan.FromSeconds(0.424);
+        spring.InitialValue = 0.97f;
+        spring.FinalValue = 1f;
+        return spring;
+    }
+
+    private void ApplyComposition()
+    {
+        var visual = ElementCompositionPreview.GetElementVisual(Gel);
+        var compositor = visual.Compositor;
+        visual.Clip = SquircleClip(compositor, (float)Gel.ActualWidth, (float)Gel.ActualHeight, 43f);
+        visual.CenterPoint = new Vector3((float)Gel.ActualWidth / 2f, (float)Gel.ActualHeight / 2f, 0f);
+        visual.StartAnimation("Scale.X", Sheet(compositor));
+        visual.StartAnimation("Scale.Y", Sheet(compositor));
+    }
+}
+```
+
+**Status: CI-compiled, result pending.** `.github/workflows/liquid-glass.yml` (job `winui`) builds this project with `dotnet build` on a Windows runner against Windows App SDK 2.0.1 and, for the 2.0-only `SystemBackdropElement` block (compiled out below 2.0 by `WINAPPSDK2`), against 1.8.260921001. The app is built, never started, so rendering is unchecked.
+
 ### 3.9 Avalonia
 
 - **Window material:** `TransparencyLevelHint` is a prioritised list (Mica, AcrylicBlur, Blur...); Mica is Windows 11 only, AcrylicBlur needs Windows 10 1803+, `Background` must be `Transparent`, read `ActualTransparencyLevel`; macOS supports only Transparent, Linux depends on the compositor (https://docs.avaloniaui.net/docs/platform-specific-guides/windows, https://api-docs.avaloniaui.net/docs/P_Avalonia_Controls_TopLevel_TransparencyLevelHint).
@@ -620,9 +882,9 @@ Score: start at 10, apply the lowest matching cap (SPEC §12): 1-2 non-critical 
 
 ## 6. Provenance and honesty
 
-**Numbers.** Every number in §0, §2 and §4 comes from `tokens.json` and SPEC.md here; the study is 22 posts, 79 screenshots (`playbook/styles/liquid-glass/study/INDEX.md` in Website Builder). Tags are the SPEC's. **Measured [m]:** gel core/top/edge hexes, sky and ground colours, folder aspect 1.65:1, post counts, contrast ratios (script-computed). **Estimated [e]:** all radius, blur, alpha, rim, lip, shadow and grain numbers, every spring and the drift (screenshots are stills, all motion inferred), the lime hex, the typeface match, and every accessibility floor and perf budget (policy). **Derived in this file, not in SPEC:** spring "response" values (`2 pi / sqrt(tension)`), per-platform spring mappings, px conversions (144 px x ratios), all platform code and the Figma recipe. **Source inconsistency:** `tokens.json` has `alpha.shadowFloat` 0.1 but `shadow.float.alpha` 0.12 and SPEC §2b/§2d say 0.12; this file uses 0.12; fix the token in a deliberate pass.
+**Numbers.** Every number in §0, §2 and §4 comes from `tokens.json` and SPEC.md here; the study is 22 posts, 79 screenshots (`app/playbook/styles/liquid-glass/study/INDEX.md` in Website Builder). Tags are the SPEC's. **Measured [m]:** gel core/top/edge hexes, sky and ground colours, folder aspect 1.65:1, post counts, contrast ratios (script-computed). **Estimated [e]:** all radius, blur, alpha, rim, lip, shadow and grain numbers, every spring and the drift (screenshots are stills, all motion inferred), the lime hex, the typeface match, and every accessibility floor and perf budget (policy). **Derived in this file, not in SPEC:** spring "response" values (`2 pi / sqrt(tension)`), per-platform spring mappings, px conversions (144 px x ratios), all platform code and the Figma recipe. **Source inconsistency:** `tokens.json` has `alpha.shadowFloat` 0.1 but `shadow.float.alpha` 0.12 and SPEC §2b/§2d say 0.12; this file uses 0.12; fix the token in a deliberate pass.
 
-**Only §3.7 (WPF) was compiled and run** (2026-10, .NET 8 WPF, scratch copy of the `dotnet-wpf` archetype, rendered to a PNG); every other snippet is an untested sketch.
+**Only §3.7 (WPF) was compiled and run by a person** (2026-10, .NET 8 WPF, scratch copy of the `dotnet-wpf` archetype, rendered to a PNG). §3.4 (SwiftUI), §3.5 (Compose) and §3.8 (WinUI 3) are compiled by CI (`.github/workflows/liquid-glass.yml`; result pending until a run is read). Every other snippet is an untested sketch, and the Figma recipe (§3.13) cannot be verified by CI.
 
 **Verified against official docs this session:** backdrop-filter Baseline 2024 and the backdrop-root rule, `corner-shape` keywords (MDN); DWM attribute enum order, `DWMWA_SYSTEMBACKDROP_TYPE` needing build 22621, `DWMSBT_*`, `USE_IMMERSIVE_DARK_MODE` and `WINDOW_CORNER_PREFERENCE` (Microsoft Learn); WinUI `Window.SystemBackdrop`, `SystemBackdropElement` needing App SDK 2.0, acrylic types and fallbacks (Microsoft Learn); Compose `Modifier.blur` API 31 with unblurred fallback (Android); Flutter `BackdropFilter` clipping and `ClipRSuperellipse` (Flutter API); Electron `setBackgroundMaterial` / `setVibrancy`; Avalonia `TransparencyLevelHint` and `BoxShadow inset` (via search); SwiftUI `RoundedCornerStyle` (Apple).
 

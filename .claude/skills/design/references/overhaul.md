@@ -119,13 +119,17 @@ canvas URL. One round only; after it the user picks.
 ## Phase 8 — Apply
 
 - **Before applying:** read-only `git status`. If the tree is dirty, say so and recommend committing first;
-  never commit it yourself.
+  never commit it yourself. Record the wiring of everything the slices will touch: `design-tools.mjs wiring <paths>
+  --save <project>/.state/design/wiring-before.json`. An overhaul changes the system and the composition; the
+  content and the wiring stay (every link, field name, handler, test id, route and file).
 - **Apply now:** in slices that each leave the app building: tokens, then app shell, then screens. Register
   each slice as an item (`add --group apply slice-tokens slice-shell …`) and `done` it after its gate passes,
   so a cut resumes at the next slice and the tree is never left mid-slice. Use the
   project's quality gate (`.claude/REVIEW.md`; for WPF `dotnet build`). Web on shadcn: never run
   `npx shadcn init` against a stylesheet with content — scratch project, hand-merge. Ask before any new
-  dependency or deleted file. Afterwards rerun `inventory` (report-only) to count leftover legacy literals.
+  dependency or deleted file. Afterwards rerun `inventory` (report-only) to count leftover legacy literals, and
+  `wiring --against` the record ([verify.md](verify.md) § 2 step 13): restore each missing item, or name it with the
+  user's agreement to drop it.
 - **Record as target:** change no code.
 - **Either way, document:** rewrite `branding/DESIGN.md` including the new fingerprint, add an ADR whose
   **Rejected** field holds the two unchosen options. For "target" add `Status: target, not applied` to

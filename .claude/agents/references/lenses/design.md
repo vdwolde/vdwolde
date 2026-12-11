@@ -64,9 +64,11 @@ choices (the one backlight, the mark's glow, the signal, Title Case, the brand t
 
 Report every sign found, one line each: `path:line — UI slop <ID> <sign> — <fix>`. The fix names the brand's own
 value where the brand owns it (a token from `tokens.css`, the brand radius, the motion token, Sora tabular figures),
-never Unslop's default and never a new colour, font or radius. Severity: Suggested, except a sign on the primary
-action or first screen (C1, C2, C3, I1, W1, L4, M1), which is Important. A sign the project lists under Excluded
-items in `.claude/REVIEW.md` by its ID is not reported. The "eye" rows need screenshots, which this lens does not
+never Unslop's default and never a new colour, font or radius. Severity: Suggested, except a truth sign (D1 to D8:
+a failed load shown as empty, a plausible zero for a missing value, a success with no request behind it), which is
+Important wherever it is, and a sign on the primary action or first screen (C1, C2, C3, I1, W1, L4, M1, M6), which is
+Important. A sign the project lists under Excluded items in `.claude/REVIEW.md`, or under Waived in
+`branding/DESIGN.md`, by its ID is not reported. The "eye" rows need screenshots, which this lens does not
 have: list them under `Not checked`, never guess.
 
 ## Dependency hygiene

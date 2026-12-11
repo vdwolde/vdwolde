@@ -102,6 +102,17 @@ are left out on purpose.
 | 47 | Compose objects, not an inventory of cards: hierarchy from proportion, space, material and ground, not more boxes | by eye | Nested bordered cards that all compete | Remove the inner border; use spacing |
 | 48 | Over-detail kills the subject: a branch, hash, author, duration and badge on every row makes every row the subject | by eye | Seven pieces of metadata per row | Real detail on the one row that matters, on hover or in a detail view |
 | 49 | A top bar with one control and an empty side reads unfinished | by eye | A lonely button in a bar | What the product puts there, or drop the bar |
+| 52 | **Take the lightest container that still reads as a group**: space, then a divider, then a section (a heading, no border), then a card. A card is for a self-contained widget (a stat, a chart, a gallery item) or a hard boundary around something critical | `card-soup`, `nested-card` | Every group in a bordered card; a framed card in a framed card | Step down one rung; an inner group takes a fill step or a gap, never a second frame |
+| 53 | Records render as rows: a table for columns, a list for single lines, edge to edge with dividers; never one card per record | `card-soup` | Orders, files or people stacked as cards | Rows; the record's detail opens in a view or a panel |
+| 54 | **The border test**: hide every border and you can still name the groups from spacing alone. Tight gaps bind inside an item, generous gaps separate groups; one gap everywhere flattens the grouping | by eye (devtools: `* { border-color: transparent }`), `crowded-head` | Groups that vanish without their boxes | Contrast tight and generous steps of the scale |
+| 55 | A heading belongs to what it heads: at least twice the space above it as below it | `crowded-head` | A heading that sits on the previous paragraph | Space above from a bigger step; less below |
+| 56 | **One content line per region**: draw a vertical line down the left of a region; every label touches it, only hover and selected fills cross it. The container owns the padding, children zero their own margins | by eye, zoom | A list indented past its section heading (double padding); labels on three left edges | One inset owner; a list or table row that carries its own inset makes the container give up its padding |
+| 57 | One lead and one primary action per region; rank the rest with weight and colour (primary, then secondary text), not with smaller sizes, and never with the disabled colour | by eye; `contrast` | Two filled buttons in one toolbar; grey 11 px "secondary" text | One filled action; demote by colour step and weight |
+| 58 | One control size per row; density follows use (a table scanned daily is compact, settings breathe) | `mixed-controls` | A 28 px button beside a 40 px field | The row's one control height from the scale |
+| 59 | Every control has a name a screen reader can say, and its label does not wrap | `unnamed-control`, `label-wrap` | An icon button with no `aria-label`; "Save all changes" on three lines | `aria-label` or visible text; a shorter verb, or room |
+
+Rules 52 to 58 follow Astryx's layout guides (MIT, Meta: frame first, the weakest container, one content line per
+region) and Hallmark's crowded-head gate (MIT, Together AI), restated here; no text copied.
 
 ## 6. Narrow widths: recompose, never shrink
 
@@ -119,24 +130,28 @@ brand's backlight, mark, signal, Title Case and token values are not findings.
 1. **Find.** Run each "Find it" pattern from signs.md with `Grep` over the UI source in scope (never vendored
    `components/ui/*`, `node_modules` or generated files), then walk the screenshots for the "eye" rows. A hit is a
    candidate: read the line and look at where it renders.
-2. **Report** as `path:line — <ID> <sign> — severity — fix`. **High:** a sign on the first screen or the primary
-   action (C1, C2, C3, I1, W1, L4, V1, M1). **Medium:** visible on a frequent screen. **Low:** otherwise.
+2. **Report** as `path:line — <ID> <sign> — severity — fix`. **Critical:** a truth sign (D1 to D8) the screen
+   really shows; most of group D is on the Critical-on-sight list ([verify.md](verify.md) § 4). **High:** a sign on
+   the first screen or the primary action (C1, C2, C3, I1, W1, L4, V1, M1, M6). **Medium:** visible on a frequent
+   screen. **Low:** otherwise. A sign recorded under Waived in `branding/DESIGN.md` is not reported again
+   ([polish.md](polish.md) § Waivers).
 3. **Fix in the pass order** of [unslop/passes.md](unslop/passes.md), each pass across the whole scope before the
-   next, with the project's gate after each: spacing, colour, icons, copy, type, layout, details, visuals, motion.
-   RTL first when the screen is right to left.
+   next, with the project's gate after each: truth, spacing, colour, icons, copy, type, layout, details, visuals,
+   motion. RTL first when the screen is right to left.
 
 | Pass | Sign IDs | Caught by | Fix with |
 |---|---|---|---|
 | RTL (first, only for RTL screens) | R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 | Patterns in signs.md, eye | [unslop/rtl.md](unslop/rtl.md) |
+| 0. Truth (before any look) | D1 D2 D3 D4 D5 D6 D7 D8 | Patterns; the screen with its request failing | The real state; `n/a`; nothing invented (root `CLAUDE.md` § Data handling) |
 | 1. Spacing | S1 S2 S3 S4 S5 | S1 pattern + `inventory`; `audit: fat-row, loose-list, uneven-padding, uneven-inset`; rules 2, 3, 4, 17 above | The brand or project spacing scale |
 | 2. Colour | C1 C2 C3 C4 C5 C6 C7 C8 | Patterns; `inventory` clusters for C6; § 4 above | One neutral ramp, one accent (brand: the signal; X1, X2, X5) |
-| 3. Icons | I1 I2 I3 I4 I5 | Emoji pattern; `audit: icons`; § 3 above | One set, one size and stroke; status keeps icon and word (X10) |
-| 4. Copy | W1 W2 W3 W4 W5 W6 W7 | Patterns; read every visible string | Plain, specific, no exclamation marks; brand casing (X8) |
-| 5. Type | T1 T2 T3 T4 T5 T6 | Patterns; `inventory` font sizes; § 2 above | Brand type scale, Sora tabular figures (X7, X9) |
-| 6. Layout | L1 L2 L5 L6 L7 L9 P1 P2 P3 P4 | Patterns for L1, L7; eye; template check | Composition rules in passes.md § 6 |
+| 3. Icons | I1 I2 I3 I4 I5 Q1 | Emoji pattern; Q1 pattern; `audit: icons`; § 3 above | One set, one size and stroke; status keeps icon and word (X10) |
+| 4. Copy | W1 W2 W3 W4 W5 W6 W7 Q2 Q5 Q6 | Patterns; read every visible string | Plain, specific, no exclamation marks; brand casing (X8) |
+| 5. Type | T1 T2 T3 T4 T5 T6 Q3 Q4 | Patterns; `inventory` font sizes; § 2 above | Brand type scale, Sora tabular figures (X7, X9) |
+| 6. Layout | L1 L2 L5 L6 L7 L9 L10 L11 L12 L13 P1 P2 P3 P4 Q7 Q8 Q9 Q10 | Patterns for L1, L7, L12; `audit: card-soup, nested-card, crowded-head`; eye; template check | Composition rules in passes.md § 6; rules 52 to 58 above |
 | 7. Details | K1 K2 K3 K4 K5 K6 K7 K8 K9 | Patterns; § 5 above for hierarchy | Radii from the brand (X6), kit icon (X3) |
-| 8. Visuals | V1 V2 V3 V4 V5 | Eye on the screenshots | [unslop/visuals.md](unslop/visuals.md); paid generation is a stop (X11) |
-| 9. Motion | M1 M2 M3 M4 M5 L3 L4 L8 | Patterns; [motion-checks.md](motion-checks.md) | Brand motion tokens; no looping, no `transition-all` |
+| 8. Visuals | V1 V2 V3 V4 V5 V6 V7 | Eye on the screenshots; V6 pattern | [unslop/visuals.md](unslop/visuals.md); paid generation is a stop (X11) |
+| 9. Motion | M1 M2 M3 M4 M5 M6 L3 L4 L8 | Patterns; [motion-checks.md](motion-checks.md) | Brand motion tokens; no looping, no `transition-all` |
 
 Every ID in signs.md appears in this table once; the `/code` design lens (`~/.claude/agents/references/lenses/design.md`
 § UI slop) runs the same patterns on a diff.
