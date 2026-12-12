@@ -4,7 +4,14 @@ Mode: joins `quality` automatically when the changes touch migrations, schema, `
 file, or a public API (the helper's `scope` line says "change-safety lens: TRIGGERED"). Agent: `review-reader`.
 You do not hunt ordinary bugs, security holes or speed; other lenses own those.
 
-## Migrations and schema (root `CLAUDE.md` § Deployment)
+## The target
+
+**Make this change impossible to get stuck in: 0 bytes of data lost and 0 seconds down, when it stops, is retried or is
+rolled back at any step.** Walk the rollout one step at a time and break it after each step: the process dies, the step
+runs twice, the old version is still running, the new version has to go back. Each break ends well, or is a finding. The
+`route:` block is the order of steps in which every break ends well.
+
+## Migrations and schema (the full rule: Development Base's `.claude/docs/repo-workflow.md` § Deployment)
 
 - **Sequence: expand, migrate, verify, contract.** A column drop, a rename or a removed old path is the
   **contract** step and must be a separate, authorised change, never done by the migration that introduces the

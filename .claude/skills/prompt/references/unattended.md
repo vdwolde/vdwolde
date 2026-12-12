@@ -33,7 +33,9 @@ An attended brief can lean on a question being asked. This one cannot, so it car
    writes outputs to a dated or keyed name so a repeat overwrites rather than duplicates. It sends nothing
    twice. If the state file is missing or unreadable, it starts clean and says so in the output.
 5. **Permissions spelled out.** Read-only unless the brief lists the exact paths it may write. Forbidden, always:
-   push, opening a PR, installing dependencies, and anything outside the named paths. Commit and delete only
+   push, opening a PR, adding or upgrading a dependency, and anything outside the named paths. Restoring the locked
+   ones (`npm ci`, `uv sync --frozen`) is allowed, and a fresh cloud checkout needs it before any gate can run. Commit
+   and delete only
    when the brief runs under the mission protocol on a local task (its Authority, § 3); a cloud run commits
    nothing, because nothing it commits outlives it: it writes patches and the ledger to the named output.
 6. **Where the result goes.** A file path (with a date in the name) or a named destination, the format, and
@@ -55,7 +57,10 @@ An attended brief can lean on a question being asked. This one cannot, so it car
 12. **The raised target outlives the run.** Apply [delusional.md](delusional.md) § Per mode: the bounds above
     hold per run, the mission continues across runs through the ledger, a run that hits a bound writes `open`
     and the next step, and no run writes a floor without an accepted certificate. A local run cites the
-    protocol; a cloud run inlines it. The first scheduled run does Phase 0 only.
+    protocol; a cloud run cites the repo's own copy, or inlines it ([delusional.md](delusional.md) § Cloud runs).
+    The first scheduled run does Phase 0 only. This is for a job that improves something over many runs. A job that
+    reports (a digest, a link check) has no ledger and no Phase 0: raise it to every item covered, each with its
+    source, and let the success test check the count.
 
 ## Output
 

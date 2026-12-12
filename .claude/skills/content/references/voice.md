@@ -4,6 +4,9 @@ Builds or updates a private profile at `~/.claude/skills/content/voice.md`. `hum
 `tighten` read it when it exists (the section for the register at hand), so the rewrite sounds like the writer
 instead of like the defaults.
 
+**Target: a text written from the profile that the writer cannot tell from their own.** A profile that only says "short sentences,
+informal" fits a million people. What may not move: rules only, no sample text stored, and no habit the samples do not show.
+
 ## Process
 
 1. **Get samples.** One to three pieces of the user's own writing (pasted or files), about 500 words or more
@@ -21,10 +24,13 @@ instead of like the defaults.
 5. **Learn from their edits (optional, the best signal).** If the user can paste an AI draft and the version
    they edited, compare the two: what they cut, what they replaced, what they added. Those changes are habits
    no sample shows. Add them under "Reaches for" and "Never uses".
-6. **Write the profile** in the shape below, one section per register. `save voice-draft` it (SKILL.md §
-   Checkpoints) so the reading in steps 2 to 5 is never repeated. Show it to the user and **ask before
+6. **Write the profile** in the shape below, one section per register. `save voice-draft` it
+   ([checkpoints.md](checkpoints.md)) so the reading in steps 2 to 5 is never repeated. Show it to the user and **ask before
    saving**; ask again before replacing an existing one.
-7. **Confirm it works:** `content-lint.mjs conform <one of the samples> <voice.md>` must say it conforms.
+7. **Test it blind.** Keep one sample (or a part of about 150 words) out of steps 3 to 6. Write its facts down, write the text again from
+   those facts and the profile alone, and put the two side by side: each difference is a habit the profile missed. Add it and try
+   once more. With too little text to keep a part apart, say that this test did not run.
+8. **Confirm it works:** `content-lint.mjs conform <one of the samples> <voice.md>` must say it conforms.
 
 ## The file
 

@@ -3,6 +3,10 @@
 Lens: `security` (1 agent per shard, `review-runner`). On a `--all` run with more than 3 shards two more units
 bracket the wave: a `recon` unit before it and a `coverage-critic` unit after it (below).
 
+**Target: 0 ways in, every entry point proven closed, and half of the attack surface gone.** The lens file owns the text
+([security.md](../../../agents/references/lenses/security.md) § The target). It drives the search; the report still says "no
+Critical or Important found in the reviewed scope", never "secure".
+
 ## Before the agent
 
 0. **Is the target yours?** `scope` prints an `origin:` line (credentials stripped). It is your own code when the
@@ -13,6 +17,7 @@ bracket the wave: a `recon` unit before it and a `coverage-critic` unit after it
    `entrypoints`, `domains`, `history`, `deps`). An audit that only reads a lockfile (`npm audit --omit=dev`) may
    run; one that restores or builds the project (`dotnet list package --vulnerable`, `pip-audit` on a project
    directory) is blocked too. The user lifts this by saying the code is theirs.
+
 `run prep` runs steps 1 to 5's helpers (`entrypoints`, `domains`, `prefilter --mode security`, `history`, `deps`)
 in one go and addresses them to the `security` lens; what follows says what each is for and what stays yours
 (the ownership check, the domain choice, the trust sketch, the audit gate, `probe`).

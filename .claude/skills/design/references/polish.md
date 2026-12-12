@@ -8,6 +8,12 @@ details in [ux-details.md](ux-details.md) are behaviour of existing features, so
 only for `audit`, run Phases 1 and 4 plus the look ([verify.md](verify.md)), edit nothing, and return the
 findings list.
 
+**Target: 0 defects on every screen, in every state, width and mode, and 10x faster to load and respond.** Not "the worst ones
+fixed": the list is empty, or each item left has the decision that blocks it. The speed half counts against the Phase 5
+baseline of the production build. What may not move: the look, the features, the wiring and the content. Floor for speed:
+the same page with nothing but its own content (one HTML file, its images at display size, no script), measured the same
+way; that is the fastest this page can be, so report how close you are to it.
+
 Read `branding/DESIGN.md` first; it owns the system. If it has no fingerprint, infer one
 ([discover.md](discover.md) § 2), mark it `inferred`, and add it in Phase 9.
 
@@ -95,7 +101,7 @@ an audit skips the review and says so.
   `lighthouse_audit` (it excludes performance): `performance_start_trace` with a reload,
   `performance_stop_trace`, `performance_analyze_insight`. Do three runs before and three after; report the
   median of each metric (LCP, CLS, INP or the nearest the trace gives) with the raw values. Then fix the
-  real cost: image weight, format and missing dimensions (layout shift), font loading and subsetting,
+  real cost, the biggest first, measuring again after each, until 10x or the floor of the target: image weight, format and missing dimensions (layout shift), font loading and subsetting,
   render-blocking assets, animation that is not compositor-only (`transform` and `opacity`), icon imports
   that are not tree-shaken, bundle size. **Find the animations by measuring**, not by grep alone:
   [tools/motion-probe.js](../tools/motion-probe.js) (verify.md § 2 step 11) lists every animation it sees,
@@ -171,8 +177,8 @@ Worth keeping, then the scorecard, then the gates.
   contrast, keyboard path, console, reduced motion, accessibility score, geometry audit, wiring, performance
   before → after (median of 3, raw values).
 - Findings in the order to fix them: task, truth, structure and hierarchy, spacing, motion, polish.
-- `Not checked:` the states, widths, modes and interactions you did not look at, and whether the fresh-eye
-  review ran (verify.md § 6).
+- `Looked at:` the counted line (screens, widths, modes, failed requests, each `n of m`), then `Not checked:` what is
+  missing from it, and whether the fresh-eye review ran (verify.md § 6).
 
 **The scorecard** (an `audit`, and a whole-app polish before and after; after unslop-anything's report, MIT). Six
 dimensions, each 0 to 4, each with its reason: the worst finding in it, or what earned the 4. A score is a summary of
@@ -205,5 +211,8 @@ The `.state/` folder is gitignored (root `CLAUDE.md` hard rule 14); the known-ga
 - [ ] No literal that should be a token remains, or each is listed with a reason.
 - [ ] Similar elements share structure and style.
 - [ ] No route, screen or feature was added.
+- [ ] Every screen in scope was looked at, or is named under `Not checked`; the counts are in the report.
+- [ ] 0 findings left, or each one left names the decision of the user that it waits for. "Low severity" is not a reason.
 - [ ] Every unfixed finding is in the known-gaps table.
+- [ ] Load and interaction: before, after, the factor, and the floor when it is below 10x (or `unavailable`, with the reason).
 - [ ] DESIGN.md matches the code.

@@ -5,6 +5,10 @@ shard: 4 `review-reader`, 3 `review-runner`), plus `change-safety` when triggere
 also runs its Architecture section over the whole scope. The fast path does not apply: it is for a single
 `quality` run.
 
+**Targets:** each lens brings its own (`SKILL.md`, the table at the top), and they pull on each other on purpose: half the code,
+100x faster and 90% fewer tests, while every function stays covered and every entry point closed. Where two routes
+collide, protection wins: correctness and security first, then tests, then the cuts.
+
 ## Cost first
 
 `run init --modes everything <scope>` prints the plan: `7 lenses × <S> shards = <U> units` (8 lenses when
@@ -12,7 +16,8 @@ change-safety is triggered), minus any finished units it reused. **Ask to confir
 are above about 12**, and offer to stop after the riskiest 3 shards. On a small `--changes` scope that is 7
 runs and needs no confirmation. This is the expensive mode, and the one a usage limit most often interrupts:
 for a quick check use `quality`, and when usage is the constraint add `--bundle` (2 agents per shard instead
-of 7, each file read once, shards half the size). It dispatches in waves of 4 and resumes from the ledger.
+of 7, each file read once, shards half the size). It dispatches with the rolling window of `SKILL.md` Step 4 and
+resumes from the ledger.
 
 ## Before the agents
 
@@ -34,8 +39,8 @@ a large `--all` run follow [security.md](security.md); `run merge` keeps the `ne
 ## Report emphasis
 
 One verdict, then a one-line verdict per mode (quality, performance, security, tests, docs), the gates table,
-and the findings grouped by mode, Critical first inside each. Over about 15 findings the full report goes to the
-scratchpad. Excluded-item conflicts and tension axes as in the main report.
+and the findings grouped by mode, Critical first inside each. Over 15 findings the full report goes to the run's
+`artifacts/report.md`. Excluded-item conflicts and tension axes as in the main report.
 
 ## Next
 

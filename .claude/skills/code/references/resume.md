@@ -2,7 +2,7 @@
 
 Why this exists: a review can be cut off by a usage limit. Before the ledger, every agent was dispatched at once,
 so a limit cut them all mid-read, and the findings existed only in the main conversation, whose cache lapses
-before the limit resets. The ledger keeps finished work on disk so a cut costs one wave at most.
+before the limit resets. The ledger keeps finished work on disk so a cut costs the agents in flight at most.
 
 ## What is stored, and where
 

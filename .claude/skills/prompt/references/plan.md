@@ -15,11 +15,12 @@ of the job: a brief that failed or changed an assumption, and the rest of the pl
 3. **Ground truth first.** Raise the target with [delusional.md](delusional.md) Step A; each target becomes a
    track. **Brief 0** is the ground truth: Phase 0 of [mission-protocol.md](mission-protocol.md) (baselines,
    the referee, the floor experiments, the holdout split), frozen for every later brief. The referee row of
-   the ownership matrix belongs to the orchestrator only: no brief writes it. **Contract first** as well: if
-   two briefs share an interface (a type, an API shape, a schema, a file format, a
-   function signature), write **Brief 0** that produces only that contract (the types, the schema, a stub),
-   and make every brief that uses it depend on Brief 0. After wave 0 the contract is frozen: a later brief
-   that wants to change it stops and asks, and the plan is re-planned.
+   the ownership matrix belongs to the orchestrator only: no later brief writes it. **Contract second:** if
+   two briefs share an interface (a type, an API shape, a schema, a file format, a function signature),
+   **Brief 1** produces only that contract (the types, the schema, a stub), alone in its wave, and every brief
+   that uses it depends on it. It comes after Brief 0, because the referee must be captured from unchanged code.
+   Both are then frozen: a later brief that needs a different contract parks that in the ledger and finishes what
+   it can, and the plan is re-planned.
 4. **Order into waves.** A wave is the briefs that can run at the same time because they depend on nothing in
    the same wave. Put a checkpoint between waves: the project's gate command, run once, before the next wave
    starts.
@@ -36,18 +37,18 @@ of the job: a brief that failed or changed an assumption, and the rest of the pl
    Development Base). If a usage limit cuts the briefs short, the same request, or `/prompt resume` (`list prompt`, latest `OPEN` job), loads the
    skeleton and goes straight to step 6. The briefs themselves are not saved: they would be written twice.
    `finish prompt` after delivering. The other modes are one response each and need no checkpoint.
-6. **Write each brief standalone**, in the Task Brief shape from [write.md](write.md): Objective, Context
-   (pointers, plus what the earlier briefs produced and where), Target State, Scope (work only in, do not
-   touch), Target, Invariant, Levers, Floor, First slice, Authority, Gates, Mission folder. Add one field: **Hands off**, what it
-   leaves for the next brief (the files, names or contracts the next brief relies on). A brief must make sense
-   with no other brief and no conversation open next to it. Each brief cites the mission protocol and carries
-   its track's Target, Invariant, Levers, Floor and First slice; its Authority section replaces Stop
-   Conditions.
-7. **Carry state between sessions in `.claude/HANDOFF.md`**, the project's own convention (template:
-   `Development Base/templates/docs/HANDOFF.md`). Each brief's Scope lists `.claude/HANDOFF.md` as writable, and its
-   last step appends one entry: what changed, and what the next brief relies on (its Hands off). Each later
-   brief's Context begins "Read `.claude/HANDOFF.md` first". For a project with no `.claude/`, drop this and
-   let the user paste the Hands off lines forward.
+6. **Write each brief standalone**, in the Task Brief shape from [write.md](write.md): the protocol line, Objective, Context
+   (pointers, plus what the earlier briefs produced and where), its track's Target, Invariant, Referee (Brief 0's,
+   by path), Levers, Floor and First slice, then Scope, Authority, Gates and Mission folder. Every brief names the
+   **same** mission folder. Add one field: **Hands off**, what it leaves for the next brief (the files, names or
+   contracts the next brief relies on). A brief must make sense with no other brief and no conversation open next
+   to it.
+7. **One state file: the mission's `LEDGER.md`** (protocol § 9). Each brief's report ends with its
+   Hands off; the orchestrator writes it into the ledger (with one session per brief, that session does),
+   and each later brief's Context begins "Read `<mission folder>/LEDGER.md` first". `.claude/HANDOFF.md`, if the
+   project keeps one, gets a single entry that points at the ledger, written by the orchestrator at the end of a
+   wave, so no two parallel briefs write the same file. The ledger is gitignored: if a later brief runs on the other
+   machine, the user copies the mission folder along.
 8. **Show the count first.** If the plan has more than six briefs, say so and ask whether to continue or to
    merge, before writing them all out.
 
@@ -60,9 +61,10 @@ parallel without colliding.
 ```text
 | File or folder        | B0 | B1 | B2 | B3 |
 |-----------------------|----|----|----|----|
-| src/types.ts          | W  | R  | R  | R  |
-| src/api/              |    | W  |    | R  |
-| src/ui/               |    | R  | W  |    |
+| referee, baselines    | W  | R  | R  | R  |
+| src/types.ts          | R  | W  | R  | R  |
+| src/api/              | R  |    | W  |    |
+| src/ui/               | R  |    | R  | W  |
 | package.json, lockfile|    |    |    | W  |
 ```
 
@@ -76,7 +78,8 @@ Plan: <n> briefs in <w> waves. Gate between waves: <command>.
 
 | # | Brief | Wave | Size | Risk | Depends on | Writes | Reads |
 |---|---|---|---|---|---|---|---|
-| 0 | <contract> | 0 | S | low | none | <paths> | none |
+| 0 | Ground truth | 0 | S | low | none | <mission folder> | <paths> |
+| 1 | <contract, only if briefs share one> | 1 | S | low | 0 | <paths> | <paths> |
 
 Ownership matrix: <the matrix above>
 
@@ -98,7 +101,7 @@ user does.
 
 ## Re-plan: a brief failed, or a fact changed
 
-The user pastes what happened (the result, the `HANDOFF.md` entry, or a summary of the diff). Then:
+The user pastes what happened (the result, the ledger's slice rows, or a summary of the diff). Then:
 
 1. **Restate the changed fact in one line** and say whether it was a failure, a surprise in the code or a change
    of mind.
@@ -106,7 +109,8 @@ The user pastes what happened (the result, the `HANDOFF.md` entry, or a summary 
    write what changed.
 3. **Return only the changed briefs** and the updated table, marking the others `unchanged`. A finished brief
    is a fact: do not redo it. A failed one is rewritten smaller, or split.
-4. If the **contract** changed, re-issue Brief 0 first and re-check everything that depends on it.
+4. If the **contract** changed, re-issue the contract brief first and re-check everything that depends on it. If the
+   **referee** was wrong, re-issue Brief 0: every result judged by the old one is `open` again.
 5. Any brief already run that now conflicts becomes a small **repair brief**, in its own wave, rather than a
    rewrite of history.
 
@@ -114,8 +118,8 @@ The user pastes what happened (the result, the `HANDOFF.md` entry, or a summary 
 
 Every brief cites the mission protocol, whose never-list forbids pushing; local commits per kept slice follow
 the brief's Authority line. No brief assumes a decision another brief has not made yet. A track stops only with
-its target met or an accepted floor certificate. If a brief is still too big (more than about one screen of Target
-State), split it again.
+its target met or an accepted floor certificate. If a brief is still too big (over the Full size of
+[write.md](write.md)), split it again.
 
 ## Next
 

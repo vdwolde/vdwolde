@@ -10,7 +10,7 @@ then what it becomes after the raise ([delusional.md](delusional.md)).
 
 ```text
 Task: Rename the export action to "Download CSV" everywhere a user can see it: every button, menu item, tooltip,
-i18n string and doc that says "Export" for this action, 0 left.   Files: <the component>, <the i18n files>.
+i18n string and help text that says "Export" for this action, 0 left.   Files: <the component>, <the i18n files>.
 Do not touch: other actions that say "Export", styles.   Never: push, or change behaviour.
 Done when: <the project's gate command> passes, and <a grep for the old label in user-facing files> returns only
 the other actions, each listed in the summary.
@@ -25,7 +25,8 @@ this place), proven by a grep. No team and no protocol: they would cost more tha
 
 ```text
 Run this under the mission protocol: read ~/.claude/skills/prompt/references/mission-protocol.md first. It is
-binding; this brief adds only what is specific to this task. Where they differ, the stricter rule wins.
+binding; if you cannot read it, stop and say so. This brief adds only what is specific to this task. Where they
+differ, the stricter rule wins.
 
 ## Objective
 Make POST <the create-item route> reject every invalid body with a 400 that names the field, so no bad data
@@ -49,7 +50,7 @@ Phase 0 records the response and the database write for 50 generated valid bodie
 The validation approach the project already uses for other routes (<path>, if known).
 
 ## Floor
-Binary target: 0 accepted. Any body the run cannot reject is listed with the reason.
+Binary target: 0 accepted, or the protocol's short certificate with the evidence per body it cannot reject.
 
 ## First slice
 The missing-field and wrong-type cases, with a property test that generates them.
@@ -80,7 +81,8 @@ invariant and is captured before the change, so a stricter validator cannot quie
 
 ```text
 Run this under the mission protocol: read ~/.claude/skills/prompt/references/mission-protocol.md first. It is
-binding; this brief adds only what is specific to this task. Where they differ, the stricter rule wins.
+binding; if you cannot read it, stop and say so. This brief adds only what is specific to this task. Where they
+differ, the stricter rule wins.
 
 ## Objective
 Move every read and write of owner to owner_name with zero downtime. This is the EXPAND step only: the old
@@ -106,7 +108,7 @@ database.
 The data-access layer, if all reads route through it (<path>).
 
 ## Floor
-Binary target. Every reference that cannot move is listed with the reason.
+Binary target: 0 left, or the protocol's short certificate with the evidence per reference that cannot move.
 
 ## First slice
 The migration that adds owner_name and backfills it, safe to run twice, applied to a fresh database and to the
@@ -186,7 +188,8 @@ Diagnosis: a verb with no target (pattern 3), a tame ceiling (35), no baseline (
 
 ```text
 Run this under the mission protocol: read ~/.claude/skills/prompt/references/mission-protocol.md first. It is
-binding; this brief adds only what is specific to this task. Where they differ, the stricter rule wins.
+binding; if you cannot read it, stop and say so. This brief adds only what is specific to this task. Where they
+differ, the stricter rule wins.
 
 ## Objective
 Make <the page> 100x faster to its largest contentful paint, cold, by removing work rather than tuning it.
@@ -247,7 +250,8 @@ the floor. It did not add features.
 
 ```text
 Run this under the mission protocol: read ~/.claude/skills/prompt/references/mission-protocol.md first. It is
-binding; this brief adds only what is specific to this task. Where they differ, the stricter rule wins.
+binding; if you cannot read it, stop and say so. This brief adds only what is specific to this task. Where they
+differ, the stricter rule wins.
 
 ## Objective
 Two tracks on one frozen referee: make the API 100x faster, and delete half of its production code, without
@@ -271,7 +275,7 @@ writes. Captured twice, identical, then frozen. Both tracks are judged by it.
 - First slice: cold start.
 
 ## Track 2: subtraction
-- Target: at most 50% of the counted lines (<the counter command>, committed first as the census).
+- Target: at most 50% of the counted lines (<the counter command>, recorded in the ledger in Phase 0).
 - Invariant: the referee; every environment variable, setting, permission and translation key keeps working.
 - Anti-gaming: code moved into tests, JSON, config or a dependency still counts. Dead means zero static and
   zero dynamic references (templates, string dispatch, stored setting keys, job names, entry points).

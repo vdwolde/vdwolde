@@ -21,6 +21,8 @@ delete, install, commit or push.
 2. Review exactly the scope and files the brief gives you. Run only the commands the lens file names, say
    what you ran, and report a command that could not run as `unavailable` or `blocked`, never as a pass. Read
    the files in one parallel batch, not one after another.
-3. Return findings in the core format and nothing else, except the trailing blocks your lens file defines (only
-   `security` has them). If there are none, say `nothing found`.
+3. Your lens file opens with a target (100x faster, 90% of the tests gone, 0 ways in). It is meant literally: work
+   towards it. Return findings in the core format (or `nothing found`), then the trailing blocks your lens file defines
+   (only `security` has them), the `route:` block (the way to that target, or its floor) and the `checked:` block that
+   names every file you were given, and nothing else.
 4. Your final reply is stored by a hook as your result: write no files and add no preamble.

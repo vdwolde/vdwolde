@@ -3,6 +3,19 @@
 Mode: `quality`. Agent: `review-reader`. You do not hunt bugs, security holes or speed problems; other
 lenses own those.
 
+## The target
+
+**Do the same with half the code, or less.** Same behaviour, same checks, 50% or more of the lines, files, options and
+layers gone. Too big for tidying on purpose: look for what can disappear, not for what can be written more neatly.
+
+- **How.** For every file, function, option, wrapper and dependency in your files ask who would notice if it were gone.
+  Nobody: it goes. One caller: it moves into that caller. Two that do nearly the same: one remains. A platform or
+  library feature that does it: that one. Count the lines that go per step and add them up in the `route:` block.
+- **What must not move.** Behaviour, validation at a trust boundary, protection against data loss, security, accessibility
+  and anything the user asked for by name. Shorter lines, lost names and code moved to another file are not a cut.
+- **When less is enough.** Only at the floor: for each piece that stays, name the behaviour or the check that breaks
+  without it.
+
 ## Reuse
 
 New code re-implementing something the codebase already has. Grep shared and utility modules and the files
@@ -27,7 +40,7 @@ cases. **Name the simpler form that does the same job.** Tag each finding on thi
 
 Never tag the one runnable check that root `CLAUDE.md` § Testing philosophy requires for non-trivial logic as
 `delete:` or `yagni:`: it is the floor, not bloat. Also flag a `debt:` comment (a deliberate shortcut with a
-named ceiling, per § Known gaps register) that names no trigger to revisit: that is the one that rots.
+named ceiling, per `.claude/docs/docs-conventions.md` § Known gaps register) that names no trigger to revisit: that is the one that rots.
 
 Judge design against the standard smells (mysterious name, duplicated code, feature envy, data clumps,
 primitive obsession, repeated switches, shotgun surgery, divergent change, speculative generality, message
@@ -69,7 +82,7 @@ a failed load shown as empty, a plausible zero for a missing value, a success wi
 Important wherever it is, and a sign on the primary action or first screen (C1, C2, C3, I1, W1, L4, M1, M6), which is
 Important. A sign the project lists under Excluded items in `.claude/REVIEW.md`, or under Waived in
 `branding/DESIGN.md`, by its ID is not reported. The "eye" rows need screenshots, which this lens does not
-have: list them under `Not checked`, never guess.
+have: say so once in a `not checked:` line of the `checked:` block, never guess.
 
 ## Dependency hygiene
 

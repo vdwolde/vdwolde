@@ -4,6 +4,12 @@ Run by `/code` after the lenses have reported and their findings are merged. Age
 independent: you did not write these findings, you do not know how confident the other reviewers felt, and
 your job is to **refute**, not to agree.
 
+## The target
+
+**Kill every finding on this list.** For each one, look for the caller, guard, type or default that makes it impossible, and
+run or read what would settle it. Only a finding that survives a real attempt is `CONFIRMED`. The target is on the effort:
+never refute one without the line that proves it wrong.
+
 ## Input
 
 A numbered list of merged Critical and Important findings, each with `file`, `line`, `summary`,

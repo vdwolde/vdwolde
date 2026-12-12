@@ -6,7 +6,7 @@ measured floor. A modest ask gets a modest patch that looks finished while the r
 too big for tuning forces the run to remove whole layers instead. If the user says **"tame"**, skip this pass
 and use the plain shapes; say `tame` on the Target line.
 
-Idea credit and what was kept or rejected from the sources: `Development Base/.claude/TOOLING.md` § `/prompt`.
+Idea credit and what was kept or rejected: `Development Base/.claude/TOOLING.md` § `/prompt`.
 The run-time rules live in [mission-protocol.md](mission-protocol.md); this file says how to write a prompt that
 uses them.
 
@@ -24,7 +24,9 @@ uses them.
    | Exhaustive proof | every hidden rule proven or broken | "every implicit invariant: a proof or a counterexample" |
 
    Never add a feature, a dashboard or a side quest: "faster" may become "100x faster", never "faster and a
-   cache admin page".
+   cache admin page". **"Every" ends at the thing the user named.** "Every place this label appears" is the same
+   job; "every label in the app" is a bigger one. If the universal form reaches files or areas the user did not
+   mention, name them on the `Raised:` line, so the user can cut them before the run starts.
 3. **The invariant.** What stays exactly as it is while the target moves: behaviour, output, contracts,
    security controls, data. Write how it is checked. Reaching the target by bending it counts as zero.
 4. **The referee.** What is captured from the unchanged code before the first change (tests, golden outputs,
@@ -38,10 +40,14 @@ perf note, `git log`. If grounding needs more than about 3 reads, dispatch one s
 `model: haiku`, `effort: medium`, read-only) with an output contract. Never invent a baseline: write
 `measure in Phase 0`. A number the user gave is indicative; the run's own measurement wins.
 
+**Aim at what the user wants moved, not at what is easy to count.** Ask: could this number reach its target while the
+user is still unhappy? ("Delete 80% of the tests" while the suite checks less; "half the words" while the point is
+gone.) If so, put what they care about in the invariant, or choose another measure.
+
 **Pick the lever the task can bear.** A one-file change gets the systematization or proof lever on its own
 axis ("every place the label appears, 0 left"), not a 100x speed mission. A target that is binary ("every",
-"0 left") needs no floor experiment: it is met, or the run lists each item it could not reach with the
-evidence. A metric target is met, or ends with an accepted floor certificate.
+"0 left") needs no lower-bound experiment: it is met, or it ends with the short certificate (protocol § 8), which
+lists each item it could not reach with the evidence. A metric target is met, or ends with an accepted floor certificate.
 
 ## Scale to the brief size
 
@@ -50,55 +56,41 @@ The brief keeps the size [write.md](write.md) picks; the raise fits inside it.
 | Size | What the raise adds |
 |---|---|
 | One-liner | The universal form of the task and its proof in `Done when` (a grep, a test). No team, no protocol |
-| Standard | The ambition block, then one line that cites the protocol. One track |
+| Standard | Target, Invariant, Referee, Levers, Floor and First slice, plus the line that cites the protocol. One track |
 | Full | As Standard, with up to 3 tracks, a lever list per track and the anti-gaming lines specific to the task |
 | Claude chat/API | The self-proof block (below). No team: a single turn cannot dispatch |
 
-## The ambition block (Claude Code, Standard and Full)
+## The shape in a Claude Code brief
 
-```text
-Run this under the mission protocol: read ~/.claude/skills/prompt/references/mission-protocol.md first. It is
-binding (team, authority, Phase 0, slice loop, anti-gaming, floor certificate, ledger, report). This brief adds
-only what is specific to this task; where they differ, the stricter rule wins.
-
-## Target
-<The raised target: a number or a universal.> Baseline: <number and its source, or "measure in Phase 0">.
-The target is deliberately too big for tuning: remove whole layers, round trips, steps and files.
-## Invariant
-<What stays exactly true, and which referee part checks it.> Reaching the target by bending it counts as zero.
-## Referee
-<What Phase 0 captures from the unchanged code.> Frozen after Phase 0; no slice edits it.
-## Levers to try first
-<Leads with their file:line or measure, if known. Leads, not facts.>
-## Floor
-<The lower-bound experiment for each metric.> No accepted floor certificate, no stopping.
-## First slice
-<The smallest piece that can be finished and verified first.>
-```
-
-Then Scope, Gates and the task-specific lines of Authority (see [write.md](write.md)). The team, the routing,
-the default authority and the stop rules come from the protocol; do not copy them into the brief.
+[write.md](write.md) § "Claude Code: the Task Brief" owns the template: the protocol line, then Target, Invariant,
+Referee, Levers, Floor and First slice, then Scope, Authority and Gates. The team, the routing, the default authority
+and the stop rules come from the protocol; do not copy them into the brief.
 
 **Why authority replaces stop-and-ask.** The user wants the run to make every change without stopping, on the
 current branch, with git as the backup. The brief is the explicit, pre-approved instruction that
 `Development Base/CLAUDE.md` § Stop and ask before allows, and it is the user's own request to commit each kept
-slice locally. What the protocol still forbids (push, production, secrets, the invariant, files dirty at the
-start) is what git cannot undo or what would fake the result; such a lead is parked with its measured gain,
+slice locally. What the protocol still forbids (push, production, secrets, the invariant, files git does not
+hold) is what git cannot undo or what would fake the result; such a lead is parked with its measured gain,
 and the run goes on.
 
-## Cloud runs: inline the protocol
+## Cloud runs: cite the repo's copy, or inline
 
-A cloud routine runs in a fresh checkout and cannot read `~/.claude`. Instead of the pointer line, put this
-block into the brief, and name the output destination in place of local commits (nothing a cloud run commits
-outlives it unless it is written to that destination):
+A cloud routine runs in a fresh checkout. Every project the toolkit is synced to carries the protocol in its own repo,
+so the brief cites that copy: `read .claude/skills/prompt/references/mission-protocol.md in this repo first`. Check
+that the file is there and pushed (`git ls-files` in the project, then `git status -sb`). Only for a repo without it,
+put the block below in the brief instead; it is a summary, so it is the weaker form.
+
+In both cases name the output destination in place of local commits: nothing a cloud run commits outlives it unless it
+is written to that destination.
 
 ```text
 Rules of the run: Phase 0 first (baselines as median of 5 with commands and logs; the referee captured twice
-and identical, then frozen; known-failing gates recorded). Then slices: one change each, gates after each,
-revert the slice's own files on any failure, a different agent re-runs the checks. A gain inside the spread is
-no gain. Never: skip or loosen a test, special-case the benchmark, warm a cold measure, move code instead of
-removing it, change the invariant or the referee, push, touch production or a secret. Ask nothing: park a
-decision with its measured gain and go on. Stop only with the target met or a floor proven by a measured
+and identical, then frozen; known-failing gates recorded). Then slices: one change each, gates after each; copy
+the files before each slice and put them back on any failure; a different agent re-runs the checks. A gain
+inside the spread is no gain. Never: skip or loosen a test, special-case the benchmark, warm a cold measure,
+move code instead of removing it, change the invariant or the referee, push, touch production or a secret. Ask
+nothing: park a decision with its measured gain and go on. A binary target ends when it is met, or with the full
+list of open items, each with its evidence. For a metric: stop only with the target met or a floor proven by a measured
 lower-bound experiment, a 95% attribution of the gap, a removal experiment per invariant item and a failed
 counter-attack. Out of budget means "open", never "floor". Write the ledger and the report to <destination>.
 ```
@@ -117,6 +109,12 @@ limit without a named constraint is not a limit: fix it instead. Never claim the
 </self_check>
 ```
 
+**The proof must not break the product.** When other software reads the answer (JSON, CSV, code, a fixed template), the
+self-check stays silent, or its result goes in a field the schema already has: never an extra "Limits" section. When
+the answer is creative or conversational (a toast, a name, a short reply), use only the first sentence of the block:
+the reader wants the text, not its audit. A target there is a sharper test of the same wish ("every line names
+something only this person did"), not a number.
+
 ## Per mode
 
 - **write.** Step A, then the size table above.
@@ -124,7 +122,8 @@ limit without a named constraint is not a limit: fix it instead. Never claim the
   change is the raise. If the user stated a smaller number ("20% faster"), raising it changes their stated
   intent: say so first.
 - **adapt.** Carry the target, invariant, referee and floor over unchanged. Into chat/API they become the
-  self-proof; into a cloud routine, the inline protocol; into Claude Code, the protocol pointer.
+  self-proof; into a cloud routine, the repo's copy of the protocol or the inline block; into Claude Code, the
+  protocol pointer.
 - **plan.** Brief 0 is the ground truth: baselines, the referee and the floor experiments, frozen for every
   later brief. Each target is a track. The referee row of the ownership matrix belongs to the orchestrator
   only. Every brief cites the protocol.
@@ -139,7 +138,4 @@ limit without a named constraint is not a limit: fix it instead. Never claim the
 
 ## Output line
 
-After the `Target:` line, one line: `Raised: <today's ask> -> <target> · Lever: <lever> · Floor: <experiment,
-or "binary">`. For a Claude Code Standard or Full brief, the setup note says: start the session on Opus at high
-effort (`/model`); the brief pre-authorizes local commits on the current branch, so delete that line in its
-Authority section if you do not want them.
+`SKILL.md` § Output format owns the `Raised:` line and the setup note.

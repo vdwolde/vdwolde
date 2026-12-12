@@ -4,6 +4,11 @@ Lenses: `correctness`, `design`, `conventions` (all `review-reader`), plus **`ch
 line says it is triggered (migrations, schema, `.sql`, OpenAPI or schema files, a public API). With 300 or fewer
 changed lines, one `review-reader` carries the lens files in turn (the fast path; see `SKILL.md`).
 
+**Targets:** every bug found (`correctness`), the same behaviour with half the code or less (`design`), 0 rule violations
+and no rule a person still has to remember (`conventions`), a change that cannot get stuck (`change-safety`). Each lens file
+owns its own (`## The target`). On a small change the target covers the changed code and what it touches: "half" is half of the
+change, not a reason to rewrite the module.
+
 ## Before the agents
 
 1. The gates, fast ones: lint, format check, typecheck. Run the tests too when the gate is fast; otherwise ask,
@@ -35,7 +40,13 @@ does not cross a boundary the docs forbid.
 
 Critical is a hard-rule violation, a bug, or a data-loss or integrity risk. Important is a correctness risk, a
 convention violation, a failed gate, or a breaking change. Suggested is naming, small simplifications and doc
-touch-ups. Lead with the gates table, because a failing typecheck outranks most opinions.
+touch-ups. Lead with the gates table, because a failing typecheck outranks most opinions. Then the targets: lines now -> after, bug
+classes that become impossible, rules that become checks.
+
+## `--fix`
+
+The confirmed findings, then the route (`SKILL.md` § Reach the target): removals one at a time, each with the gate and the
+tests behind it. Code without a test that would notice gets that test first.
 
 ## Next
 

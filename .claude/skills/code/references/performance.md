@@ -2,6 +2,9 @@
 
 Lens: `performance` (1 agent per shard, `review-runner`).
 
+**Target: make the app 100x faster** on every path a user waits on, with the same output. The lens file owns the text
+([performance.md](../../../agents/references/lenses/performance.md) § The target); the reviewer gets it first in its brief.
+
 ## Before the agent: climb the measurement ladder as far as it goes
 
 Take the highest rung that exists and pass what you got in the brief; the reviewer cannot drive a browser.
@@ -28,9 +31,16 @@ judged against the project's own numbers.
 ## Report emphasis
 
 Every finding is labelled **measured**, **likely** or **theoretical**, with the rung it stands on, and a
-theoretical one is Suggested at most. Open with the single slowest thing and how we know. Order the rest by
+theoretical one is Suggested at most. Open with the target: today's number for the slowest path, what 100x would
+be, and how far the route gets. Then the single slowest thing and how we know. Order the rest by
 impact times confidence. State a speedup only as a before and after you measured, with the command. Say which
 suggestions trade against correctness (caches, shortcuts) so the user chooses.
+
+## `--fix`
+
+First the confirmed findings, then the route (`SKILL.md` § Reach the target). The referee is the captured output of each path
+you touch; the baseline is the median of 5 runs, quiet machine. After each kept step, profile again: the slowest thing has
+changed. The floor here is the same unavoidable work without the app around it, measured on the same machine.
 
 ## Next
 

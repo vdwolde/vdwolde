@@ -142,7 +142,13 @@ record the frame and why it stands.
 
 End every report with a `Not checked:` line: the states, widths, modes (dark, forced colours), interactions and
 screens you did not look at, and what the tools covered against what you looked at yourself. A clean tool
-result is not approval; it says only that its checks found nothing. The line goes in the report and, when a
+result is not approval; it says only that its checks found nothing.
+
+**Count it, do not describe it.** List the screens in scope first (routes, windows or menus, from the code and not
+from memory), then give each number with its total: `Looked at: 7 of 12 screens · widths 390, 768, 1280 · light and
+dark on 3 of 7 · failed request on 2 of 5 data regions`. Then name what is missing. "Most screens" hides the five
+nobody opened. A whole-app verdict ("ready", a scorecard total) needs every screen in the count; with fewer, the
+verdict is for the screens you looked at, and it says so. The line goes in the report and, when a
 mode writes it, in the changelog line of `branding/DESIGN.md`; no separate handover file.
 
 Each kind of evidence proves only part of the picture (after Astryx's review guide, MIT, Meta). A claim outside

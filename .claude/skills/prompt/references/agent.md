@@ -1,7 +1,7 @@
 # agent — write the durable thing, not a one-off prompt
 
 For something that will be loaded again and again: a subagent definition, a skill, a system prompt, or a
-`CLAUDE.md` rule. **The formats are owned by `Development Base/CLAUDE.md` § Subagents and skills.** Read it and
+`CLAUDE.md` rule. **The formats are owned by `Development Base/.claude/docs/subagents-and-skills.md`.** Read it and
 follow it; this playbook only says what to check, so the rules live in one place. Empty shapes for each kind
 are in [skeletons.md](skeletons.md).
 
@@ -41,10 +41,10 @@ permissions and env in `settings.json`) instead of writing prose that the harnes
 5. **An output contract.** For anything that reports back: one finding per line as `path:line — claim`, no
    preamble, no recap, cite only lines it read, `nothing found` instead of a guess. Context economy applies to
    what an agent hands back as much as to what it reads.
-6. **Model.** Follow the routing of [mission-protocol.md](mission-protocol.md) § 2: a discovery, search or
-   fetch agent is `model: haiku`; an implementer, analyst or verifier is `model: sonnet`; both are dispatched
-   at medium effort. Orchestration stays in the main session (Opus at high effort). Otherwise default to the
-   parent's model.
+6. **Model.** Default to the parent's model: leave `model` out. Name a cheaper one only for a mission worker
+   ([mission-protocol.md](mission-protocol.md) § 2: scouts `haiku`, workers, analysts and verifiers `sonnet`, at
+   medium effort) or for rote reading with no judgment in it. A reviewer, or anything else whose final judgment nobody
+   re-checks, never gets a cheaper model (`subagents-and-skills.md` § Model choice).
 7. **Point, do not copy.** Cite a doc by path instead of pasting its facts. A rule that lives in two files
    will diverge.
 8. **Scripts versus skills.** A fully deterministic procedure is a script, not a skill. A skill earns its
@@ -55,7 +55,8 @@ permissions and env in `settings.json`) instead of writing prose that the harnes
 11. **Raise its bar** ([delusional.md](delusional.md) § Per mode). Push the job on the proof or
     systematization axis: every file in scope covered, every finding proven by a quoted line or a command,
     `nothing found` only with the list of what was covered; a rule becomes a check; a system prompt carries
-    the self-proof.
+    the self-proof in the form its output allows. A number in a durable file needs a way to be checked on each use;
+    "be 100x better" in a system prompt is noise.
 
 ## For a `CLAUDE.md` rule
 

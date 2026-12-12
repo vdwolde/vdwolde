@@ -58,7 +58,8 @@ when the file says what they are.
 
 ```
 Run this under the mission protocol: read ~/.claude/skills/prompt/references/mission-protocol.md first. It is
-binding; this brief adds only what is specific to this task. Where they differ, the stricter rule wins.
+binding; if you cannot read it, stop and say so. This brief adds only what is specific to this task. Where they
+differ, the stricter rule wins.
 
 ## Objective
 [The raised target in one sentence, and WHY if it changes the approach.]
@@ -106,8 +107,11 @@ As the mission protocol § 3. Commit each kept slice locally on the current bran
 The default authority, the team (orchestrator on Opus at high effort, scouts on Haiku at medium, workers,
 analysts and verifiers on Sonnet at medium) and the never-list live in the protocol; do not copy them in. The
 protocol's never-list keeps the lines of `Development Base/CLAUDE.md` § Stop and ask before that git cannot
-undo; the rest is pre-approved by the brief ([delusional.md](delusional.md) says why). For a brief aimed at a
-repo outside this base, or a cloud run, use the inline protocol from [delusional.md](delusional.md).
+undo; the rest is pre-approved by the brief ([delusional.md](delusional.md) says why). For a cloud run, or a repo
+outside this base, change the first line as [delusional.md](delusional.md) § Cloud runs says.
+
+**Optional: a Budget section** ("stop after 3 hours", "at most 10 slices"), only when the user named a bound. A run
+that reaches it reports `open`; it never claims a floor.
 
 **Machine notes.** If the brief makes Claude Code run commands, add these lines so the first command does not
 fail (from `Development Base/CLAUDE.md` § Windows dev-machine hygiene):
@@ -134,8 +138,9 @@ the *why*, because Claude generalises better from a reason than from a bare inst
 ```
 
 For a simple one-shot ask, Role / Task / Format is enough (see `templates.md`): do not wrap a two-sentence
-request in XML it does not need. Either way, add the raised target and the self-proof block from
-[delusional.md](delusional.md) § Claude chat/API, unless the user said "tame".
+request in XML it does not need. Either way, add the raised target and the self-proof from
+[delusional.md](delusional.md) § Claude chat/API, in the form that section allows for this kind of answer (machine-read
+and creative answers get a silent check), unless the user said "tame".
 
 **If the prompt will process outside text** (an email, a web page, a user message, a file), add an
 untrusted-input slot and say what it is:
@@ -155,8 +160,8 @@ the variable content last, so the cacheable part stays stable.
 
 ## Other shapes
 
-[templates.md](templates.md) holds the less frequent ones: RTF, Chain of Thought (only for logic, debugging or
-multi-factor analysis, and never "think step by step" scaffolding), Few-Shot (2 to 5 examples with edge cases,
+[templates.md](templates.md) holds the less frequent ones: RTF, Shown reasoning (only when the reader must be able
+to check the working, never "think step by step" scaffolding), Few-Shot (2 to 5 examples with edge cases,
 when format is easier to show than describe) and File-Scope (a narrow single-file edit).
 
 ## Next

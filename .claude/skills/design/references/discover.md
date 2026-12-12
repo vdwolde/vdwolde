@@ -69,7 +69,7 @@ Read: <what this is, for whom, with what vibe, leaning toward vdWolde (house sty
 | Part | Value |
 | --- | --- |
 | Style | vdWolde Brand Guide v1.1 (house style, references/styles/vdwolde/); Liquid Glass (house style, references/styles/liquid-glass/) when named |
-| Type pairing | <from the spec, e.g. Urbanist + Inter + Doto> |
+| Type pairing | <from the spec: Sora + DM Sans for vdWolde; Urbanist + Inter + Doto for Liquid Glass> |
 | Colour strategy | <e.g. neutral + one hue per tile> |
 | Layout archetype | <e.g. top-nav one-page site> |
 | Motion tier | <Subtle / Standard / Complex> |
@@ -94,9 +94,21 @@ leave the rest, and add a missing section (Motion, Voice, Changelog) only when t
 | Desktop window | `wpf.csv` / `winui.csv` / `avalonia.csv`; no web-only effects; sizes are default and minimum window. |
 | Tray or menu utility | The design is icon states (idle, active, error), menu order and wording, notification text, and a credit item. Icon at 16 / 20 / 24 / 32 px, light and dark taskbar variants. Skip layout and responsive phases. |
 | CLI / TUI | 16 ANSI colours, honour `NO_COLOR`, output hierarchy. Skip tokens and motion. |
-| Claude Artifact / canvas | Load the `artifact-design` skill; its page contract wins. |
+| Claude artifact / canvas | The page contract that comes with the session's artifact tool wins: the `artifact-design` skill, or the `guide` tool of the `claude-artifacts` server (see below). |
 | Email | 600px tables, inline CSS, web-safe font stacks, dark-mode meta. Skip motion. |
-| Slide deck | The Slides Artifact type, via `Artifact` quickstart. |
+| Slide deck | The Slides artifact type (see below). |
+
+**Artifact tools differ per session.** Use the set this one has; the instructions a type returns win over this file:
+
+| Step | With the `Artifact` tool | With the `claude-artifacts` server |
+|---|---|---|
+| Find the type | `action: "quickstart"` with an `intent`, or `"list"` with `scope: "types"` | `guide` with an `intent`, or `list_types` |
+| Create from it | publish with its `type_url` and a `title` | `create_from_type` with its `slug` and a `title` |
+| Read its files | `action: "read"` with the path | `read_file` with the path |
+| Publish a set of files | publish with `root` and `files` | `publish_files` with `as` and `path` per file |
+
+Neither set in the session: the gate is `unavailable`. Write the files to the project's `.state/design/`, say where
+they are, and never report a canvas that was not published.
 
 ## 4. Product-type lookup (create and overhaul only)
 

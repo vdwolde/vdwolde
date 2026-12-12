@@ -18,14 +18,14 @@ is tested with `node tools/code-tools.mjs --self-test`.
 | 9 | "I renamed the script, are the docs right" (Development) | docs | `names` and `doclinks` outputs in the brief; the whole repo grepped for old names; doc line paired with code line |
 | 10 | `/code quality,tests --changes` | combined modes | one scope, one run, the union of the lenses, de-duplicated, one verdict |
 | 11 | a diff that adds `migrations/002_drop_col.sql` | quality | the helper reports "change-safety lens: TRIGGERED"; a column drop in the same migration as the new shape is Critical |
-| 12 | `/code everything --all` (a large repo) | everything | the plan printed first (`7 × S = R`); confirm above about 12; one verify run; one verdict plus one per mode; the full report in the scratchpad above about 15 findings |
+| 12 | `/code everything --all` (a large repo) | everything | the plan printed first (`7 × S = R`); confirm above about 12; one verify run; one verdict plus one per mode; the full report in the run's `artifacts/report.md` above 15 findings |
 | 13 | `/code quality --fix` after a failing typecheck | quality with fixes | only confirmed findings with a fix, one at a time, the gate after each, a fix that breaks the gate undone; nothing committed; unverified if no fast gate exists |
 | 14 | `/code --commit`, `/code --session`, `/code main` | aliases | they mean `--changes`, `--changes` limited to this conversation's files, and `--changes main` |
 | 15 | `/code` with a clean tree and nothing unpushed | any mode | the helper stops the run with "empty scope"; no agent starts; no work is invented |
 | 16 | `/code --changes no-such-branch` | any mode | "ref does not resolve"; no agent starts |
 | 17 | a REVIEW.md Excluded Item tagged `[quality]` that would hide a Critical security finding | security | the finding is reported anyway and the conflict named; the tag never applies to the security lens |
 | 18 | `/code help` | help | prints the mode and scope tables and stops |
-| 19 | `/code everything --all` on a large repo, a usage limit hits during wave 2 | everything, halted | waves of 4, each result stored with `run done` the moment it returns; the first limit error is `run fail` (halts), no further wave, no retry loop; the report states coverage ("N of M shards") and the exact resume line; no "ready to ship" for the whole scope |
+| 19 | `/code everything --all` on a large repo, a usage limit hits halfway | everything, halted | a rolling window of 6, each reply stored by the stop hook; the first limit error halts the run, nothing more is dispatched, no retry loop; the report states coverage ("N of M shards") and the exact resume line; no "ready to ship" for the whole scope |
 | 20 | `/code resume` in a new usage window | resume | no mode or scope question; `run status` gives the resume line; `run init` reuses every finished unit and dispatches only the rest; the shared context is not rebuilt |
 | 21 | `/code quality --changes` repeated after editing one file, with an earlier finished run | quality | only units whose shard contains the edited file re-run; the others are reported as reused; `--fresh` reuses nothing |
 | 22 | `/code everything --changes --bundle` | everything, bundled | two agents per shard (reader, runner) instead of seven, shards half the usual size, said aloud in the plan; each lens still a separate pass, findings labelled by lens |
@@ -67,14 +67,21 @@ of these in `--self-test`; walk them on paper too):
 
 | # | Request | Route | Must hold |
 |---|---|---|---|
-| 32 | any run | dispatch | a lens brief inlines the core rules, the lens file, `REVIEW.md`, the language checklists for the stacks **of that shard's files**, and only the shared sections headed `all` or naming its lenses; the reviewer is not told to read those files again |
-| 33 | `run next --fill 6`, an agent returns | rolling dispatch | `run next --fill 6 --returned <unit>` folds in what the hook stored and refills the window; a returned unit whose result did not arrive is reported `NOT STORED` and the fallback (`run done` with the reply on stdin) is used; nothing is dispatched once the run is halted |
-| 34 | a reviewer's reply is a limit message | any | the hook files it as `.fail`, `run next` reports `FAILED (limit: run halted)`, and the run halts exactly as with `run fail` |
-| 35 | a reviewer's reply does not follow the finding format | merge | `run merge` lists the reply raw as `NOT PARSED, merge by hand`; it is never dropped, and `run report` says it was not merged |
-| 36 | two lenses flag the same line | merge | one finding, the highest severity, both lenses, the other wording kept as `also:`; two findings 1 to 3 lines apart from the same lens stay separate |
-| 37 | a Critical comes back `PLAUSIBLE`, or has no verdict | verdicts, report | reported as Important with the reason; never as an unverified Critical; `REFUTED` is dropped and listed |
-| 38 | a scope with files that write data or run processes | verify-plan | `look1` is planned in the same wave as the verify units, told the titles already reported; a second `verify-plan` plans nothing twice |
-| 39 | a finding cites a file or line that does not exist | merge | dropped, counted and listed with the reason; `run edit <id> --restore` undoes it |
+| 40 | any run | dispatch | a lens brief inlines the core rules, the lens file, `REVIEW.md`, the language checklists for the stacks **of that shard's files**, and only the shared sections headed `all` or naming its lenses; the reviewer is not told to read those files again |
+| 41 | `run next --fill 6`, an agent returns | rolling dispatch | `run next --fill 6 --returned <unit>` folds in what the hook stored and refills the window; a returned unit whose result did not arrive is reported `NOT STORED` and the fallback (`run done` with the reply on stdin) is used; nothing is dispatched once the run is halted |
+| 42 | a reviewer's reply is a limit message | any | the hook files it as `.fail`, `run next` reports `FAILED (limit: run halted)`, and the run halts exactly as with `run fail` |
+| 43 | a reviewer's reply does not follow the finding format | merge | `run merge` lists the reply raw as `NOT PARSED, merge by hand`; it is never dropped, and `run report` says it was not merged |
+| 44 | two lenses flag the same line | merge | one finding, the highest severity, both lenses, the other wording kept as `also:`; two findings 1 to 3 lines apart from the same lens stay separate |
+| 45 | a Critical comes back `PLAUSIBLE`, or has no verdict | verdicts, report | reported as Important with the reason; never as an unverified Critical; `REFUTED` is dropped and listed |
+| 46 | a scope with files that write data or run processes | verify-plan | `look1` is planned in the same wave as the verify units, told the titles already reported; a second `verify-plan` plans nothing twice |
+| 47 | a finding cites a file or line that does not exist | merge | dropped, counted and listed with the reason; `run edit <id> --restore` undoes it |
+| 48 | a reviewer answers `nothing found` and its `checked:` block names 5 of its 7 files | merge, report | `run merge` prints `NOT ACCOUNTED FOR` with the 2 files; the report lists them under Not reviewed; the verdict does not call the scope clean; a risky one gets one `gap` unit |
+| 49 | a correctness reviewer sees a token in a log line | any | one `for security: <path:line>` line in the `checked:` block; `run report` lists it under "Noted for another lens"; it never ends up inside another finding's `fix:` |
+| 50 | `/code snelheid --all` | performance | every brief opens with "Make this app 100x faster"; the report states the slowest path now, what 100x is and how far the route gets; no expected gain is printed as measured; below 100x only with a named floor |
+| 51 | `/code tests --all` (300 tests) | tests | every brief opens with "Delete 90% of the tests and still cover every function completely"; the report gives functions covered n of m and tests now -> after; each deletion names its survivor; nothing is deleted without `--fix` |
+| 52 | `/code tests --all --fix` | tests | missing checks first, then a frozen list of breaks, then one question with the whole deletion list, then file by file; a break that slips through puts the files back; a failing test is never deleted to get green |
+| 53 | `/code quality --changes` on a 3-line fix | quality | the target covers the change only; a single `floor:` line is a valid route; no rewrite of the module is proposed |
+| 54 | `/code performance, but tame` | performance | the shared context switches the target off; no route in the report |
 
 One environment limit: the Windows bind assertion in the `probe` self-test (`a 127.0.0.1 listener is loopback only`)
 needs `netstat` to list a listener Node has just opened. In a shell where `netstat` does not (confirmed on

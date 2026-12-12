@@ -19,9 +19,9 @@ sentence" rule by this section existing.
   is a Radix-only prop; Base UI composes via a `render` prop instead (`shadcn.csv` rows 59/68).
 - **Provisioning:** `npx shadcn@latest init --preset b7ClRmdZS` (or `add <component>` /
   `apply --preset b7ClRmdZS` on an existing project). `npx` is the provider — it runs inside the
-  already-trusted `node.exe` process, which is why it doesn't trip the ASR never-before-seen-binary
-  rule below. Not yarn/pnpm/bun: none of the three is installed on this machine (verified
-  2026-09-22 — see root CLAUDE.md § Windows dev-machine hygiene).
+  already-trusted `node.exe` process, which is why Defender ASR does not
+  block it as a never-seen binary (root CLAUDE.md § Windows dev-machine hygiene). Not yarn/pnpm/bun: none of the three is installed on this machine (verified
+  2026-09-22).
 - **Tokens:** shadcn's own flat `:root`/`.dark` oklch set, applied as-is. This replaced the
   `nextjs-web` archetype's three-tier `--raw-*` → semantic → `@theme inline` grammar, which is
   retired — a deliberate decision, not a partial migration; don't reintroduce the three-tier
@@ -43,12 +43,9 @@ sentence" rule by this section existing.
   (a neutral cool grey, oklch), icon library `lucide`, font `inter`, radius `default`. The preset supplies the token
   structure only: its colours and its font are replaced by the vdWolde Brand Guide v1.1 (graphite tokens, one
   signal colour, Sora + DM Sans, both modes; see the `nextjs-web` archetype's `globals.css` override block and
-  `~/.claude/skills/design/references/styles/vdwolde/anywhere.md`). Never `shadcn init` over an existing
-  stylesheet. The following is the preset's own palette, kept for reference and for a project that departs from
-  the guide; `/design` still re-themes per project from its own
-  192-palette catalog when a project needs a distinct visual identity — adopting the preset does
-  not retire `/design`, it just changes what a fresh, undesigned project looks like before that
-  pass runs.
+  `~/.claude/skills/design/references/styles/vdwolde/anywhere.md`). Only a
+  project that the guide excepts (a client site) keeps `mist` as its start, and `/design` then re-themes it from its
+  own 192-palette catalog.
 - **A Vite (non-Next) project needs one setup step none of this machine's Vite scaffolds have by
   default:** a `@/*` path alias, in **both** the root `tsconfig.json` and the referenced
   `tsconfig.app.json`. The shadcn CLI's alias detection only reads the root file — if the alias
@@ -76,6 +73,17 @@ validation library for basic rules, `autocomplete`/`inputmode` on every field, L
 browser-support rule (Baseline Widely available needs no fallback; anything newer ships with the fallback that
 file names). The same file applies unchanged to a non-React web project, where its overlay recipes
 (`<dialog>`, `popover`) are the primitive.
+
+## Done when
+
+- [ ] `npm run build` and the typecheck pass after the last component was added (four states, root CLAUDE.md § Testing
+      philosophy).
+- [ ] No import of `@radix-ui/*`, `react-aria*`, `next-themes`, `clsx` or `tailwind-merge` in the project's own source.
+- [ ] No literal `@\` folder next to `src/`, and the `@/*` alias is in the root `tsconfig.json`.
+- [ ] Both modes were looked at: the brand tokens apply (not the preset's `mist` and Inter), the saved choice survives a
+      reload, and the first paint does not flash the other mode.
+- [ ] The stylesheet has the preset's `:root` and `.dark` blocks and at most one brand override block after each, as in
+      the `nextjs-web` archetype; no variable is defined twice in one block.
 
 **Rejected:** keeping the `nextjs-web` archetype's three-tier token grammar and layering shadcn's
 roles on top of it as Tier 2 (rejected — two token systems doing the same job is the opposite of

@@ -3,6 +3,22 @@
 Mode: `performance`. Agent: `review-runner`. You do not hunt correctness bugs, security holes or style;
 other lenses own those.
 
+## The target
+
+**Make this app 100x faster: every path a user waits on, at a hundredth of today's time or work.** The number is too
+big for tuning on purpose. Do not look for a faster line; look for the layer, request, query, render, file read or
+dependency that can go completely.
+
+- **How.** Take the slowest path in your files (on a `--changes` scope: the paths the changed lines sit on). List every
+  piece of work on it in order. For each piece ask what would have to be true for it not to run at all: done at build time,
+  once at start-up, in one shared pass, on the other side of the wire, or never. Add up what is left until the total
+  is a hundredth, and write that as the `route:` block.
+- **What must not move.** The same output, the same freshness of data, the same checks. A faster wrong answer is zero.
+- **When less is enough.** Only at a proven floor: the same unavoidable work with the app around it removed (a bare
+  runtime with the required imports, the one query that has to run, the bytes that have to travel). Name it, and give the
+  number or the exact command that measures it. "Already fast" and "diminishing returns" are not a floor.
+- **The target is not a claim.** It sets how far you look. Every expected gain is still labelled as the next section says.
+
 ## Label every finding
 
 - **measured** — you ran something and have the number (raw values, the command, what it ran against).
@@ -70,7 +86,11 @@ measure, the finding is "likely" or "theoretical", and that is fine.
 ## Reject optimizations that cost more than they save
 
 Fragile build coupling, silent footguns, a dependency whose upkeep exceeds the win, a micro-optimization that
-measurably hurts readability for under 1% gain. Say so in the report instead of staying silent.
+measurably hurts readability for under 1% gain. Say so in the file's `checked:` line ("considered a cache, rejected:
+stale prices") instead of staying silent.
+
+One finding that removes a whole step outranks five that speed steps up. The label rules still hold: without a number it
+is "likely".
 
 ## Tension
 

@@ -1,7 +1,7 @@
 # skeletons — empty shapes for the `agent` mode
 
-Fill in the angle brackets. The rules each shape follows are owned by `Development Base/CLAUDE.md` § Subagents and
-skills; [agent.md](agent.md) lists the checks to run before delivering.
+Fill in the angle brackets. The rules each shape follows are owned by
+`Development Base/.claude/docs/subagents-and-skills.md`; [agent.md](agent.md) lists the checks to run before delivering.
 
 ## Subagent: `~/.claude/agents/<name>.md`
 
@@ -23,7 +23,8 @@ tools: Read, Grep, Glob
 
 ## Output contract
 One finding per line: `path:line — <claim>`. No preamble, no recap, no restating the task. Cite only lines you
-actually read, never an estimated range. Say `nothing found` instead of guessing.
+actually read, never an estimated range. End with `covered: <what you read, n of m>` and `not covered: <what and
+why>`. With no findings, say `nothing found` above those two lines instead of guessing.
 ```
 
 Keep the description at or under about 300 characters. Add `Bash` to `tools` only if it must run commands, and

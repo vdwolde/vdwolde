@@ -8,7 +8,24 @@ description: Code review in six modes — quality (bugs, standards, formatting, 
 A review you steer by **mode** (what to look for) and **scope** (where to look). Reviewers run as parallel
 subagents, so their file reading happens in their own context windows and only findings come back. Every mode
 is a review pass, so it runs only when the user asks for it in that turn (root `CLAUDE.md` hard rule 11).
-`/code help` prints the two tables below and stops.
+`/code help` prints the two tables below (targets and modes) and the scopes, and stops.
+
+**Every mode has a target far beyond a normal review**, and it is in the prompt of every reviewer:
+
+| Mode | What the reviewers are told to go for | What may not move |
+|---|---|---|
+| `quality` | Every bug found, the same behaviour with half the code or less, 0 rule violations | Behaviour, validation, security, data safety |
+| `performance` | The app 100x faster on every path a user waits on | The same output, freshness and checks |
+| `security` | 0 ways in, every entry point proven closed, half of the attack surface gone | The proof a finding needs; never "secure" |
+| `tests` | 90% of the tests deleted, and every function completely covered | Every break the old suite caught is still caught |
+| `docs` | 0 false sentences, the same facts in half the words | Every fact, warning and reason |
+| `everything` | All of the above | All of the above |
+
+The text is owned by `## The target` at the top of each lens file (`~/.claude/agents/references/lenses/`); the helper puts it
+first in each brief. Besides findings every reviewer returns a **route**: the steps to the target with the expected effect
+of each, or the floor that proves it cannot go further. Without `--fix` the route is a proposal; with `--fix` it is carried
+out ("Reach the target" below). If the user says **"tame"**, add `Target: off. Findings only, no route block.` under
+`## all` in the shared context, and leave the targets out of the report.
 
 ## Step 1 — Pick the mode and the scope. Never assume the scope.
 
@@ -20,6 +37,9 @@ is a review pass, so it runs only when the user asks for it in that turn (root `
 | `tests` | "Is this covered?" | [tests.md](references/tests.md) | tests |
 | `docs` | After a rename, or a change that touches docs | [docs.md](references/docs.md) | docs |
 | `everything` | Before a release, or inherited code | [everything.md](references/everything.md) | all of them |
+
+**Dutch mode names are exact aliases:** `kwaliteit` = `quality`, `snelheid` = `performance`, `veiligheid` = `security`, `tests` = `tests`, `documentatie` = `docs`, `alles` = `everything`; also `hulp` = `help` and `verder` = `resume`.
+Resolve an alias first, then use only the English name for playbooks, helper commands and checkpoint keys.
 
 **Modes combine:** `/code quality,tests` or `security,performance` runs the union of the lenses and gates once,
 de-duplicated, with one verdict. `everything` is all of them. **Scopes** (full detail in
@@ -126,10 +146,14 @@ most, never the run.
 
 1. `run merge` parses every finished lens result (the shape is in `review-core.md`), collapses findings at the same
    place (same line, or within 3 lines when another lens says the same thing in similar words), keeps the highest
-   severity and the union of the lenses (**agreement raises confidence**), keeps a differing wording as `also:`,
+   severity and the union of the lenses (**agreement raises confidence**; a finding two lenses share still gets
+   verified), keeps a differing wording as `also:`,
    drops findings whose cited file or line does not exist (counted and listed, restorable), and numbers the rest
    `F1..Fn`. A result it cannot parse is printed raw, marked `NOT PARSED, merge by hand`: read it and add its
-   findings with `run edit new ...`. Never skip it.
+   findings with `run edit new ...`. Never skip it. It also **counts coverage**: every reviewer ends with a `checked:`
+   block, and a file it does not name is printed as `NOT ACCOUNTED FOR` and reported as not reviewed. When such a file
+   handles auth, money, data writes or process execution, give it one follow-up unit (`run add gap1 --lenses <lens>
+   --kind gap`, with the paths in the brief), one round only.
 2. Judgement calls are short commands, not retyped lists: `run edit F3 --join F7` (same root cause: for `security`
    one missing guard behind five routes is one finding), `--severity`, `--fix`, `--drop "reason"`, `--restore`.
 3. `run verify-plan` creates the `verify` units for every Critical and Important (and every `needs-validation`
@@ -150,7 +174,8 @@ wave and the `coverage-critic` unit after it.
 ## Step 6 — Report
 
 `run report` renders the findings by severity (`path:line — claim — severity — fix — lenses — CONFIRMED /
-PLAUSIBLE`, with the scenario for Critical and Important), the coverage line, what was dropped or never verified,
+PLAUSIBLE`, with the scenario for Critical and Important), the target and the route per lens, the coverage line, the files no reviewer accounted for,
+what was dropped or never verified,
 and for `security` the needs-validation table, the attack surface counted from the `traced:` lines and the
 hardening notes. **Over 15 findings it writes the full report to a file** and prints the Critical and Important
 lines and the path. You add, above it: the **verdict** (*ready to ship*, *ship after Critical fixes*, or *needs
@@ -158,7 +183,15 @@ rework*; for `security`, "no Critical or Important found in the reviewed scope",
 (including gates that were `unavailable` or `blocked`), the Critical-shaped security leads from `prep`; and below
 it the **tension axes** (show both framings and the `CLAUDE.md` principle; let the user choose),
 **excluded-item conflicts** (a Critical security finding is never suppressed), and the **next** mode worth running
-(suggest, never start). If nothing was found, say so plainly. **Never manufacture findings to look thorough.**
+(suggest, never start). If nothing was found, say so plainly, with what was covered: "nothing found in 14 of 14 files"
+is a result, "nothing found" alone is not. **Never manufacture findings to look thorough, and never call a scope
+clean while a file in it is unaccounted for.**
+
+**Say where the target stands, per lens**, right under the verdict: `reachable` (the route adds up to it: name the three
+biggest steps and the total), `floor` (what cannot go, and the experiment that shows it) or `open` (what is still to be
+measured). Join the routes of several shards into one, biggest step first, and drop a step that a finding or another lens
+contradicts: a cut that would remove a check the security lens relies on is a tension axis, not a step. Never print an
+expected gain as a result. The verdict does not depend on the route: code can be ready to ship and still be 100x too slow.
 
 **A partial run still reports, and says so.** If the run halted or stopped early, put the `coverage:` line from
 `run status` directly under the verdict ("5 of 14 shards fully reviewed, riskiest first; 9 not reviewed"). The
@@ -173,11 +206,31 @@ Reporting is the default. When asked: only `CONFIRMED` findings with a concrete 
 default, `--fix all` adds Suggested. One at a time, run the fast gate after each, and **undo that one edit if
 the gate fails**. If the project has no fast gate, say the fixes would be unverified and ask first. Skip a fix
 that would change intended behaviour or reach outside the scope, and note it. In `tests` mode a fix writes the
-smallest missing check. **When a deterministic check produced the finding** (a `prefilter` lead, a `probe`
+smallest missing check first; the cut is part of the route below. **When a deterministic check produced the finding** (a `prefilter` lead, a `probe`
 check, the audit gate), run that same check again after the fix: the fix counts as done only when the check no
 longer fires, otherwise report it as unverified (a `probe` re-check needs the app restarted, which is the
 user's step). A finding tagged `owner action` (rotate a secret, renew a certificate, change a DNS or hosting
 setting) is never attempted: report it and leave it to the user. Never commit or push.
+
+### Reach the target (the route, with `--fix`)
+
+After the confirmed findings, carry out the route. This part runs under the mission protocol
+([mission-protocol.md](../prompt/references/mission-protocol.md)): read it first. One exception: no commits here, the saved copies
+are the undo. In short:
+
+1. **Freeze the referee before the first change:** the current test results, captured outputs or screenshots, and the
+   baseline numbers. No step edits it.
+2. **Protection first.** When the route rests on thin tests, the missing checks come before anything is removed.
+3. **One step at a time,** biggest first: copy the files, change, run the gate and the referee, keep or put back. Then measure
+   again and look for the next step that the last one made possible.
+4. **Stop only** when the target is met, when an accepted floor certificate shows it cannot go further, or when the user's
+   budget or a usage limit is reached (then the target is `open`, with the next step). "Good enough" is not a stop.
+5. **Ask once, up front,** for what the root rules keep for the user: show the list of files to delete and dependencies to add or
+   remove, get one answer for the list, and carry out the rest without it if the answer is no.
+6. **Report** before and after with the command, what was kept, what was put back and why, and the floor.
+
+**Combined modes run in this order:** `tests` (add the missing checks), correctness, security, design, performance, `tests` (the
+cut), docs. Each needs the protection of the one before it.
 
 ## Stop and ask before
 

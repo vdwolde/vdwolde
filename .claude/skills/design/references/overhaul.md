@@ -3,6 +3,11 @@
 One continuous pass that ends with the user choosing. **Nothing in the codebase changes until the user
 picks an option and says apply now.** State the Design Read once (SKILL.md Step 2).
 
+**Target: each of the three directions makes the main task 10x shorter than today, with at most half the elements on screen.**
+A new colour on the same screens is not an overhaul. Count today in Phase 1, and put today's count, the count of the option
+and what holds it above the target on the board. What may not move: every function and fact stays reachable, the brand assets
+and accessibility. A house style fixes the look, not the structure, so the target counts there in full.
+
 **Entry rule:** no real UI yet means there is nothing to overhaul. Say so and run `create` instead.
 **Depth:** `full` (default) builds five boards per option. `preview` builds one board per option and is
 what `create`'s "show me visually" and a user's "quick overhaul" use. Phases are the same.
@@ -14,6 +19,8 @@ Read [discover.md](discover.md), the UI code and `branding/DESIGN.md`. Then meas
 - **Numbers (report-only):** `design-tools.mjs inventory <ui paths>` (stray literals, near-duplicate
   colours, repeated sizes and radii), `contrast` on the token pairs, and the fingerprint (`inferred` when
   DESIGN.md has none). These counts also price each option in Phase 3.
+- **The baseline the options must beat:** for each key screen, the steps and fields of its main task and the number of visible
+  elements (controls, boxes, labels, rules), counted on the running screen.
 - **Web:** if a dev server is running, or the project documents its start command, screenshot desktop (1440)
   and mobile (390×844) with chrome-devtools ([verify.md](verify.md) § 1–2). Otherwise read the components
   and say you did.
@@ -37,7 +44,7 @@ asks for alternatives.
 Follow [directions.md](directions.md): seed from the product type, choose **all three** directions first,
 print the 5-axis matrix, check every pair differs on at least 4 axes. Give each a label (familiar, a step
 away, a bet), its cost to give up, and its **cost to apply**, from the Phase 1 counts (components touched,
-literals to replace, new dependencies, risk).
+literals to replace, new dependencies, risk). Add how it reaches the target: the steps and elements it removes, each by name.
 
 ## Phase 4 — Content brief
 
@@ -48,10 +55,10 @@ numbers or testimonials; a missing fact becomes `[PLACEHOLDER]`. Write it to a s
 
 ## Phase 5 — Build the three options in parallel
 
-**Set up the canvas first.** Find the Design artifact type (`Artifact` with `action: "list"`,
-`scope: "types"`), then publish with its `type_url`, a `title` naming the app, no files, and
-`auto_open: "after_first_write"`. `read` its `artifact-type/reference/format.md` and `craft.md` (they
-save to the scratchpad). That type's own instructions own the file format; if anything here disagrees with
+**Set up the canvas first.** Find the Design artifact type and create an empty canvas from it, with a `title` naming the app
+([discover.md](discover.md) § 3 has the calls for both artifact tool sets; with the `Artifact` tool also pass
+`auto_open: "after_first_write"`). Read its `artifact-type/reference/format.md` and `craft.md` and save both to the
+scratchpad for the subagents. That type's own instructions own the file format; if anything here disagrees with
 them, they win.
 
 **Boards per option (`full` = 5, `preview` = 1: key screen 1, large, with a compact system strip):**
@@ -75,7 +82,8 @@ Phase 3 matrix, labels and both costs), `save content-brief` (the Phase 4 text; 
 boards` one item per expected board file (`a-home-desktop`, …).
 
 **Spawn three subagents in one message** (`Agent`, the parent's model, no downgrade: this is judgment
-work). One per option. Each brief carries its matrix row and label, the content brief path, the saved
+work). One per option. Each brief opens with the target, word for word ("Make the main task 10x shorter than today, with at most half the
+elements on screen"), with today's counts and what may not move, and carries its matrix row and label, the content brief path, the saved
 `format.md` / `craft.md` paths, its file names, the sizes above, "write to `<root>/project/`, never
 publish", and this output contract: **return only the file paths and one line on the direction. No
 preamble, no recap.** Why parallel: the boards would flood the main context, and separate contexts stop
@@ -102,8 +110,7 @@ Write `project/canvas.json`: an optional row 0 "Current" (the Phase 1 screenshot
 right, 80px apart. Row pitch about 1500px (boards up to ~1000 tall plus title space plus the 120px row
 gap); a `title1` note about 260px above each row ("A — <name> — <label>"); one sticky with the Phase 2
 critique above the first row. **Assemble only when every expected board exists** (unless the user asks for
-a partial canvas). Publish all files in **one** `Artifact` call (`root` = the scratchpad
-folder), then `save canvas` the link at once. In your reply give the link, the matrix, and the cost lines, so
+a partial canvas). Publish all files in **one** call from the scratchpad folder, then `save canvas` the link at once. In your reply give the link, the matrix, and the cost lines, so
 a later session can resume.
 
 **Do not screenshot, render or read the canvas back unless the user asks.** The canvas type says never to,
@@ -141,6 +148,7 @@ Finish by suggesting `/design polish` to normalise what the overhaul left behind
 
 - [ ] The matrix was printed first and every pair differs on ≥ 4 of 5 axes.
 - [ ] Each option has its boards for the chosen depth, a label, and both costs.
+- [ ] Each option shows steps and elements, today -> option, counted on the board; what stays above the target has its reason.
 - [ ] No lorem ipsum, invented numbers or emoji icons on any board.
 - [ ] Nothing in the codebase changed before the user chose.
 - [ ] DESIGN.md and the ADR match what was (or was not) applied.

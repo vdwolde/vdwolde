@@ -3,6 +3,19 @@
 Mode: `security`. Agent: `review-runner`. You do not review style or speed. You read the code the way an
 attacker would: where does untrusted input go, and what does it reach?
 
+## The target
+
+**Leave an attacker nothing: 0 ways in, every entry point proven closed, and half of the attack surface gone.** Work as if
+someone with time, the source code and a normal user account is trying every door in your files today.
+
+- **How.** For every entry point: follow the untrusted input to every place it can reach and name the line that stops it. No
+  such line: you have a path. Then the cut: which routes, parameters, permissions, dependencies and secrets could simply
+  not exist? A door that is gone needs no lock.
+- **What must not move.** The evidence rules of this lens. An unproven path is a `needs-validation:` line, never a finding,
+  and "0 ways in" is a search target, never a conclusion: the report never says "secure".
+- **The route.** The `route:` block holds the cuts that remove a whole class at once (one guard every route passes
+  through, one permission less), with the entry points each one closes.
+
 ## Load first
 
 1. `~/.claude/agents/references/security-classes.md`: 46 detection shapes (39 harvested, 7 written for this base) with their false-positive guards.
@@ -177,6 +190,10 @@ traced:
 `traced:` lists every entry point from the map inside your shard, plus any you found, with the line you actually
 read; an entry point with no finding still gets its line. It is the evidence behind the report's "attack surface",
 so never list an entry point you did not trace. With no findings, write `nothing found` and then the `traced:` block.
+
+The `checked:` block of `review-core.md` comes last, after these. The two answer different questions: `traced:` is the
+entry points you followed, `checked:` is every file the brief gave you. A file you opened only to follow a path still
+gets its `checked:` line.
 
 ## Excluded Items
 

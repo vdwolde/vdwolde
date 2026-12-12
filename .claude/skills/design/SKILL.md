@@ -18,6 +18,9 @@ web *and* Windows desktop UI.
 | `improve` | The user likes the look and wants it better: bolder, quieter, new colours, density, more or less motion | [improve.md](references/improve.md) |
 | `polish` | About to ship, or a pass over what changed: consistency, audit, harden, optimize, document | [polish.md](references/polish.md) |
 
+**Dutch mode names are exact aliases:** `maken` = `create`, `vernieuwen` = `overhaul`, `verbeteren` = `improve`, `afwerken` = `polish`; also `hulp` = `help` and `verder` = `resume`.
+Resolve an alias first, then use only the English name for playbooks, helper commands and checkpoint keys.
+
 **If the request clearly fits one mode, start it.** Hints: "new page", "add dark mode", "make it look like
 `<site>`" → create. "Redesign", "refresh", "I hate this look", "show me options" → overhaul. "Bolder",
 "quieter", "change the accent to teal", "tighten the spacing", "redesign this button" → improve. "Tidy up",
@@ -38,6 +41,23 @@ change, and a vague "make it glassy" is not a name.
 
 Old verbs still work as shortcuts: `bolder`, `quieter`, `overdrive`, `distill`, `delight`, `clarify` mean
 `improve` with that dial answered; `audit` means `polish`, report only (edit nothing).
+
+### What each mode goes for
+
+Every mode opens with a target far beyond "a bit better", meant literally. It drives the work and the look at the end; the
+limits below it do not move, and neither do the brand, the content, the wiring and accessibility.
+
+| Mode | Target |
+|---|---|
+| `create` | The main task in a tenth of the usual steps, every state designed, 0 signs of a generated UI |
+| `overhaul` | Three directions that each make the main task 10x shorter, with at most half the elements on screen |
+| `improve` | A change that a stranger names after one second with two thumbnails, inside the same design language |
+| `polish` | 0 defects on every screen, state, width and mode, and 10x faster to load and respond |
+
+How to use it: write today's count down first, design for the target, then count again in the running UI. **Below the
+target, say what holds it** (the element, step or request that cannot go, and what breaks without it); without
+that reason, go on. Never reach it with a trick: hiding a function, splitting one step over two screens, shrinking text or
+leaving a state out counts as zero. The user switches it off with **"tame"**.
 
 ### What each mode may not do
 
@@ -131,7 +151,8 @@ read a CSV whole** (`styles.csv` is 154 KB): `node ~/.claude/skills/design/tools
 GSAP, prefer CSS) · `landing.csv` (site layouts; `app-interface.csv` is mobile guidelines, not layouts) ·
 `charts.csv`, `icons.csv`, `react-performance.csv`. A React web project here is Tailwind v4 + shadcn/ui on
 Base UI (`base`, never `radix`; root `CLAUDE.md` § Web UI baseline). Palettes are hex and shadcn v4 tokens
-are oklch: convert with the helper. For charts also load `dataviz`; for an Artifact, `artifact-design`.
+are oklch: convert with the helper. For charts also load `dataviz`; for a Claude artifact see
+[discover.md](references/discover.md) § 3.
 
 ## Step 5 — Run the playbook
 

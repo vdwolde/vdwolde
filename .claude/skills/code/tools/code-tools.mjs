@@ -1339,6 +1339,9 @@ function repoState(root) {
 }
 const refsDir = path.join(os.homedir(), '.claude', 'agents', 'references');
 const lensFile = (l) => path.join(refsDir, 'lenses', `${l}.md`);
+// The raised target every lens opens with ("**Make this app 100x faster: ...**" under `## The target`): printed by `run init`,
+// put at the top of each brief, and repeated at the top of the report. The lens file owns the text.
+const targetOf = (l) => /^## The target\s*\n+\*\*([\s\S]+?)\*\*/m.exec((readText(lensFile(l)) || '').replace(/\r/g, ''))?.[1].replace(/\s+/g, ' ') || '';
 
 // Temp file in the same folder, then rename, retrying briefly: Norton and OneDrive can hold a file for a moment.
 function atomicWrite(file, text) {
@@ -1560,11 +1563,12 @@ function lensBrief(root, dir, led, u, shard) {
   const L = [`# /code unit ${u.id}: ${u.agent}, lenses: ${u.lenses.join(', ')}`, '',
     `Run ${led.id}. Project root: ${root}`,
     `Scope: ${led.notes.join('; ')} (reproduce: node ~/.claude/skills/code/tools/code-tools.mjs scope ${led.scopeArgs.join(' ')} --root "${root}")`, '',
+    '## Your target (meant literally; "The target" in each lens section says what must not move and when you may stop)', ...u.lenses.map((l) => `- ${l}: ${targetOf(l)}`), '',
     `Everything you need is below, so start with the code. Run each lens as its own complete pass and label every finding with its lens. Your final reply is stored automatically by a hook: write no files.`, '',
     ...inlineRules(root, dir, led, u.lenses, { files: shard.files }),
     `## Files to review (a shard boundary: other agents review the other shards)${led.scopeMode === 'changes' ? '. Read each whole file for context, but review the changed line ranges.' : ''}`,
     ...shard.files.map((f) => `- ${f.file}${f.ranges ? `  changed lines ${fmtRanges(f.ranges)}` : ''}`), '',
-    'Return findings in the review-core output format and nothing else, or `nothing found`. Never cite a line you did not read.'];
+    'Return findings in the review-core output format, or `nothing found`, then the `route:` block (the way to your target, or its floor) and the `checked:` block that names every file above, and nothing else. Never cite a line you did not read.'];
   return L.join('\n') + '\n';
 }
 
@@ -1630,12 +1634,13 @@ function cmdRunInit(root, args) {
   const pending = units.filter((u) => u.status === 'pending');
   const out = [`run ${id}  ${old ? 'resumed' : 'new'}  dir: ${dir}`, `scope: ${r.notes.join('; ')}`,
     `modes: ${a.modes.join(',')}  lenses: ${lenses.join(', ')}`,
+    ...lenses.map((l) => `target ${l}: ${targetOf(l)}`),
     `agents: ${bundled ? `bundled, one agent per type per shard (${a.bundle ? '--bundle' : 'fast path: quality, 300 or fewer changed lines'})` : 'one agent per lens per shard'}`,
     `shards: ${shards.length}  budget: ${budget} ${r.mode === 'changes' ? 'changed lines' : 'lines'}  (shard 1 is the riskiest)`,
     `units: ${units.length}  done: ${units.length - pending.length} (${reused} reused from an earlier result)  to dispatch: ${pending.length}`];
   if (extra.length) out.push(`carried over: ${extra.length} later-phase unit(s) (${extra.map((u) => `${u.id} ${u.status}`).join(', ')})`);
   for (const u of units) out.push(`  ${u.id.padEnd(22)} ${u.status.padEnd(8)} ${u.agent}  ${u.lenses.join('+')}`);
-  out.push(`next: run next --n 4   (waves of 4; write each result back the moment it returns)`);
+  out.push('next: run prep, then run next --fill 6   (the stop hook stores each reply; pass --returned <unit> as each agent comes back)');
   return out.join('\n');
 }
 
@@ -1885,16 +1890,17 @@ function cmdRunPrep(root, args) {
 const SEV_RANK = { Critical: 3, Important: 2, Suggested: 1 };
 const capSev = (s) => s[0].toUpperCase() + s.slice(1).toLowerCase();
 const FINDING_HEAD = /^###\s+(?:(F\d+)\s+)?(Critical|Important|Suggested)\s+(\S+?):(\d+(?:-\d+)?)\s*(?:\[([^\]]*)\])?\s*(.*)$/i;
-const TRAILING = /^(needs-validation|hardening|traced):\s*$/;
+const TRAILING = /^(needs-validation|hardening|traced|route|checked):\s*$/;
 
 // A reviewer reply in the review-core format: `### <Severity> <path>:<line> [<lens>] <summary>` plus `scenario:`,
-// `fix:` and `rule:` lines, and for the security lens trailing needs-validation / hardening / traced blocks.
+// `fix:` and `rule:` lines, trailing `route:` and `checked:` blocks from every lens, and for the security lens also trailing
+// needs-validation / hardening / traced blocks.
 // `ok` is false for a reply that is neither `nothing found` nor parseable: the caller lists it raw, never drops it.
 function parseResult(text) {
   const rows = String(text || '').split(/\r?\n/);
   const cut = rows.findIndex((l) => TRAILING.test(l));
   const main = cut >= 0 ? rows.slice(0, cut) : rows;
-  const extras = { 'needs-validation': [], hardening: [], traced: [] };
+  const extras = { 'needs-validation': [], hardening: [], traced: [], route: [], checked: [] };
   if (cut >= 0) {
     let cur = null;
     for (const l of rows.slice(cut)) {
@@ -1919,6 +1925,15 @@ function parseResult(text) {
   return { findings, extras, ok: findings.length > 0 || /^\s*nothing found\b/im.test(body) || !body.trim() };
 }
 
+// The `checked:` block is the proof behind a short reply: every file of the shard is named in it, as read (`<path>[, <path>] —
+// what was traced`) or as `not checked: <path> — why`. A file in neither is unaccounted for: counted here, never assumed read.
+const checkedPaths = (l) => l.replace(/^not checked:\s*/i, '').split(/\s+[—–]\s+/)[0].split(',').map((s) => s.trim().replace(/[`*]/g, '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/:\d+(-\d+)?$/, '').toLowerCase()).filter(Boolean);
+const isNote = (l) => /^for \S+:/i.test(l);
+function unaccounted(lines, files) {
+  const named = new Set(lines.filter((l) => !isNote(l)).flatMap(checkedPaths));
+  return files.map((f) => f.file).filter((f) => !named.has(f.replace(/\\/g, '/').toLowerCase()));
+}
+
 const words = (s) => new Set(String(s).toLowerCase().match(/[a-z0-9_]{5,}/g) || []);
 const overlap = (a, b) => { const B = words(b); return [...words(a)].filter((w) => B.has(w)).length; };
 // Same place: the same line, or within 3 lines when another lens describes the same thing in similar words.
@@ -1941,7 +1956,7 @@ function saveMerged(dir, m) {
   const open = m.findings.filter((f) => f.status === 'open').sort((a, b) => SEV_RANK[b.sev] - SEV_RANK[a.sev]);
   atomicWrite(path.join(dir, 'artifacts', 'merged.md'), `${open.map(fmtFinding).join('\n\n') || 'no open findings'}\n`);
 }
-const newMerged = () => ({ findings: [], leads: [], hardening: [], traced: [], unparsed: [], mergedUnits: [], nextF: 1, nextL: 1, vcount: 0, lookPlanned: false });
+const newMerged = () => ({ findings: [], leads: [], hardening: [], traced: [], notChecked: [], unaccounted: [], notes: [], routes: [], unparsed: [], mergedUnits: [], nextF: 1, nextL: 1, vcount: 0, lookPlanned: false });
 const indexLine = (f) => `${f.id} ${f.sev} ${f.file}:${f.line} [${f.lenses.join(',')}] ${f.summary}${f.status === 'dropped' ? `  (DROPPED: ${f.dropReason})` : ''}`;
 
 // Fold every newly finished lens, look and gap result into merged.json: dedupe, drop unresolvable citations, number the
@@ -1950,7 +1965,8 @@ function cmdRunMerge(root, args) {
   const { dir, led } = loadRun(root, args);
   const m = args.includes('--reset') ? newMerged() : (readMerged(dir) || newMerged());
   const todo = led.units.filter((u) => ['lens', 'look', 'gap'].includes(u.kind) && u.status === 'done' && !m.mergedUnits.includes(u.id));
-  const cache = new Map(); const added = [];
+  const cache = new Map(); const added = []; const silent = [];
+  for (const k of ['notChecked', 'unaccounted', 'notes', 'routes']) m[k] ||= []; // a merged.json written before these existed
   for (const u of todo) {
     const text = readText(resultFile(root, dir, u)) || '';
     const p = parseResult(text);
@@ -1967,13 +1983,19 @@ function cmdRunMerge(root, args) {
     }
     for (const h of p.extras.hardening) m.hardening.push(`${h} [${u.id}]`);
     for (const t of p.extras.traced) m.traced.push(t);
+    if (u.kind === 'lens') m.routes.push({ unit: u.id, lenses: u.lenses, lines: p.extras.route });
+    for (const c of p.extras.checked) { if (isNote(c)) m.notes.push(`${c} [${u.id}]`); else if (/^not checked:/i.test(c)) m.notChecked.push(`${c.replace(/^not checked:\s*/i, '')} [${u.id}]`); }
+    const missing = u.kind === 'lens' ? unaccounted(p.extras.checked, led.shards[u.shard - 1].files) : [];
+    if (missing.length) { const gap = { unit: u.id, files: missing, of: led.shards[u.shard - 1].files.length }; m.unaccounted.push(gap); silent.push(gap); }
     for (const n of p.extras['needs-validation']) if (!m.leads.some((l) => l.text === n)) m.leads.push({ id: `L${m.nextL++}`, text: n, unit: u.id, planned: false });
   }
   saveMerged(dir, m);
   const open = m.findings.filter((f) => f.status === 'open'); const gone = m.findings.filter((f) => f.status === 'dropped');
   const out = [`merged ${todo.length} unit(s): ${open.length} open finding(s) (${['Critical', 'Important', 'Suggested'].map((s) => `${open.filter((f) => f.sev === s).length} ${s}`).join(', ')}), ${gone.length} dropped, ${m.leads.length} lead(s), ${m.unparsed.length} unparsed unit(s)`,
     ...open.sort((a, b) => SEV_RANK[b.sev] - SEV_RANK[a.sev]).map(indexLine)];
+  const noRoute = m.routes.filter((x) => !x.lines.length); if (noRoute.length) out.push(`NO ROUTE to the target from: ${noRoute.map((x) => x.unit).join(', ')} (say so in the report; the target is open there)`);
   if (gone.length) out.push('dropped (unresolved citation or edited away; `run edit <id> --restore` undoes it):', ...gone.map((f) => `  ${indexLine(f)}`));
+  for (const x of silent) out.push(`NOT ACCOUNTED FOR by ${x.unit}: ${x.files.length} of ${x.of} file(s), reported as not reviewed: ${x.files.slice(0, 8).join(', ')}${x.files.length > 8 ? ', ...' : ''}`);
   for (const x of m.unparsed) out.push(`NOT PARSED, merge by hand: unit ${x.unit} (add its findings with \`run edit new --sev S --at path:line --lens L --summary T --fix T\`):`, ...x.text.split('\n').slice(0, 12).map((l) => `  | ${l}`));
   if (!todo.length && !m.findings.length) out.push('nothing to merge yet: no finished lens units');
   return out.join('\n');
@@ -2107,14 +2129,21 @@ function cmdRunReport(root, args) {
   const tr = m.traced.filter((t) => /—\s*(covered|finding|blocked)\b/i.test(t));
   const un = m.traced.filter((t) => /^(uncovered|thin|gap):/i.test(t));
   if (tr.length || un.length) body.push('## Attack surface (from the reviewers\' traced lines)', `- traced: ${tr.length} entry point(s): ${['covered', 'finding', 'blocked'].map((k) => `${tr.filter((t) => new RegExp(`—\\s*${k}\\b`, 'i').test(t)).length} ${k}`).join(', ')}`, ...un.slice(0, 20).map((t) => `- not reviewed: ${t}`));
+  const routes = (m.routes || []).filter((x) => x.lines.length);
+  if (routes.length) body.push('## Route to the target (proposals, never in the verdict)', ...routes.flatMap((x) => [`### ${x.lenses.join('+')} (${x.unit})`, ...x.lines.map((l) => `- ${l}`)]));
+  const skipped = [...(m.unaccounted || []).map((x) => `${x.unit}: no word about ${x.files.length} of ${x.of} file(s): ${x.files.slice(0, 12).join(', ')}${x.files.length > 12 ? ', ...' : ''}`), ...(m.notChecked || [])];
+  if (skipped.length) body.push('## Not reviewed (the reviewers\' own `checked:` blocks, counted)', ...skipped.map((l) => `- ${l}`));
+  if (m.notes?.length) body.push('## Noted for another lens (leads, not findings)', ...m.notes.map((l) => `- ${l}`));
   if (m.hardening.length) body.push('## Hardening (never in the verdict)', ...m.hardening.map((h) => `- ${h}`));
   const gone = m.findings.filter((f) => f.status === 'dropped');
   const notes = [];
   if (gone.length) notes.push(`dropped ${gone.length}: ${gone.map((f) => `${f.id} (${f.dropReason.slice(0, 60)})`).join('; ')}`);
   const unv = open.filter((f) => SEV_RANK[f.sev] >= 2 && !f.verdict); if (unv.length) notes.push(`UNVERIFIED Critical/Important: ${unv.map((f) => f.id).join(' ')} (run verify-plan and verdicts, or say they are unverified)`);
+  if (m.unaccounted?.length) notes.push(`files a reviewer did not account for: ${m.unaccounted.reduce((n, x) => n + x.files.length, 0)} across ${m.unaccounted.length} unit(s), listed under Not reviewed`);
   if (m.unparsed.length) notes.push(`NOT MERGED (unparsed units): ${m.unparsed.map((x) => x.unit).join(', ')}`);
   const cov = cmdRunStatus(root, args).split('\n').find((l) => l.startsWith('coverage:')) || '';
-  const head = [cov, `findings: ${by.Critical.length} Critical, ${by.Important.length} Important, ${by.Suggested.length} Suggested`, ...notes].filter(Boolean);
+  const aims = [...new Set(led.units.filter((u) => u.kind === 'lens').flatMap((u) => u.lenses))].map((l) => `target ${l}: ${targetOf(l)}`);
+  const head = [...aims, cov, `findings: ${by.Critical.length} Critical, ${by.Important.length} Important, ${by.Suggested.length} Suggested`, ...notes].filter(Boolean);
   const outFile = flagValue(args, '--out') || path.join(dir, 'artifacts', 'report.md');
   const full = [...head, '', ...body].join('\n');
   if (open.length <= 15) return full;
@@ -2440,6 +2469,9 @@ function selfTest() {
         assert.match(s, /s1-reader\s+pending\s+review-reader\s+correctness\+design\+conventions\+change-safety/, 'change-safety joins (migration in scope)');
         const { dir } = loadRun(tmp, []);
         assert.match(fs.readFileSync(path.join(dir, 'briefs', 's1-reader.md'), 'utf8'), /changed lines/);
+        assert.match(fs.readFileSync(path.join(dir, 'briefs', 's1-reader.md'), 'utf8'), /## Your target[\s\S]*- design: Do the same with half the code/, 'the raised target opens the brief');
+        for (const l of ['correctness', 'design', 'conventions', 'performance', 'security', 'tests', 'docs', 'change-safety', 'verify']) assert.ok(targetOf(l).length > 20, `lens ${l} has a target`);
+        assert.match(targetOf('performance'), /100x faster/); assert.match(targetOf('tests'), /90% of the tests[\s\S]*every function/);
       });
       ok('run init --independent: one agent per lens; everything = 7 lenses (+change-safety) per shard', () => {
         const s = cmdRun(tmp, ['init', '--modes', 'quality', '--changes', 'base', '--independent']);
@@ -2627,6 +2659,9 @@ function selfTest() {
         assert.equal(p.extras['needs-validation'].length, 1); assert.equal(p.extras.hardening[0], 'note'); assert.equal(p.extras.traced.length, 1);
         assert.ok(parseResult('nothing found').ok && parseResult('nothing found\ntraced:\n- e — covered — a.js:1').ok);
         assert.equal(parseResult('Looks fine to me, no issues at all.').ok, false);
+        const c = parseResult('nothing found\nchecked:\n- src/a.js, ./src/B.js — every branch traced\n- not checked: src/c.js — generated\n- for security: src/d.js:3 — token in a log\n');
+        assert.ok(c.ok && c.findings.length === 0);
+        assert.deepEqual(unaccounted(c.extras.checked, ['src/a.js', 'src/b.js', 'src/c.js', 'src/d.js'].map((file) => ({ file }))), ['src/d.js'], 'a note for another lens does not count as a check');
         assert.equal(parseResult('### Important src/a.js:4 [design] multi\nfix: line one\n  continues here\n').findings[0].fix, 'line one continues here');
       });
       ok('findings pipeline: merge, edit, verify-plan with the second look, verdicts, report', () => {
@@ -2642,7 +2677,7 @@ function selfTest() {
           const { led } = loadRun(tmp, []);
           assert.deepEqual(led.units.map((u) => u.id).sort(), ['s1-conventions', 's1-correctness', 's1-design']);
           doneAll({
-            's1-correctness': '### Critical src/hr.js:2 [correctness] write without a temp file\nscenario: a crash mid-write leaves a torn file\nfix: write a temp file, then rename\n### Suggested src/hr.js:1 [correctness] import style\nscenario: none\nfix: none\n',
+            's1-correctness': '### Critical src/hr.js:2 [correctness] write without a temp file\nscenario: a crash mid-write leaves a torn file\nfix: write a temp file, then rename\n### Suggested src/hr.js:1 [correctness] import style\nscenario: none\nfix: none\nroute:\n- target: 0 bugs — now: 1\n- step: src/hr.js:2 — one atomic write helper — expected: the class is gone (likely) — proof: kill mid-write\nchecked:\n- src/hr.js — the write and its failure path\n- for security: src/hr.js:2 — out is caller input\n',
             's1-design': '### Important src/hr.js:2 [design] torn write of data on a crash\nscenario: same\nfix: atomic write helper\n### Suggested src/ghost.js:9 [design] cites a file that is not there\nscenario: x\nfix: y\n',
             's1-conventions': 'The code looks fine overall, no issues.',
           });
@@ -2650,6 +2685,8 @@ function selfTest() {
           assert.match(merged, /2 open finding\(s\) \(1 Critical, 0 Important, 1 Suggested\), 1 dropped, 0 lead\(s\), 1 unparsed/);
           assert.match(merged, /F1 Critical src\/hr\.js:2 \[correctness,design\]/, 'same line from two lenses is one finding with both lenses');
           assert.match(merged, /DROPPED: unresolved citation: no such file/); assert.match(merged, /NOT PARSED, merge by hand: unit s1-conventions/);
+          assert.match(merged, /NO ROUTE to the target from: [^\n]*s1-design/);
+          assert.match(merged, /NOT ACCOUNTED FOR by s1-design: 1 of 1 file/); assert.doesNotMatch(merged, /ACCOUNTED FOR by s1-correctness/);
           assert.match(sh('load', 'merged'), /also: \(design\) torn write/, 'the other lens\'s wording is kept');
           assert.match(sh('merge'), /merged 0 unit\(s\)/, 'a second merge adds nothing and loses nothing');
           assert.match(sh('edit', 'F2', '--severity', 'Important'), /severity Important/);
@@ -2663,6 +2700,8 @@ function selfTest() {
           const verdicts = sh('verdicts');
           assert.match(verdicts, /1 plausible/); assert.match(verdicts, /F1 is Critical but PLAUSIBLE: it will be reported as Important/);
           const rep = sh('report');
+          assert.match(rep, /^target correctness: Find every bug/m); assert.match(rep, /## Route to the target[\s\S]*one atomic write helper/);
+          assert.match(rep, /## Not reviewed[\s\S]*s1-design: no word about 1 of 1/); assert.match(rep, /## Noted for another lens[\s\S]*for security: src\/hr\.js:2/);
           assert.match(rep, /## Important \(1\)/); assert.match(rep, /raised as Critical, PLAUSIBLE/); assert.match(rep, /1 Important, 1 Suggested|0 Critical, 1 Important, 1 Suggested/); assert.doesNotMatch(rep, /## Critical/);
           const bogus = sh('edit', 'new', '--sev', 'Critical', '--at', 'src/hr.js:2', '--lens', 'manual', '--summary', 'bogus claim').match(/F\d+/)[0];
           assert.match(sh('verify-plan'), /unit v2 added/); assert.doesNotMatch(sh('verify-plan'), /look1/);

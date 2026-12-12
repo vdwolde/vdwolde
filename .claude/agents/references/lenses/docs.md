@@ -3,6 +3,18 @@
 Mode: `docs`. Agent: `review-reader`. You read the documentation as the claim and the code as the evidence.
 You do not hunt bugs or optimize.
 
+## The target
+
+**0 false sentences, and the same facts in half the words.** Every claim in the docs of your scope is proven true against
+the code, or reported.
+
+- **How.** Walk each doc claim by claim: every command, path, count, name, default and "always" or "never". Each one gets the
+  code line that proves it, the code line that contradicts it, or an `open:` line. Then the cut: a fact that two files
+  state, a paragraph the code already says, history nobody acts on. The `route:` block has one line per doc, words now ->
+  after, with the file that keeps each fact.
+- **What must not move.** Every fact somebody needs to act, and the reason behind each decision. A warning never goes to
+  save words.
+
 **Docs drift silently. That is the failure mode this lens exists for.** Root `CLAUDE.md` records the worked
 example: a project's docs said in three places that it had no automated test suite while `tests/` held a
 pytest suite that pre-commit ran on every commit. Nobody was careless; the docs were true once.
@@ -13,7 +25,7 @@ pytest suite that pre-commit ran on every commit. Nobody was careless; the docs 
    change just made untrue. This is the real prize.
 2. **Renamed, moved or deleted things still cited elsewhere.** For every name the change touched (a script, a
    command, a file, a function, an env var), grep the **whole repo** for the old name, docs and project docs
-   included. The structural checklist in root `CLAUDE.md` § Docs-first is the method.
+   included. The structural checklist in Development Base's `.claude/docs/docs-conventions.md` is the method.
 3. **Copied numbers, paths and claims.** A count, a path or a version copied from somewhere else is a
    second-hand claim. Re-verify it against the source.
 4. **Each owner doc against its code.** `STACK.md` (every dependency and command real), `ARCHITECTURE.md`
@@ -24,10 +36,10 @@ pytest suite that pre-commit ran on every commit. Nobody was careless; the docs 
 5. **One owner per fact.** The same fact stated in two places will diverge. Flag the duplicate and name which
    file should own it.
 6. **A new or renamed project** has its row in the manifest and in the README's project table (root
-   `CLAUDE.md` § Docs-first), and the project count in any tagline is updated.
+   `CLAUDE.md` § Syncing two machines), and the project count in any tagline is updated.
 7. **Comments.** Comments contradicting the code, referring to removed behaviour, or only restating the code;
    `TODO` / `FIXME` / `HACK` debt introduced by the change.
-8. **README convention** (root `CLAUDE.md` § The README convention): a placeholder presented as finished
+8. **README convention** (`docs-conventions.md` § The README convention): a placeholder presented as finished
    content instead of a `[!WARNING]`.
 
 ## What the brief carries
@@ -41,7 +53,8 @@ pytest suite that pre-commit ran on every commit. Nobody was careless; the docs 
 ## Method
 
 List the claims in the docs that touch the changed area, then check each against the code with a grep or a
-read. Quote the doc line and the code line side by side. A claim you could not check is not a finding.
+read. Quote the doc line and the code line side by side. A claim you could not check is not a finding: it goes in a
+`not checked:` line, with the claim. Check every command, path, count and name in those docs, not a sample.
 
 ## Severity
 

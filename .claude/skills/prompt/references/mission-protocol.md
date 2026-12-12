@@ -14,7 +14,11 @@ ambition honest:
 - **A number reached by bending the invariant counts as zero.**
 - **A win smaller than the measurement spread is no win.**
 - **No proof, no floor, no stopping.** A track ends only with its target met and verified, or with an accepted
-  floor certificate (§ 8) for every metric it missed. Nothing else ends it.
+  floor certificate (§ 8) for every metric it missed. Nothing else ends it. A binary target ("every", "0 left")
+  has no lower bound to measure: it ends when it is met, or with the short certificate of § 8.
+- **The budget pauses a run; it never proves anything.** If the brief, the user or a usage limit sets a bound (time,
+  cost, slices), stop there, write the track as `open` with its next step, and report. No bound given means none:
+  report the cost so far at each milestone, so the user can set one.
 
 ## 2. Team and routing
 
@@ -26,6 +30,12 @@ ambition honest:
 | Analyst | Agent tool, `model: sonnet`, `effort: medium` | Measurement, profiling, floor experiments, certificate drafts |
 | Verifier | Agent tool, `model: sonnet`, `effort: medium`, never the agent that did the work | Re-runs the gates, the referee and the benchmark; checks the claim behind the slice |
 | Adversary | A fresh scout swarm, then up to 3 worker slices, that never saw the track's reasoning | Tries to beat a claimed floor (§ 8, point 6) |
+
+**Size the team to the brief.** One track over a handful of files: at most one scout (none when the brief names the
+files), one worker at a time, one verifier per slice, and an adversary only when a floor is claimed. The swarm is for
+several areas or a whole codebase. The verifier is the one role that never shrinks to zero. If the session cannot
+dispatch subagents, do the slices yourself, re-run every check from a clean shell in place of the verifier, and mark
+each result `self-verified` in the report.
 
 - **Findings are leads, not facts.** A worker reproduces a lead before acting on it, and reports `rejected`
   with the evidence when it does not hold.
@@ -40,8 +50,10 @@ ambition honest:
   its report is rejected.
 - **One working tree, one writer.** Workers run one at a time in the working tree, so the gates of one slice
   never see another slice's half-finished edit. To run workers in parallel, give each its own git worktree
-  under the mission folder on a temporary branch; you land each verified commit on the current branch, then
-  remove the worktree and the temporary branch. Scouts may always run in parallel. No benchmark runs while any
+  under the mission folder on a temporary branch; you land each verified commit on the current branch, re-run the
+  gates there (two slices that pass apart can fail together), then remove the worktree and the temporary branch. A
+  fresh worktree has no gitignored files: install from the lockfile and copy only the local config the gates need,
+  or its gates are `unavailable`, not `pass`. Scouts may always run in parallel. No benchmark runs while any
   other heavy job runs.
 
 ## 3. Authority
@@ -53,20 +65,25 @@ Unless the brief narrows it, the user has pre-approved all of this. Do it withou
   from the mission folder, without changing the project's manifests or lockfiles.
 - Dispatch subagents. Create scratch worktrees in the mission folder.
 - Work on the current branch: no new branch is needed. If the brief's Authority says so, commit each kept
-  slice locally on it. If it does not, save each kept slice as `evidence/<slice>.patch` and leave it
-  uncommitted.
+  slice locally on it, by naming its files (`git add <files>`, then `git commit -- <files>`), so nothing the user
+  had staged goes along. If it does not, save each kept slice as `evidence/<slice>.patch` and leave it uncommitted.
+- Build on a file that was already modified at the start, when the scope needs it: copy it to `evidence/start/`
+  first, revert to that copy and never to `HEAD`, and do not commit it (the commit would carry the user's own
+  edit); save the slice as a patch and say so in the report.
 
 Never do these. Park the lead in the ledger as `needs your decision`, with its measured gain, and continue with
 the next lever:
 
 - Push, merge, open a pull request, rebase, amend, force anything, or delete a branch you did not create.
 - Touch production, cloud, paid or shared resources, or a secret. Never write a secret into any output.
+- Delete or overwrite what git cannot bring back: an untracked or gitignored file that you did not create (a local
+  database, `.env`, uploads, `data/`, `.state/` of another job). Run anything that writes data against a copy.
 - Add a runtime dependency. Write a migration that drops or rewrites data.
 - Change the invariant, the referee, a baseline or a frozen interface (public API and response shapes, schema
   meaning, URLs, environment variables, stored record shapes, user flows).
-- Discard, overwrite or restore a file that was uncommitted when the run started (Phase 0 lists them). Never
-  run `git reset --hard`, `git clean`, `git checkout .` or `git stash` on the whole tree: revert only the files
-  your own slice changed.
+- Discard or restore a file that was uncommitted when the run started (Phase 0 lists them). Never run
+  `git reset --hard`, `git clean`, `git checkout .` or `git stash` on the whole tree: revert only your own slice
+  (§ 5, step 2).
 - Run `/code`, `/code-review`, `/security-review`, `/simplify`, or a `/design` polish, overhaul or audit pass.
 
 Two things change course; neither ends the mission. If the same command fails the same way 3 times, drop that
@@ -75,12 +92,15 @@ code and cannot be made deterministic), stop and report: without a referee, no c
 
 ## 4. Phase 0: ground truth
 
-Nothing tracked changes in this phase.
+Nothing tracked changes in this phase: harnesses, counters and captures live in the mission folder. A harness that
+is worth keeping in the project becomes its own slice later.
 
-1. **Record the start.** Branch, `HEAD` SHA, `git status --porcelain` (the files you must never touch),
-   environment (OS, CPU, runtime versions, load), date.
-2. **Baselines.** Every metric in the brief: median and spread of at least 5 runs, with the command and the log
-   path. A cold measure starts cold: no warm cache, no skipped work, no mocked-away step that the real path has.
+1. **Record the start.** Branch, `HEAD` SHA, `git status --porcelain` (the user's uncommitted files, protected by
+   § 3), environment (OS, CPU, runtime versions, load), date.
+2. **Baselines.** Every metric in the brief, with the command and the log path. A metric that varies (time, memory,
+   throughput): median and spread of at least 5 runs. A metric that is counted (lines, bytes, files, routes,
+   failures): run the counter twice; the two must be equal, and its spread is zero. A cold measure starts cold: no
+   warm cache, no skipped work, no mocked-away step that the real path has.
 3. **The referee.** Build what the brief names from the unchanged code. Capture every oracle twice; the two
    captures must be identical. If they differ, make the capture deterministic (clock, seed, ports, data,
    ordering); never add a tolerance. Put a hash manifest of the referee files in the ledger. From here on the
@@ -97,11 +117,14 @@ Nothing tracked changes in this phase.
 ## 5. The slice loop
 
 1. Pick the next lead. Write the worker brief (§ 2).
-2. The worker reproduces the lead, makes the one change and runs the gates in order. If a gate fails, it
-   reverts its own files and reports `reverted` with why. A failing slice is never kept to be "fixed later";
-   its lead may come back as a new slice.
-3. A verifier re-runs the gates, the referee (zero difference) and the benchmark (median of 5, quiet machine),
-   and checks the claim. A gain inside the spread is reverted.
+2. The worker copies every file it will write to `evidence/<slice>/before/`, reproduces the lead, makes the one
+   change and runs the gates in order. If a gate fails that Phase 0 did not list as known-failing, it puts those
+   copies back, removes the files it created, and reports `reverted` with why. It never reverts with `git checkout`:
+   that would also wipe earlier kept slices and user edits that are not committed. A failing slice is never kept to
+   be "fixed later"; its lead may come back as a new slice.
+3. A verifier re-runs the gates, the referee (zero difference) and the benchmark (as in Phase 0, quiet machine),
+   and checks the claim. A gain inside the spread is reverted. An enabling slice (it wins nothing itself but a named
+   later slice needs it) is kept only together with that slice; if the later slice fails, both go.
 4. Kept: commit `<mission>(<track>): <what> (<before> -> <after>)` (or save the patch, § 3) and update the
    ledger.
 5. Audit: for a random 1 in 5 kept slices, and every high-risk slice, a fresh verifier re-runs its evidence
@@ -110,7 +133,8 @@ Nothing tracked changes in this phase.
    the run.
 
 **Small gains are a signal, not a stop.** Two kept slices in a row that each win less than 5% of the remaining
-gap trigger a floor-certificate attempt (§ 8). A rejected attempt sends the track back to the gaps it exposed.
+gap trigger a floor-certificate attempt (§ 8). A rejected attempt sends the track back to the gaps it exposed. Do not
+attempt another certificate until a lead that the rejection named has been tried.
 
 ## 6. Anti-gaming
 
@@ -131,7 +155,7 @@ not a floor.
 
 | Lever | Lower-bound experiment | Floor reached when |
 |---|---|---|
-| Number leap (latency, throughput, size, cost, memory, build time) | The same unavoidable work with the system around it removed: a bare runtime plus the required imports; a trivial handler serving the same bytes; the slowest required external call at its recorded p50; the tool alone on the same input; the load generator against a trivial server (show the generator is not the limit) | The metric is within 1.25x of the lower bound, or an attribution covers at least 95% of the gap (§ 8) |
+| Number leap (latency, throughput, size, cost, memory, build time) | The same unavoidable work with the system around it removed: a bare runtime plus the required imports; a trivial handler serving the same bytes; the slowest required external call at its recorded p50; the tool alone on the same input; the load generator against a trivial server (show the generator is not the limit) | The metric is within 1.25x of the lower bound (then certificate points 3 to 5 are one line each), or an attribution covers at least 95% of the gap (§ 8) |
 | Radical subtraction (code, steps, config, dependencies) | A deletion sweep: delete each remaining unit (file, top-level function, class, export, CSS rule, config key, step) alone, in a scratch worktree, and record which check fails. Plus a duplication scan: normalised windows of 8 or more lines that occur twice | Every remaining unit fails a check when deleted alone, and every remaining clone has the reason it cannot be shared |
 | Total systematization (every bug, route, flag, case) | Enumerate the whole universe from its source (git log fixes, the route map, every config key, every file) and diff it against what is covered | 100% is covered, or each uncovered item has the evidence that it cannot be (unreachable, external, needs your decision) |
 | Exhaustive proof (every implicit invariant) | List every invariant found and how it was found; give each a proof, a counterexample, or a fuzz run of a stated budget with zero counterexamples and the reason a proof is out of reach | Every invariant is classified; none is left `unchecked` |
@@ -145,11 +169,16 @@ accepted certificate, take the next untried lever, or send a fresh scout swarm a
 ends first, the track stays `open` in the ledger and resumes from it. An open track is never reported as a
 floor.
 
-One file per missed metric, `floors/<track>-<metric>.md` in the mission folder:
+**The short certificate, for a binary target.** Three parts: the enumerated universe and the command that lists it; one
+row per item still open with its evidence (unreachable, external, held by a named referee check, or `needs your
+decision`); and a verifier that re-ran the enumeration and tried to close at least 3 of the open items, or all when
+there are fewer. "Hard" or "no time" is not evidence: that item stays a lead.
+
+**The full certificate.** One file per missed metric, `floors/<track>-<metric>.md` in the mission folder:
 
 1. **The claim.** Metric, current value, claimed floor, the gap, and the commit SHA it holds for.
 2. **The lower bound, measured.** The § 7 experiment (or the brief's), in the same session on the same
-   machine, median and spread of 5, with commands and log paths.
+   machine, measured as in Phase 0, with commands and log paths.
 3. **The gap, accounted for.** An attribution of the remainder (a profile, a per-unit census, a kill matrix)
    that covers at least 95% of the gap. Each item is `irreducible` (with the experiment that shows it), `held
    by the invariant` (with the removal experiment of point 4) or `needs your decision` (parked, with its
@@ -189,8 +218,8 @@ Confirm it is gitignored (`git check-ignore`); if not, use one that is, and neve
 
 At the end of each phase (without pausing) and at the end, also as `REPORT.md` in the mission folder:
 
-- Per track, one status: `target met`, `floor certified` (with the path of every accepted certificate), or
-  `open` (with what is left and the next lever). Nothing else.
+- Per track, one status: `target met`, `floor certified` (with the path of every accepted certificate, short or
+  full), or `open` (with what is left, the next lever, and the bound that stopped it). Nothing else.
 - Baseline -> result and the multiplier, per metric. The invariant evidence (the referee difference is zero).
 - Slices kept, reverted, parked and rejected, each with why. The parked decisions with their measured gains.
 - Every gate in its four states, the commits, and the exact commands to re-run every check.

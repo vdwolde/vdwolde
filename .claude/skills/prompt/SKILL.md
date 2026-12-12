@@ -32,6 +32,9 @@ The user opts out per request with "tame".
 | `agent` | A durable thing: a subagent, a skill, a system prompt, a `CLAUDE.md` rule | [agent.md](references/agent.md) |
 | `unattended` | A routine, a `/loop` or a headless run with no human in it | [unattended.md](references/unattended.md) |
 
+**Dutch mode names are exact aliases:** `schrijven` = `write`, `repareren` = `fix`, `omzetten` = `adapt`, `plan` = `plan`, `agent` = `agent`, `onbemand` = `unattended`; also `hulp` = `help` and `verder` = `resume`.
+Resolve an alias first, then use only the English name for playbooks, helper commands and checkpoint keys.
+
 **If the request clearly fits a mode, start it.** Hints: "write me a prompt", "brief for Claude Code" →
 write. "Fix this prompt", "why did it ignore X" → fix. "Adapt", "turn this chat prompt into a Claude Code
 brief" → adapt. "Too big for one brief", "split this", "update the plan" → plan. "Write a subagent", "make a
@@ -55,6 +58,8 @@ and Claude chat/API and follows this base's brief format (scope lock, raised tar
 - Never output a prompt without the raise (Step A of [delusional.md](references/delusional.md)) unless the user
   said "tame". The raise changes the target, never the scope: no added feature, dashboard or side quest.
 - Never invent a baseline number. Write `measure in Phase 0` when it is not known.
+- Never let the raise break the product: no "Limits" section in an answer other software parses, no self-audit under
+  a creative text ([delusional.md](references/delusional.md) § Claude chat/API).
 - Do not pad the output with explanations the user did not request.
 - Build one prompt at a time, ready to paste. **`plan` is the one exception:** it returns an ordered set.
 - Never add Tree of Thought, Graph of Thought, Mixture of Experts, Universal Self-Consistency or prompt
@@ -88,7 +93,7 @@ for another tool can be the *input* to `adapt`; the output is always one of the 
 3. One plain line: `Raised: <today's ask> -> <target> · Lever: <lever> · Floor: <experiment, or "binary">`.
 4. A 1–2 line setup note, only if the text genuinely needs one before pasting. A Claude Code Standard or Full
    brief always gets one: start the session on Opus at high effort (`/model`); delete the commit line in
-   Authority if you do not want local commits.
+   Authority if you do not want local commits; a mission has no cost limit unless you add a Budget line.
 
 ## Before delivering, verify
 
@@ -101,6 +106,8 @@ for another tool can be the *input* to `adapt`; the output is always one of the 
 6. Is the target raised on the same axis, with an invariant, a frozen referee, a floor experiment (or a binary
    target) and a first slice? Does a Claude Code brief cite the protocol instead of copying it, and does no
    ambition pattern (35 to 45 in `patterns.md`) remain?
+7. Could the target be hit while the user is still unhappy, or does it reach a file they never mentioned? Then fix
+   the target or the invariant, or name the extra reach on the `Raised:` line.
 
 ## Reference files
 

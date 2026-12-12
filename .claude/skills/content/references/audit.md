@@ -2,6 +2,9 @@
 
 Report only. **Nothing is rewritten and no file is edited.**
 
+**Target: every sentence judged, 0 tells missed, 0 false alarms.** The helper finds the countable ones; the target is about the rest. A
+human habit called a tell counts as a miss too.
+
 ## One text
 
 1. Read the text, the matching section of `voice.md` if it exists, and [patterns.md](patterns.md).
@@ -12,6 +15,9 @@ Report only. **Nothing is rewritten and no file is edited.**
    manufactured drama, aphorism formulas, a send-off nobody earned.
 4. Read it a second time for the **human signals to leave alone** (patterns.md, detection guidance): specific
    detail, a self-correction, real hedging, uneven rhythm, a quirk the writer repeats on purpose.
+
+5. **Try to break the result.** Take the three paragraphs you called clean first and look for a tell; take the three strongest hits and
+   look for an innocent reason. Correct the list where you were wrong.
 
 ## A folder (or a before and after)
 
@@ -34,6 +40,10 @@ A short table first, then the hotspots:
 - **Hotspots:** the paragraphs with the most tells, by line, and the one or two patterns driving each.
 - **Leave alone:** the human signals you found.
 - **Reading, not counting:** sentence-length spread, if the helper flagged it as even.
+- **Coverage, in numbers:** for one text, whether you read all of it or which lines you did not. For a folder, how many
+  files the helper ranked, how many it left out (under 80 words, another file type) and how many you read yourself:
+  "ranked 41, left out 6, read 5". The other 36 have a count and no judgement, so say that and never call the
+  folder clean on the count alone.
 
 ## What the thresholds rest on
 

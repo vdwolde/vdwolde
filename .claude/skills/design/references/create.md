@@ -3,6 +3,12 @@
 One continuous pass. State the Design Read once (SKILL.md Step 2), with its `scope` and `surface`. Skip
 any phase that does not apply and say so in one line ("no first-run flow, skipping onboarding").
 
+**Target: the main task in a tenth of the usual steps, every state designed, and 0 signs of a generated UI.** Count the
+steps (screens, clicks, fields, decisions) the usual product in this category needs, and design for a tenth: the app fills
+in what it can know, picks the sensible default, does it on one screen, and offers Undo instead of a question. What may not
+move: the facts, the consent or check a law or a risk asks for, and accessibility. Floor: name each step that is left and
+what goes wrong without it.
+
 ## Phase 0 — Context and entry state
 
 Read [discover.md](discover.md) (stack, fingerprint, surface). Infer product, audience and platform from
@@ -35,6 +41,8 @@ the type should match at a glance, and a control that looks foreign means re-rea
 nudging by eye.
 
 ## Phase 2 — UX shape
+
+First the count: the steps of the main task in the usual product, the target (a tenth), and the flow that gets there.
 
 Before any visual choice: information architecture, the two or three key flows, the screen list, and for
 every screen the states it needs (empty, loading, error, success, first-run). Plan the interaction details of
@@ -158,7 +166,10 @@ unasked.
 ## Done when
 
 - [ ] DESIGN.md exists, with a fingerprint and a Rejected record.
+- [ ] The main task was walked in the running UI and its steps counted, next to the usual number and the target; each step left
+      has its reason.
 - [ ] Every screen has all its states, and every key screen was looked at.
+- [ ] 0 signs from [unslop/signs.md](unslop/signs.md), or each one that stays has a reason from the brand or the product.
 - [ ] No hex or magic number outside the token file; every colour pair checked with the script.
 - [ ] Reduced-motion rule is global; nothing loops forever.
 - [ ] Gates reported as `pass` / `fail` / `unavailable` / `blocked`.

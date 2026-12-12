@@ -7,6 +7,10 @@ has no fingerprint, infer it ([discover.md](discover.md) § 2), mark it `inferre
 editing. **Collateral lock:** the diff touches style, token, copy and motion files only. Structural markup
 changes are limited to `distill` removals.
 
+**Target: a change so clear that a stranger, shown the two thumbnails for one second, names it.** "Slightly bolder" is the
+usual failure of this mode: ten timid edits nobody sees. Go for ten times that effect on the dial the user named, and only on that
+dial. What may not move: the four locked fingerprint lines, contrast, touch targets, the content and the wiring.
+
 **Checkpoints** (SKILL.md § Checkpoints): items `phase-0` … `phase-5`. `save dials` at the end of Phase 1 (the
 answers) and again after Phase 2 (the old → new value list), so a resume applies the same dials instead of
 asking again.
@@ -36,8 +40,10 @@ line.
 
 ## Phase 2 — Apply the dials
 
-Each dial is a set of real changes, not a mood, and each moves **one clear step**. The numbers anchor the
-step; they are not rules.
+Each dial is a set of real changes, not a mood, and each moves **as far as the lock allows**. Put the whole dial through in one
+pass: the steps in the table are where it starts, so take the next one until the one-second test of Phase 4 passes or a limit
+stops it (contrast, gamut, the fingerprint, a sign from `signs.md`). Name that limit. Where the user gave an amount ("a little
+bolder", "10% tighter"), that amount wins.
 
 | Dial | What changes |
 |---|---|
@@ -80,13 +86,15 @@ Do not silently widen the pass and do not silently refuse.
   on first, and is it what the screen is for?). Run the geometry audit (verify.md § 2 step 10) on what changed.
 - [ ] No dial added a sign from [unslop/signs.md](unslop/signs.md) (a `bolder` that reached for a glow, a gradient
   headline or 800-weight type; an `overdrive` that loops): run its patterns over the changed files.
+- [ ] **The one-second test:** shrink before and after to a thumbnail and put them side by side. The named difference is plain at
+  once. If you have to point at it, the dial has not moved far enough: go back to Phase 2.
 - [ ] List every token and value changed, old → new. This is the diff the user reviews.
 - [ ] The four locked fingerprint lines are unchanged (or amended, with the changelog line).
 - [ ] Reduced-motion still collapses all motion. No new infinite loops.
 - [ ] `wiring --against` the Phase 0 record lists nothing missing ([verify.md](verify.md) § 2 step 13).
 - [ ] Project quality gate reported as `pass` / `fail` / `unavailable` / `blocked`.
 
-Then offer **one more step**, **back off one step** (using the recorded old values) or **keep it**.
+Then offer **one more step**, **back off halfway** (using the recorded old values) or **keep it**.
 
 ## Phase 5 — Document
 

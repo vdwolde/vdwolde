@@ -2,6 +2,9 @@
 
 Lens: `docs` (1 agent per shard, `review-reader`).
 
+**Target: 0 false sentences, and the same facts in half the words.** The lens file owns the text
+([docs.md](../../../agents/references/lenses/docs.md) § The target).
+
 ## Before the agent
 
 `run prep` runs `names` and `doclinks` and addresses both to the `docs` lens. What they are:
@@ -21,6 +24,13 @@ Lens: `docs` (1 agent per shard, `review-reader`).
 Each finding pairs the doc line with the code line that contradicts it. Critical is a doc that would make an
 agent or person do the wrong thing. A claim that could not be checked is not a finding. Note where one fact
 lives in two places and which file should own it.
+
+Give two totals: claims checked (true, false, not settled) and words now -> after, per doc.
+
+## `--fix`
+
+First the false sentences, then the route: one doc at a time, with the list of its facts beside it; every fact ticked off in the new
+text or in the file that now owns it. Run `doclinks` after each.
 
 ## Next
 

@@ -19,7 +19,7 @@ changed.
 | 1 | **Vague task verb** | "help me with my code" | "Refactor `getUserData()` to use async/await and handle null returns" |
 | 2 | **Two tasks in one prompt** | "explain AND rewrite this function" | Split: explain first, rewrite second |
 | 3 | **No success criteria** | "make it better" | "Done when the function passes existing unit tests and handles null input without throwing" |
-| 4 | **Over-permissive agent** | "do whatever it takes" | Explicit allowed-actions list plus explicit forbidden-actions list |
+| 4 | **Over-permissive agent** | "do whatever it takes" | An Authority section: what is allowed, and a never-list for what git cannot undo. Ambition raises the target, never the permissions |
 | 5 | **Emotional task description** | "it's totally broken, fix everything" | "Throws uncaught TypeError on line 43 when `user` is null" |
 | 6 | **Build-the-whole-thing** | "build my entire app" | Split into Prompt 1 (scaffold), Prompt 2 (core feature), Prompt 3 (polish) |
 | 7 | **Implicit reference** | "now add the other thing we discussed" | Restate the full task — never reference "the thing we discussed" |
@@ -45,7 +45,7 @@ changed.
 |---|---|---|---|
 | 14 | **Missing output format** | "explain this concept" | "3 bullet points, each under 20 words, one-sentence summary at top" |
 | 15 | **Implicit length** | "write a summary" | "Exactly 3 sentences" |
-| 16 | **No role assignment** | (blank) | "You are a senior backend engineer specializing in Node.js and PostgreSQL" |
+| 16 | **No point of view where it matters** | "review this plan" | Name the reader or the standard: "as the engineer who will be paged for it". A bare job title adds little; skip the role when the task already fixes the standard |
 | 17 | **Vague aesthetic adjectives** | "make it look more professional" | "Monochrome palette, 16px base font, 24px line height, no decorative elements" |
 
 ---
@@ -66,11 +66,11 @@ changed.
 
 | # | Pattern | Before | After |
 |---|---|---|---|
-| 23 | **No reasoning cue for a logic task** | "which approach is better?" | "Think through both approaches carefully before recommending one" |
+| 23 | **No criteria for a judgment** | "which approach is better?" | "Compare both on cost, risk and time to undo; recommend one and name the fact that would change your mind" |
 | 24 | **Redundant thinking scaffolding** | "think step by step" plus a fixed budget on top of Claude's own adaptive thinking | Drop the scaffolding — not a manual step list. For an API target set depth with `effort`; for a chat target with no such control, one plain sentence about how much deliberation the task deserves is enough |
 | 25 | **Expecting inter-session memory** | "you already know my project" | Re-provide the relevant context or doc path in every new session |
-| 26 | **Contradicting prior work silently** | New prompt ignores an earlier architecture decision | Cite `.claude/DECISIONS.md` and reconcile explicitly, don't just diverge |
-| 27 | **No grounding rule for a factual task** | "summarize what's true about X" | "Use only information you're highly confident is accurate. Say [uncertain] if not." |
+| 26 | **Rules that contradict each other** | "be concise" and "explain everything in detail" | Keep one, or say which wins and when. Two rules at full strength get followed at random |
+| 27 | **No source for a factual task** | "summarize what's true about X" | Give the source and require a quote or link per claim; without a source, "mark each claim you cannot back as [uncertain]" |
 
 ---
 
@@ -80,7 +80,7 @@ changed.
 |---|---|---|---|
 | 28 | **No starting state** | "build me a REST API" | "Empty Node.js project, Express installed, `src/app.js` exists" |
 | 29 | **No target state** | "add authentication" | "`src/middleware/auth.js` with JWT verify. `POST /login` and `POST /register` in `src/routes/auth.js`" |
-| 30 | **Silent agent** | No progress output requested | "After each step output: ✅ [what was completed] — [files affected]" |
+| 30 | **Silent agent** | No progress output requested | "Report one line at each milestone: what was finished, which files, what is next" (a mission reports as its protocol says) |
 | 31 | **Unlocked filesystem** | No file restrictions stated | "Only edit files inside `src/`. Do not touch `package.json`, `.env`, or any config file." |
 | 32 | **No decision boundary** | Agent decides everything autonomously, or stops to ask at every turn | An Authority section: what is pre-approved, and a short never-list whose leads are parked with their measured gain while the run goes on (`mission-protocol.md` § 3) |
 | 33 | **Vague first turn** | "fix the auth bug" — no scope, no files, no criteria | Claude Code reads instructions literally and won't fill in missing context with a guess. Front-load intent, file scope, constraints, and acceptance criteria in the first turn — use the Task Brief in `write.md`. |

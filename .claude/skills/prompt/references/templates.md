@@ -9,7 +9,7 @@ and `plan` modes. This file holds the less-frequent shapes. Read only the one th
 | Template | Best for |
 |---|---|
 | [A — RTF](#template-a--rtf) | Simple one-shot chat requests |
-| [E — Chain of Thought](#template-e--chain-of-thought) | Logic, math, debugging, multi-factor analysis |
+| [E — Shown reasoning](#template-e--shown-reasoning) | An analysis whose working the reader must be able to check |
 | [F — Few-Shot](#template-f--few-shot) | Format-sensitive or pattern-replication output |
 | [G — File-Scope](#template-g--file-scope) | A narrow single-file edit in Claude Code |
 
@@ -35,31 +35,27 @@ Format: Plain prose, 3 sentences maximum, no jargon, suitable for a non-technica
 
 ---
 
-## Template E — Chain of Thought
+## Template E — Shown reasoning
 
-*Logic-heavy tasks, math, debugging, multi-factor analysis where Claude should reason before
-committing to an answer. Claude's thinking is adaptive by default — this template is for when
-you want the reasoning shown in the output, not to induce reasoning that wasn't going to happen.*
+*Claude already reasons before it answers, so a prompt does not ask for that. Use this only when the reader needs to
+see the working: a calculation someone signs off, a comparison someone has to defend, a diagnosis someone will act on.*
 
 ```
 [Task statement]
 
-Before answering, think through this carefully:
-<thinking>
-1. What is the actual problem being asked?
-2. What constraints must the solution respect?
-3. What are the possible approaches?
-4. Which approach is best and why?
-</thinking>
+<criteria>
+[What a good answer is judged on, and which criterion wins when two conflict]
+</criteria>
 
-Give your final answer in <answer> tags only.
+<output_format>
+1. The answer, in one sentence.
+2. The working: [the calculation, the comparison table, or the evidence for and against], one line per step.
+3. What would change the answer.
+</output_format>
 ```
 
-**Use for:** debugging where the cause isn't obvious, comparing two technical approaches, any
-calculation, analysis where a wrong first impression is likely.
-
-**Don't use for:** simple tasks where the answer is already clear (pure overhead), or creative
-tasks (the scaffolding kills natural voice).
+**Don't use for:** a simple task (pure overhead), a creative one (it flattens the voice), or as a way to make Claude
+think harder (for an API target, that is the `effort` setting).
 
 ---
 

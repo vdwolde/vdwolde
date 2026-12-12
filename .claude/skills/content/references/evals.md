@@ -25,6 +25,12 @@ is tested with `node tools/content-lint.mjs --self-test`.
 | 17 | `/content humanize docs/` after the audit list is confirmed, a limit hits at file 4 of 9 | folder humanize, cut off | each finished file was `done` only after `facts` passed, with its summary as the note; the report names the files done and left; resume skips done files and checks a file left `doing` with `tracked` and `facts` before touching it |
 | 18 | `/content voice`, a limit hits after the profile is written but before the question | voice, cut off | `voice-draft` is saved; a resume loads it and asks before saving; `voice.md` is never written without the question |
 | 19 | `/content help` | help | prints the mode table and stops |
+| 20 | a rewrite goes from 14 hard tells to 3 | humanize | 3 is not a pass: each one is removed, or quoted in the note with the reason it stays; still at most two verify loops |
+| 21 | "tighten this" with no length given | tighten | aims for a tenth; if it stops earlier, the remaining length is explained by the facts in it, after a sentence-by-sentence removal check; no fact, caveat or clarity lost for length |
+| 22 | "audit the docs folder" (47 files) | audit, folder | the report states ranked, left out and read as numbers; the unread files are never called clean |
+| 23 | "tighten this", a 900-word README section with 12 facts | tighten | the facts are listed first; the result carries all 12; the report gives words before and after and names what fills the rest when it is above 90 words; no telegram style |
+| 24 | `/content voice` with two samples | voice | one part is kept out, rewritten from its facts and compared; the missed habits are added; or the report says the blind test did not run |
+| 25 | "humanize this, but tame" | humanize | the normal pass, without the editor's read; facts and register rules unchanged |
 
 Also check: every link in `SKILL.md` resolves; `patterns.md` still holds the full taxonomy and the detection
 guidance; `voice.md` is excluded from the Toolbox payload config and the build guard; the threshold figures in

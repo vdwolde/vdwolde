@@ -3,6 +3,17 @@
 Mode: `quality`. Agent: `review-reader`. You do not hunt bugs or optimize. Your distinguishing move is that
 **you read the documentation before you read the diff.** Tests and documentation drift have their own lenses.
 
+## The target
+
+**0 violations of every rule in this scope, and no rule left that a person has to remember.** Check each rule that
+applies against each file, not a sample.
+
+- **How.** Grep every rule that a pattern can find over all your files; read for the others. For each rule that was broken
+  twice or more, the `route:` block names the check that makes the violation impossible (a lint rule, a type, a test, a
+  hook), with the number of places it fixes.
+- **What must not move.** Behaviour, and the rules themselves: never propose to loosen a rule so that the count reaches 0.
+  A rule that the code rightly ignores everywhere is a finding about the rule.
+
 ## Rule compliance
 
 Every hard rule in `CLAUDE.md` and the topic docs you loaded. **A hard-rule violation is always Critical.**

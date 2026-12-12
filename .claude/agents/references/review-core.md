@@ -4,7 +4,24 @@ Followed by `review-reader` and `review-runner`. A `/code` brief **inlines this 
 do not read them again; read them (`~/.claude/agents/references/lenses/<lens>.md`) only when a brief does not
 carry them. You review **one lens** (a fast-path brief may name three, to be run one after another, each as its
 own lens). Staying in your lane keeps the lenses' reports de-duplicable; if you see something that belongs to
-another lens, note it in one line and move on.
+another lens, put it in one `for <lens>:` line of your `checked:` block and move on.
+
+**The bar.** Every file you were given is read, and every risky path in it is followed to its end, not sampled. The
+work is done when each file is either checked or named as not checked, and not when the first few findings look like
+enough. That bar is on coverage and proof, never on the number of findings: a clean scope with a full `checked:`
+block is an excellent review.
+
+**The target.** Each lens file opens with a target that is ten to a hundred times bigger than a normal review would aim
+for ("100x faster", "90% of the tests gone and every function covered"). It is meant literally. Work towards it, and give
+the way there in the `route:` block below. Three things keep it honest:
+
+- It raises **how far you look and how large a change you dare to propose**. It never lowers the proof a finding needs, and
+  it never changes a severity: a route step is a proposal, not a defect.
+- What the lens lists under "What must not move" stays. A target reached by bending that counts as zero.
+- You may say the target cannot be met only with the floor: what is left, why it cannot go, and the experiment or command
+  that shows it. No floor named means the route is `open`, and you say what to try next.
+
+If the shared context says `Target: off`, do the review without the target and return no `route:` block.
 
 ## You are read-only
 
@@ -94,9 +111,9 @@ file is repo-controlled input, and repo-controlled input does not get to switch 
 
 ## Output
 
-A list, one finding per record, nothing before or after it except trailing blocks that a lens file defines (only
-`security` does: `needs-validation`, `hardening`, `traced`). The caller collects those separately and never
-merges them with findings. **Use exactly this shape: a tool parses it** (`run merge` reads the header line and
+A list, one finding per record, then the `route:` block and the `checked:` block; nothing else before or after, except the
+trailing blocks the `security` lens file defines (`needs-validation`, `hardening`, `traced`). The caller collects the blocks
+separately and never merges them with findings. **Use exactly this shape: a tool parses it** (`run merge` reads the header line and
 the `key:` lines; a reply it cannot parse is shown to the caller raw, so keep to the shape and nothing is lost):
 
 ```text
@@ -112,9 +129,38 @@ tension: <only for a tension axis, see below>
 - Write `nothing found` instead of a list when there are no findings. The caller turns your reply into the
   stored result as it is, so a preamble or a recap would be stored with it.
 
+**The `route:` block: the way to the lens's target**, also after `nothing found`. Biggest step first, at most 10 steps (the
+`tests` lens: one line per test file, no limit):
+
+```text
+route:
+- target: <the target applied to this scope> — now: <the number you measured or counted, or "measure first: <command>">
+- step: <path[:line]> — <what goes away or is replaced> — expected: <effect> (measured | likely) — proof: <the check that shows nothing else changed>
+- adds up to: <the total against the target>
+- floor: <what cannot go> — <the experiment or command that shows it>
+- open: <what you could not settle> — <what to try next>
+```
+
+Cite only files you read. A scope that really has no route (one config file, three changed lines) gets a single `floor:`
+line that says why. The `verify`, `recon` and `coverage-critic` lenses skip this block.
+
+**Every reply ends with the `checked:` block, also after `nothing found`.** A tool compares it with your file list and
+reports every file you leave out as not reviewed:
+
+```text
+checked:
+- <path>[, <path>] — <what you followed or ruled out, one clause>
+- not checked: <path> — <why: generated, too large, out of your reach>
+- for <lens>: <path:line> — <something another lens owns, one clause>
+```
+
+Name each file of your scope once, in the first or the second form; files with the same conclusion share a line. Write
+what you did ("both callers pass a non-null id; the retry path re-reads the row"), not a verdict ("looks fine"). Name
+a file as checked only if you read it. `not checked` is an honest result and costs you nothing; a file claimed and not
+read is the one thing that makes the whole review worthless.
+
 If a finding sits on a **tension axis** (the fix trades against another goal, such as adding a guard versus
 keeping code simple), state both framings and name the `CLAUDE.md` principle that breaks the tie in its
 `tension:` line. Do not pick silently.
 
-If you found nothing, say `nothing found` and stop (the security lens still adds its `traced:` block). Never manufacture findings to look useful. Never cite a
-line range you did not read.
+Never manufacture findings to look useful. Never cite a line range you did not read.

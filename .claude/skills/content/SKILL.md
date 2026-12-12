@@ -19,6 +19,21 @@ before/after teaching method; every description and example is written fresh. Se
 | `tighten` | A draft, README, PR or message that is too long, or must fit a limit. Shorter, no fact lost | [tighten.md](references/tighten.md) |
 | `voice` | Once. Learns how you write from samples, saves it, and the other modes then apply it | [voice.md](references/voice.md) |
 
+**Every mode has a target far beyond "somewhat better", meant literally:**
+
+| Mode | Target |
+|---|---|
+| `humanize` | 0 tells. Put between ten texts by people, a skilled editor cannot pick it out |
+| `audit` | Every sentence judged, 0 tells missed and 0 false alarms |
+| `tighten` | A tenth of the length, every fact kept |
+| `voice` | A text written from the profile that the writer cannot tell from their own |
+
+What never moves: every fact, the register, nothing invented, code and links. Short of the target, the mode says what holds it
+(the fact, the quotation, the limit) instead of stopping at "better". The user switches it off with **"tame"**.
+
+**Dutch mode names are exact aliases:** `menselijk` = `humanize`, `controleren` = `audit`, `inkorten` = `tighten`, `schrijfstijl` = `voice`; also `hulp` = `help` and `verder` = `resume`.
+Resolve an alias first, then use only the English name for playbooks, helper commands and checkpoint keys.
+
 **If the request clearly fits a mode, start it.** Hints: "rewrite", "sounds like ChatGPT", "humanize" →
 humanize. "Does this read as AI", "check this", "how bad is it", "which of my docs" → audit. "Shorter", "cut this
 down", "too long", "fit in 72 characters" → tighten. "My voice", "sound like me", "learn from these samples" →
