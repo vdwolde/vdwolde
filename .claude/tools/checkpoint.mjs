@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // checkpoint.mjs -- a small durable work ledger shared by the /design, /content and /prompt skills, so a usage
 // limit or a lost cache never costs finished work. Zero dependencies. It reads and writes only its own state
-// directory (%LOCALAPPDATA%\claude-checkpoints, or $CHECKPOINT_STATE), never a repository: SyncProjects
-// auto-commits a dirty tree, so state inside a repo would be committed. (/code has its own, richer ledger in
-// its code-tools.mjs, because it also shards, hashes and reuses results.)
+// directory: .state/claude-checkpoints/ of the repo that holds this file (through the ~/.claude link that is
+// Development Base, for every project), or $CHECKPOINT_STATE. SyncProjects auto-commits a dirty tree, so the
+// directory carries its own .gitignore and can never be committed. (/code has its own, richer ledger in its
+// code-tools.mjs, because it also shards, hashes and reuses results.)
 //
 // A JOB is one task: a skill plus a key you choose ("polish:whole-app", "humanize:docs/"). It holds ITEMS
 // (phases, files, boards, briefs: anything with a status) and ARTIFACTS (named text: the Design Read, a
@@ -32,6 +33,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 
 const MAX_AGE_DAYS = 7;
 const LIMIT_RE = /usage limit|rate.?limit|limit (reached|exceeded|will reset)|quota|overloaded|too many requests|\b429\b|\b529\b|credit balance|resets? (at|in)\b/i;
@@ -41,7 +43,14 @@ const flag = (args, name) => { const i = args.indexOf(name); return i >= 0 && ar
 const VALUE = new Set(['--root', '--job', '--title', '--group', '--n', '--note', '--reason']);
 const positional = (args) => { const o = []; for (let i = 0; i < args.length; i++) { if (VALUE.has(args[i])) { i++; continue; } if (!args[i].startsWith('--')) o.push(args[i]); } return o; };
 
-const base = () => process.env.CHECKPOINT_STATE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'claude-checkpoints');
+function base() {
+  if (process.env.CHECKPOINT_STATE) return process.env.CHECKPOINT_STATE;
+  const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))); // <repo>/.claude/tools
+  const dir = path.join(here, '..', '..', '.state', 'claude-checkpoints');
+  const ignore = path.join(dir, '.gitignore');
+  if (!fs.existsSync(ignore)) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(ignore, '*\n'); }
+  return dir;
+}
 function projDir(skill, root) {
   const abs = path.resolve(root);
   if (!/^[\w-]+$/.test(skill || '')) throw new Error('skill must be letters, digits, - or _');

@@ -102,8 +102,8 @@ an audit skips the review and says so.
   with infinite loops and animated layout properties flagged; walk [motion-checks.md](motion-checks.md) for the
   quality of what exists (10 KB: skip it when the probe and `inventory` find nothing that moves).
 - **Desktop / no runnable build:** do the static pass in verify.md § 3 (virtualisation, frozen brushes,
-  effect cost, layout depth). Any *measured* number is `unavailable`: do not estimate one, and never launch
-  an elevated app to measure it.
+  effect cost, layout depth). Any *measured* number is `unavailable`: do not estimate one, and do not
+  launch an elevated app to measure it (launching it once to look is allowed: verify.md § 1).
 
 ## Phase 6 — Completeness check
 

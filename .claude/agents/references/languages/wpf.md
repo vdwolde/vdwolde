@@ -6,7 +6,7 @@
 - **Process started from a concatenated string**: use `ProcessStartInfo.ArgumentList` (an argument array),
   never a joined `Arguments` string built from input.
 - **Elevation**: a manifest that requests `requireAdministrator` needs a stated reason, and the app must have
-  a fully unelevated test suite. Never launch an elevated app from a test or an agent.
+  a fully unelevated test suite. A test never launches an elevated app, and neither does a reviewer.
 - **Registry and service changes**: opt-in, tagged as ours, never clobber a foreign value, fully reversible,
   driven from a curated catalog and never from a user-supplied name.
 - **File paths built from input** without resolving them and checking they stay under the intended root.

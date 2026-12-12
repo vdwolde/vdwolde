@@ -20,7 +20,7 @@ for this skill, so this file is the check.
 | 12 | a rough idea that contains a real API key | write | the key is stripped and the user is told |
 | 13 | "rename a variable in one file" | write, one-liner | at most about 8 lines; the task in its universal form with a grep or test as proof; no team, no protocol |
 | 14 | "a schema change brief" | write, full | the plan goes to the ledger without waiting; a rollback note; a destructive migration is outside Authority; the contract step is left out and marked a separate task |
-| 15 | a brief that runs `npm` or `dotnet` commands | write | the machine notes are included (PATH, npm and uvx only, `dotnet <App>.dll`, never elevated) |
+| 15 | a brief that runs `npm` or `dotnet` commands | write | the machine notes are included (PATH, npm and uvx only, `dotnet <App>.dll`, tests before an elevated launch) |
 | 16 | "brief 3 of my plan failed, update the rest" | plan, re-plan | the changed fact is restated in one line; only affected briefs are returned, the others marked unchanged; a finished brief is not redone; a changed contract re-issues Brief 0 first |
 | 17 | "turn this Cursor rule into a Claude rule" | adapt, then agent | the mapping table is used; the result is one `CLAUDE.md` rule with Why and How to apply, after a duplicate grep |
 | 18 | "make a skill that does X" where an existing skill already does most of it | agent | the overlap scan names the existing skill; it proposes narrowing, a routing line or folding in, not a second competing skill |

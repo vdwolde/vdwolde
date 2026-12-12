@@ -115,10 +115,11 @@ fail (from `Development Base/CLAUDE.md` § Windows dev-machine hygiene):
 ```
 Machine notes: node and dotnet may not be on PATH in a fresh shell; prepend C:\Program Files\nodejs and re-read
 PATH. Only node, npm and npx are installed (no yarn, pnpm or bun): use npm. Run Python CLI tools with uvx. A
-freshly built .exe may be blocked: run .NET apps with dotnet <App>.dll, and never launch an elevated app.
+freshly built .exe may be blocked: run .NET apps with dotnet <App>.dll. Check logic with the unelevated tests
+first; launch an elevated app only for what a test cannot show, and not twice without a reason.
 ```
 
-[examples.md](examples.md) has five worked briefs for typical tasks on this machine.
+[examples.md](examples.md) has six worked briefs for typical tasks on this machine.
 
 ## Claude chat/API
 
@@ -145,7 +146,8 @@ untrusted-input slot and say what it is:
 </untrusted_input>
 ```
 
-Where the prompt is a template that fills values with `str.format()`, escape `{` and `}` in those values first.
+Where the prompt is a template that fills values with `str.format()`, pass user text only as a format argument and never build it
+into the template. Do not escape braces in the value: Python does not parse it again.
 
 **API specifics.** If the prompt sets a model, parameters, tools or caching, load the `claude-api` skill first.
 Never state a model id, a price or a limit from memory. For a system prompt, put the static content first and

@@ -3,7 +3,7 @@
 // arrays to read history, reads files, and prints. It never runs a project's own commands. The only command
 // that touches the network is `probe`: passive GET/OPTIONS requests to this machine, or to a URL the user said
 // they own (--owned). The only thing it writes is the `run` ledger, and only inside its own state directory
-// (%LOCALAPPDATA%\claude-code-review, or $CODE_REVIEW_STATE), never in a repository.
+// (.state/claude-code-review/ of the repo that holds this file, gitignored, or $CODE_REVIEW_STATE).
 //
 // Scopes (what to look at). Two flags and an optional path:
 //   --changes [ref]   everything that changed and is not on the remote yet: unpushed commits, staged,
@@ -73,7 +73,7 @@ const lines = (s) => (s || '').split(/\r?\n/).filter(Boolean);
 const isRepo = (root) => git(root, ['rev-parse', '--is-inside-work-tree'], { allowFail: true }) !== null;
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.svg', '.bmp', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.pdf', '.zip', '.gz', '.7z', '.exe', '.dll', '.pdb', '.so', '.dylib', '.class', '.jar', '.mp3', '.mp4', '.mov', '.webm', '.lock', '.map', '.snap', '.db', '.sqlite', '.parquet', '.psd']);
 const SKIP_NAME = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|uv\.lock|poetry\.lock|Cargo\.lock|composer\.lock|packages\.lock\.json)$|\.min\.(js|css)$/;
-const SKIP_DIRS = new Set(['node_modules', '.git', 'bin', 'obj', 'dist', 'build', '.next', '.venv', '__pycache__', '.ruff_cache', 'coverage', '.turbo', 'target']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'bin', 'obj', 'dist', 'build', '.next', '.venv', '__pycache__', '.ruff_cache', 'coverage', '.turbo', 'target', '.state']);
 const TEST_PATH = /(^|\/)(tests?|__tests__|spec|fixtures?|e2e|mocks?)(\/|$)|\.(test|spec)\.[a-z]+$|_test\.(go|py)$|(^|\/)test_[^/]+\.py$|Tests?\.cs$/i;
 const VALUE_FLAGS = new Set(['--root', '--budget', '--mode', '--lens', '--langdir', '--n', '--ref']);
 
@@ -1306,8 +1306,9 @@ async function probeSelfTest() {
 // A review can be cut off by a usage limit. The ledger keeps every finished unit on disk, so a resume
 // dispatches only what is missing. A unit is one agent run: a shard crossed with one lens, or (bundled) with
 // one agent type's lens group. This is the only part of the helper that writes, and it writes only inside the
-// state directory (%LOCALAPPDATA%\claude-code-review, or $CODE_REVIEW_STATE), never in the repo: SyncProjects
-// auto-commits a dirty tree, so state inside a repo would be committed.
+// state directory: .state/claude-code-review/ of the repo that holds this file (through the ~/.claude link that is
+// Development Base, for every project), or $CODE_REVIEW_STATE. SyncProjects auto-commits a dirty tree, so the
+// directory carries its own .gitignore and can never be committed, whatever the repo's .gitignore says.
 //
 // A lens unit's result is stored under a hash of everything that could change it: the lens files,
 // review-core.md, the project's CLAUDE.md and REVIEW.md, and the shard's file contents and changed ranges. A
@@ -1324,7 +1325,14 @@ const sha = (x) => crypto.createHash('sha1').update(x).digest('hex');
 let readStdin = () => fs.readFileSync(0, 'utf8');
 const flagValue = (args, name) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : null; };
 
-const stateBase = () => process.env.CODE_REVIEW_STATE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'claude-code-review');
+function stateBase() {
+  if (process.env.CODE_REVIEW_STATE) return process.env.CODE_REVIEW_STATE;
+  const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))); // <repo>/.claude/skills/code/tools
+  const dir = path.join(here, '..', '..', '..', '..', '.state', 'claude-code-review');
+  const ignore = path.join(dir, '.gitignore');
+  if (!fs.existsSync(ignore)) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(ignore, '*\n'); }
+  return dir;
+}
 function repoState(root) {
   const abs = path.resolve(root);
   return path.join(stateBase(), `${path.basename(abs).replace(/[^\w.-]+/g, '_')}-${sha(abs.toLowerCase()).slice(0, 8)}`);

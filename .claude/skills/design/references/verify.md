@@ -14,7 +14,7 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
 | Web, dev server already running | Use it. |
 | Web, not running, start command documented (README, `CLAUDE.md`, launcher) | Start it in the background on loopback, never elevated. Wait until it answers. Stop it when done. |
 | Web, neither | Gate `unavailable`: say why, and ask the user for a screenshot. |
-| WPF / WinUI / Avalonia | **Never launch the app** (ASR blocks new binaries; Computer Cleaner needs elevation). Ask for a screenshot at the default and the minimum window size, and say which DPI. |
+| WPF / WinUI / Avalonia | Tests and a static read first. Launch the app only for what they cannot show, if the project's `CLAUDE.md` does not forbid it: run `dotnet <App>.dll` (ASR blocks new binaries), elevated only if the app needs it, capture the default and the minimum window size, note the DPI, close the instance you started, and do not repeat it without a reason. In the app, only look: never press a control that changes the machine. If you cannot launch or capture it, ask for a screenshot. |
 | Tray, CLI, email, deck | Ask for a screenshot or the output. |
 
 ## 2. The look, web (chrome-devtools)

@@ -76,9 +76,9 @@ line as `Read:` in DESIGN.md so the next pass starts from it.
 
 A mode runs long, and until its last phase nothing it learned is written down: the Design Read, the
 fingerprint, the findings and the chosen direction exist only in the conversation, whose cache lapses before a
-usage limit resets. So every mode keeps its progress outside the conversation and outside the repo, with the
-shared helper (`node ~/.claude/tools/checkpoint.mjs <command> design ... --root <project>`; state in
-`%LOCALAPPDATA%\claude-checkpoints`; `--self-test`):
+usage limit resets. So every mode keeps its progress outside the conversation, with the
+shared helper (`node ~/.claude/tools/checkpoint.mjs <command> design ... --root <project>`; state in the
+gitignored `.state/claude-checkpoints/` of Development Base; `--self-test`):
 
 1. **Start or resume.** Right after the mode and scope are known: `start design "<mode>:<scope>" --title
    "<app>, <mode>"`. The same request finds the same job and prints `RESUMED` with what is done. `/design
@@ -183,7 +183,7 @@ with a `Not checked:` line ([verify.md](references/verify.md) § 6); a clean too
 ## Stop and ask before
 
 Adding or removing a dependency (GSAP, a font or icon package, a lint library) · deleting a file · touching
-anything outside the stated scope · committing, pushing or opening a PR · launching an app to "check" it
-(never a WPF app; Computer Cleaner is elevated and the user does the double-click) · running
+anything outside the stated scope · committing, pushing or opening a PR · launching an app a second
+time to check the same thing, or one whose `CLAUDE.md` forbids it (the rule: [verify.md](references/verify.md) § 1) · running
 `npx shadcn init` against a stylesheet that already has content (scratch project, hand-merge). Prefer CSS
 (WPF: Storyboards) over a library.

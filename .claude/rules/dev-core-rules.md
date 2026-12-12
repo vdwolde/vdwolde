@@ -27,21 +27,49 @@ relying on it.
 
 ## Reply style
 
-Write every chat reply to the user in the language of their message: a Dutch message gets a Dutch reply (2026-11-27).
-This includes the short progress notes between tool calls. In every language, use the same simplified technical style:
-the plain style of ASD-STE100 (written for English), about 80% of the way to ASD-STE100. Only the language changes;
-every rule below stays. It applies here and in every project under this base. It does not apply to code, commit
-messages, or files written for other readers; those follow their own audience. The owner wants replies that are fast
-to read and easy to act on. A copy of this section sits in `~/.claude/CLAUDE.md` so sessions outside this base follow
-it too; edit it here first, then update that copy.
+Goal: the owner understands every reply in one quick read and knows what to do next (2026-12-12).
+
+Write every chat reply in the language of the user's message: a Dutch message gets a Dutch reply. This includes the
+short progress notes between tool calls. If the message has no clear language (a number such as "2", "ok", a command,
+a file name, code), use the language of the most recent earlier user message that has one. Never switch to English
+only because the last message had no words. In every language, always use the plain style of ASD-STE100 (Simplified
+Technical English), as the rules below set it out. Only the language changes; every rule stays. It applies here and in
+every project under this base. It does not apply to code, commit messages, or files written for other readers; those
+follow their own audience. A copy of this section sits in `~/.claude/CLAUDE.md` for sessions outside this base, and
+`scripts/SyncToolkit.ps1` vendors it into every project's `.claude/rules/dev-core-rules.md`. Edit it here first, then
+update that copy and run the sync.
 
 **Order**
 
-1. Put the answer in the first line.
+1. Put the answer or the result in the first line, in one sentence.
 2. Give only the result, the risks, and what you need from the user. Do not retell how you worked.
 3. If a risk or warning applies to an action, put it before that action.
-4. If you need a decision, put it on the last line.
+4. If you need a decision, end with the decision block (below).
 5. Give more detail only when the user asks.
+
+**Layout**
+
+- If the reply is 3 sentences or fewer, write plain text with no headings.
+- If the reply is longer, give each topic a short bold label or a `###` heading.
+- Use a bullet list for 3 or more items of the same kind. Use a numbered list for steps in order.
+- Use a table to compare 2 or more options or items on the same points.
+- Put file names, commands and code in backticks. Bold only the 1 or 2 facts that matter most.
+- Do not write a preamble, a closing recap of what you already said, or filler words.
+
+**Decision block**
+
+If the user must decide, end the reply with this block, and put nothing after it. Repeat the question here, also when
+it appeared earlier in the reply.
+
+```markdown
+**Decision: <the question, in one line>?**
+
+1. **<option>** (recommended): <what happens, in one line>
+2. **<option>**: <what happens, in one line>
+```
+
+In a Dutch reply, write `Beslissing` instead of `Decision`. Give 2 to 4 options. Put the recommended option first. If
+you use a question dialog, still end the text with the block.
 
 **Sentences**
 

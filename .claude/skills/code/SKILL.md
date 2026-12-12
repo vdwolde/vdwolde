@@ -43,8 +43,8 @@ scope or guess it from context.
 Everything below runs through `node ~/.claude/skills/code/tools/code-tools.mjs <command> [--root <dir>]` (if `node`
 is not found, prepend `C:\Program Files\nodejs` to PATH). The commands you use, in order:
 `scope` → `run init` → `run prep` → *(your gates)* → `run next --fill 6` (repeat) → `run merge` →
-`run verify-plan` → `run next --fill 6` (repeat) → `run verdicts` → `run report`. State lives outside the repo
-in `%LOCALAPPDATA%\claude-code-review\`, so a usage limit cannot lose finished work. Details of the ledger are in
+`run verify-plan` → `run next --fill 6` (repeat) → `run verdicts` → `run report`. State lives in the
+gitignored `.state/claude-code-review/` of Development Base, so a usage limit cannot lose finished work. Details of the ledger are in
 [resume.md](references/resume.md), read it only for a resume or a ledger question.
 
 ## Step 2 — Resolve the scope, then plan a resumable run

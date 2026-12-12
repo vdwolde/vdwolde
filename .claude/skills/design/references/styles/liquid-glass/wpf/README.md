@@ -37,7 +37,7 @@ No NuGet package is added. Nothing is loaded from a file at runtime (the grain t
    ```
 
    A frost plate needs a **sibling** element named as its ground (a `Grid` with the blobs, a photo): it must not contain the plate. Put gel tiles, plates and the matte card on `LgGround`; use `LgGlowSlab` and the `LgDark*` brushes on `LgDarkGround`.
-4. Build the `.sln` (output `bin\x64\Debug\net8.0-windows\`) or the `.csproj` alone (output `bin\Debug\net8.0-windows\`). Debug builds have no apphost: run `dotnet <App>.dll` (Defender ASR blocks fresh exes; never launch elevated).
+4. Build the `.sln` (output `bin\x64\Debug\net8.0-windows\`) or the `.csproj` alone (output `bin\Debug\net8.0-windows\`). Debug builds have no apphost: run `dotnet <App>.dll` (Defender ASR blocks fresh exes; launch elevated only if the app needs it).
 5. Check text before shipping a new surface: ink on every gel stop and plate blob must hold 4.5:1 (SPEC §10). The demo's own progress card failed this once (2.79:1) and was darkened; see §3.7 "Contrast".
 
 ## Rules the recipe encodes

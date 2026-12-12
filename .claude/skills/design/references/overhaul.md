@@ -17,8 +17,8 @@ Read [discover.md](discover.md), the UI code and `branding/DESIGN.md`. Then meas
 - **Web:** if a dev server is running, or the project documents its start command, screenshot desktop (1440)
   and mobile (390×844) with chrome-devtools ([verify.md](verify.md) § 1–2). Otherwise read the components
   and say you did.
-- **WPF / WinUI / Avalonia:** read the XAML and ask the user for a screenshot. **Never launch the app**
-  (Computer Cleaner needs elevation; the user does the double-click).
+- **WPF / WinUI / Avalonia:** read the XAML, then look at the app as
+  [verify.md](verify.md) § 1 says (launch it once, or ask the user for a screenshot).
 
 ## Phase 2 — Critique
 

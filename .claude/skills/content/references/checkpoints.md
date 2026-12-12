@@ -3,9 +3,9 @@
 Read by `/content` only for a folder job (`humanize`, `tighten` or `audit` on a folder) or for `voice`. One pasted
 text is one response and needs no checkpoint.
 
-The work that spans many steps does: a folder, and `voice`. Progress lives outside the conversation and outside
-the repo, in the shared helper (`node ~/.claude/tools/checkpoint.mjs <command> content ... --root <folder or
-project>`; state in `%LOCALAPPDATA%\claude-checkpoints`):
+The work that spans many steps does: a folder, and `voice`. Progress lives outside the conversation, in
+the shared helper (`node ~/.claude/tools/checkpoint.mjs <command> content ... --root <folder or project>`; state
+in the gitignored `.state/claude-checkpoints/` of Development Base, never in the folder you edit):
 
 - **Folder, `humanize` or `tighten`.** After the audit and the user's confirmation, `start content
   "<mode>:<folder>"` and `add` each confirmed file as an item. Per file: `begin <file>`, edit, run `facts` and

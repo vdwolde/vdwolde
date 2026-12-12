@@ -32,8 +32,8 @@ of the job: a brief that failed or changed an assumption, and the rest of the pl
    scope, the matrix, the waves, sizes and risks), and the briefs in step 6 are mostly a rewrite of it. So
    once step 5 is done, `start prompt "plan:<task in a few words>" --root <project>` and `save skeleton` the
    table, the ownership matrix, the gate command and the paths of the docs you read (pointers, not copies)
-   (`node ~/.claude/tools/checkpoint.mjs`, state in `%LOCALAPPDATA%\claude-checkpoints`). If a usage limit cuts
-   the briefs short, the same request, or `/prompt resume` (`list prompt`, latest `OPEN` job), loads the
+   (`node ~/.claude/tools/checkpoint.mjs`, state in the gitignored `.state/claude-checkpoints/` of
+   Development Base). If a usage limit cuts the briefs short, the same request, or `/prompt resume` (`list prompt`, latest `OPEN` job), loads the
    skeleton and goes straight to step 6. The briefs themselves are not saved: they would be written twice.
    `finish prompt` after delivering. The other modes are one response each and need no checkpoint.
 6. **Write each brief standalone**, in the Task Brief shape from [write.md](write.md): Objective, Context

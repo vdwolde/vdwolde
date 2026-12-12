@@ -58,8 +58,8 @@ A violation of any of these is **Critical**, whatever else you find:
 - PII or secrets in logs, URLs or error output. Emails pseudonymised at the formatter.
 - A hardcoded secret, or a secret read outside the project's one config module.
 - Dependencies not pinned exactly.
-- `{` and `}` in user values not escaped before `str.format()` where user text reaches a templated LLM prompt;
-  ingested free text treated as instructions instead of inert data.
+- User text that becomes part of a prompt template before `str.format()` (an f-string or concatenation) instead of a
+  format argument. Braces inside an argument are safe and need no escaping; ingested free text treated as instructions instead of inert data.
 - A high-blast-radius OS change (registry autorun, IFEO, service) that is not opt-in, tagged as ours,
   reversible, and driven from a curated catalog.
 - Anything filesystem, registry or shell touched before its input is validated.

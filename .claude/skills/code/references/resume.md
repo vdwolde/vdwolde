@@ -6,8 +6,9 @@ before the limit resets. The ledger keeps finished work on disk so a cut costs o
 
 ## What is stored, and where
 
-`%LOCALAPPDATA%\claude-code-review\<project>-<hash>\` (override with `CODE_REVIEW_STATE`). Never inside the
-repo: `SyncProjects.ps1` commits a dirty tree. Plain files, safe to delete by hand.
+`.state/claude-code-review/<project>-<hash>/` in the repo that holds the tool: Development Base on this machine, for
+every project; the project's own clone in a cloud session (override with `CODE_REVIEW_STATE`). The folder carries its
+own `.gitignore`, because `SyncProjects.ps1` commits a dirty tree. Plain files, safe to delete by hand.
 
 | Path | Holds |
 |---|---|

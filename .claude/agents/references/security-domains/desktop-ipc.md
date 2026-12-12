@@ -83,8 +83,8 @@ and the elevated code runs another, or an elevated launcher passes user-controll
   its OS identity, runtime privilege, who can call it and what it can do.
 - Read the final packaging inputs: `app.manifest` (`requestedExecutionLevel`), installer rules, service
   registration, ACL creation. A declaration in source can be overwritten downstream.
-- Test only with dummy profiles and non-sensitive fixtures; never launch an elevated build to check it (root
-  `CLAUDE.md` § Testing philosophy). Stop at the minimum observable boundary result.
+- Test only with dummy profiles and non-sensitive fixtures; a reviewer never launches an elevated build to
+  check it. Stop at the minimum observable boundary result.
 
 ## Gate
 
