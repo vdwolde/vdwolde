@@ -1,7 +1,7 @@
 {
   "notice": "Generated copy from Development-Base (scripts/SyncToolkit.ps1). Do not edit these files here: change them in Development-Base and sync. A file edited here is skipped, never overwritten.",
   "source": "Development-Base",
-  "sourceCommit": "62718ad",
+  "sourceCommit": "83ca898",
   "files": {
     "agents/references/languages/cpp.md": "BF00C7E0695C21C612698F0845CB74030C11EEE1F4F25EBFB392B70A7D838C85",
     "agents/references/languages/csharp.md": "63AC9B2A88EC496F5F75226735292B10F47CEDD661A0E715753715ECBFB5D4D1",
@@ -50,7 +50,6 @@
     "agents/references/security-domains/webhooks-abuse.md": "EE6BF636C654A9B264E5B2CE7C09A695BF0F37C50522E192A128BB3EBE89B4CE",
     "agents/review-reader.md": "09972A3A8F542E06E1DA18B7D4EEA77B555367C1876238F242F66A17CA25DE66",
     "agents/review-runner.md": "74835F2DFB5C5F0B8C2BC2283194E94B4BE1B569E94721E7CA33D8EC06963DDA",
-    "agents/semble-search.md": "2E6438DA9DE23477B7DB584063E6868E610B518740CB84C8AFC8BF5CAA08B3B0",
     "rules/dev-core-rules.md": "2931E7629A0A1FD6B6377659731DAD69D800E9BA12DA6951BE6262A845F3B9C7",
     "skills/code/references/docs.md": "3605331D164BA9F6AAF405D6274961EF706FDDB914B2BB3B6E7C94B2879B416F",
     "skills/code/references/evals.md": "C3047F3519E162BDFBD90958A8C1EF0D523DC4D6812D29F549C0A2EE5DB0F0BD",
