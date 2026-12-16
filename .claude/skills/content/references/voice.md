@@ -63,7 +63,7 @@ finds, so put the register being checked first, or pass a file that holds only t
 ## Privacy
 
 The profile holds derived rules and at most three short phrases, never the samples. It is personal: it lives
-in `~/.claude/skills/content/`, is not part of any git repository, and is excluded from the Toolbox recovery
+in `~/.claude/skills/content/`, is not part of any git repository, and is excluded from the Development Base artifact's recovery
 payload (the build refuses to include it). It is therefore not backed up anywhere: if the folder is lost, run
 this mode again. Do not copy it into a project, a README or a memory file.
 

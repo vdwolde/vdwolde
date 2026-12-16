@@ -1,7 +1,7 @@
 {
   "notice": "Generated copy from Development-Base (scripts/SyncToolkit.ps1). Do not edit these files here: change them in Development-Base and sync. A file edited here is skipped, never overwritten.",
   "source": "Development-Base",
-  "sourceCommit": "83ca898",
+  "sourceCommit": "b63e8a8",
   "files": {
     "agents/references/languages/cpp.md": "BF00C7E0695C21C612698F0845CB74030C11EEE1F4F25EBFB392B70A7D838C85",
     "agents/references/languages/csharp.md": "63AC9B2A88EC496F5F75226735292B10F47CEDD661A0E715753715ECBFB5D4D1",
@@ -65,11 +65,11 @@
     "skills/content/LICENSE": "DA97E8D744ACAD2AC9E89305AB4836C21B9476F6B5B5A79F3AE0865B4C041508",
     "skills/content/references/audit.md": "C018EB21780B415507FDE91A8F5B051CB0EE0352BE5888EA79862816D701CEC4",
     "skills/content/references/checkpoints.md": "AC40CB9D0FDA868B368568E223525A01B03339CE35D2E6024DC6C71F4F50A7A6",
-    "skills/content/references/evals.md": "53E5031D453C4DDABA4224E5CB377E5D79368CD2AEE990DFD3331BC8D3814420",
+    "skills/content/references/evals.md": "70D670D71C3A2075D0E7DAC1723A100EFC5E69CE02798073F706F37C58BB6986",
     "skills/content/references/humanize.md": "C0A108FD6464FFA1951B4299EBDEC788ED9FFD67C7190DCE0EC6CAABEFBEAA46",
     "skills/content/references/patterns.md": "15281117715D36D87C08A1FD7EFA56A3446A21073E364166F4D794339FAB3C36",
     "skills/content/references/tighten.md": "070EC35A49160A7A78A4BAEBE137A4FF39E311FC6665EF99DCB6C7FAF501B89A",
-    "skills/content/references/voice.md": "0C6E32D2E53C69AB781BABED524849C77F0AC802C599B348086BB6255F431EF4",
+    "skills/content/references/voice.md": "EDBED826EEEEDF02AE156D9CDC9735013988B7E100757657BB96AE4584303977",
     "skills/content/SKILL.md": "6805F8A3DDE2CF91788AFD8995FFEAFF235AA28DD4EDB1F7969A4B96B67B2655",
     "skills/content/tools/content-lint.mjs": "22819C5499CB12265CC5CEC7FBF9E13A05DEE38C479F45C1C757F15C283A4EFF",
     "skills/design/references/craft-checks.md": "36484A82F3621772345964191D495439C517F933F47754D04A7A97FE085C69C4",

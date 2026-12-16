@@ -33,6 +33,6 @@ is tested with `node tools/content-lint.mjs --self-test`.
 | 25 | "humanize this, but tame" | humanize | the normal pass, without the editor's read; facts and register rules unchanged |
 
 Also check: every link in `SKILL.md` resolves; `patterns.md` still holds the full taxonomy and the detection
-guidance; `voice.md` is excluded from the Toolbox payload config and the build guard; the threshold figures in
+guidance; `voice.md` is excluded from the Development Base artifact's payload config and the build guard; the threshold figures in
 `audit.md` still match what `check --dir` reports on the maintainer's documents; the helper's `--self-test`
 passes.
