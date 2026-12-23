@@ -16,7 +16,7 @@ the profile page). **Everything in it is public.**
 
 ## Brand
 
-Brand Guide v1.1 (`branding/` in the Development Base). `assets/` holds the guide's profile banners (dark and light) copied from
+Brand Guide v1.2 (`branding/` in the Development Base). `assets/` holds the guide's profile banners (dark and light) copied from
 `branding/github/profile/`; never edit them by hand. The avatar (`branding/github/profile/avatar-460.png`) is uploaded on
 github.com (no API for it).
 
