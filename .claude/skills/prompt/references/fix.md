@@ -46,4 +46,4 @@ sound firm). If it is that one prompt does several jobs, say so and suggest `pla
 
 ## Next
 
-Suggest `plan` when the prompt does several jobs; `adapt` when it was written for the other target.
+Suggest `adapt` when the prompt was written for the other target.

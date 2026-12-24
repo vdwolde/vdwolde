@@ -1,0 +1,30 @@
+<!-- Bold Agency Light Mode colours. Brand Guide v1.1; values from branding/bold-agency/brand.json. Edit the guide, not this file.
+     Merge order in App.xaml: this file, then BrandParts.xaml. Views use {DynamicResource Brand.*}, never a hard-coded colour. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="Brand.Ground.Color">#F4F6FF</Color>
+    <SolidColorBrush x:Key="Brand.Ground" Color="{StaticResource Brand.Ground.Color}"/>
+    <Color x:Key="Brand.Surface.Color">#FFFFFF</Color>
+    <SolidColorBrush x:Key="Brand.Surface" Color="{StaticResource Brand.Surface.Color}"/>
+    <Color x:Key="Brand.Raised.Color">#F9FAFF</Color>
+    <SolidColorBrush x:Key="Brand.Raised" Color="{StaticResource Brand.Raised.Color}"/>
+    <Color x:Key="Brand.Edge.Color">#DDE1F3</Color>
+    <SolidColorBrush x:Key="Brand.Edge" Color="{StaticResource Brand.Edge.Color}"/>
+    <Color x:Key="Brand.ControlEdge.Color">#767CA6</Color>
+    <SolidColorBrush x:Key="Brand.ControlEdge" Color="{StaticResource Brand.ControlEdge.Color}"/>
+    <Color x:Key="Brand.Text.Color">#0B0E2A</Color>
+    <SolidColorBrush x:Key="Brand.Text" Color="{StaticResource Brand.Text.Color}"/>
+    <Color x:Key="Brand.TextMuted.Color">#4D5280</Color>
+    <SolidColorBrush x:Key="Brand.TextMuted" Color="{StaticResource Brand.TextMuted.Color}"/>
+    <Color x:Key="Brand.TextSubtle.Color">#626896</Color>
+    <SolidColorBrush x:Key="Brand.TextSubtle" Color="{StaticResource Brand.TextSubtle.Color}"/>
+    <Color x:Key="Brand.Label.Color">#5B3FF0</Color>
+    <SolidColorBrush x:Key="Brand.Label" Color="{StaticResource Brand.Label.Color}"/>
+    <Color x:Key="Brand.Ok.Color">#15803D</Color>
+    <SolidColorBrush x:Key="Brand.Ok" Color="{StaticResource Brand.Ok.Color}"/>
+    <Color x:Key="Brand.Warn.Color">#8F5F12</Color>
+    <SolidColorBrush x:Key="Brand.Warn" Color="{StaticResource Brand.Warn.Color}"/>
+    <Color x:Key="Brand.Danger.Color">#B4232A</Color>
+    <SolidColorBrush x:Key="Brand.Danger" Color="{StaticResource Brand.Danger.Color}"/>
+    <Color x:Key="Brand.Info.Color">#1F4FB8</Color>
+    <SolidColorBrush x:Key="Brand.Info" Color="{StaticResource Brand.Info.Color}"/>
+</ResourceDictionary>

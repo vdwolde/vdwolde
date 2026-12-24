@@ -37,7 +37,7 @@ bordered card, or could this be any product in its category? This becomes the st
 
 ## Phase 3 — Direction matrix, before any design
 
-**House style:** when the user named one or the project falls under the default `vdwolde` style (discover.md § 2), skip the matrix: the spec is the one direction.
+**House style:** when the user named one or the project falls under its default brand style (discover.md § 2), skip the matrix: the spec is the one direction.
 State its cost to apply from the Phase 1 counts, confirm scope once, and offer three directions only if the user
 asks for alternatives.
 

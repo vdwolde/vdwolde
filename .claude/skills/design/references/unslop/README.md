@@ -7,14 +7,14 @@ design reviewer ([../review.md](../review.md), [../craft-checks.md](../craft-che
 design lens (`~/.claude/agents/references/lenses/design.md` § UI slop). Pointed to from every UI archetype and from
 root `CLAUDE.md` § Web UI baseline.
 
-**The vdWolde Brand Guide wins over every rule here** (root `CLAUDE.md` § Brand). Read [conflicts.md](conflicts.md)
-before applying any value in a vdWolde project.
+**The project's brand guide (vdWolde or Bold Agency) wins over every rule here** (root `CLAUDE.md` § Brand). Read [conflicts.md](conflicts.md)
+before applying any value in a project of either brand.
 
 | File | Holds | Read when |
 |---|---|---|
 | [signs.md](signs.md) | Every sign with an ID, a ripgrep pattern to find it, the fix and the brand note | Auditing or reviewing UI |
 | [passes.md](passes.md) | Run order, direction, the nine passes (spacing, colour, icons, copy, type, layout, details, visuals, motion), "do not", checklist | Fixing |
-| [conflicts.md](conflicts.md) | Each clash with the Brand Guide and why the brand wins | Before any fix in a vdWolde project |
+| [conflicts.md](conflicts.md) | Each clash with the Brand Guide and why the brand wins | Before any fix in a branded project |
 | [tokens.md](tokens.md) | Unslop's default values | Only in a project with no brand and no tokens |
 | [visuals.md](visuals.md) | Choosing, generating and placing a visual | Visuals pass |
 | [effects.md](effects.md) | Glyph, halftone, dither, duotone treatments | A visual that needs one |
@@ -38,9 +38,9 @@ credit, a link to the licence and an indication of changes. That indication is t
 - **Split and re-homed.** The plugin's `SKILL.md` became [passes.md](passes.md) (process, direction, passes,
   checklist) and [story.md](story.md) (video). The skill's own frontmatter and trigger words went to `/design`'s
   description; there is no separate `/unslop` skill.
-- **Brand overlay.** Every rule the vdWolde Brand Guide owns is marked and resolved in [conflicts.md](conflicts.md);
+- **Brand overlay.** Every rule a brand guide owns is marked and resolved in [conflicts.md](conflicts.md);
   [passes.md](passes.md) and [signs.md](signs.md) carry a pointer at each clash. Direction is reduced to Product,
-  Moments and Signature in a vdWolde project. A vdWolde project is at most "light slop" (polish only what the audit found).
+  Moments and Signature in a branded project. A branded project is at most "light slop" (polish only what the audit found).
 - **signs.md:** rewritten as tables; each sign got an ID (C1 … P4), a ripgrep "Find it" pattern or an audit check,
   and a brand note. Detection lives in the design reviewer through these patterns, not in a script.
 - **tokens.md:** a header limits it to projects with no brand. Values unchanged.
@@ -98,3 +98,9 @@ words and re-implemented, so the notices are recorded here as credit.
 
 Not taken: Hallmark's 50 themes and pictures, its random layout draws, its image generation and lint hook;
 unslop-anything's scorer and default ramp; the Astryx CLI and component set.
+
+## Third harvest
+
+Harvested 2026-12-22: signs K10, K11 and M7 in [signs.md](signs.md) are adapted from `charles-unslop` by Charles Liu
+(<https://github.com/LemonFace0309/charles-skills>), **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>),
+itself adapted from unslop. Changes: rewritten as table rows, each with an ID, a search pattern and our own wording.

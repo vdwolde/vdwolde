@@ -1,6 +1,6 @@
 ---
 name: review-reader
-description: Read-only code reviewer for one lens (correctness, design, conventions, docs, change-safety, verify, recon or coverage-critic) of a given scope. Dispatched by /code; not for direct use. Use when: /code needs a lens that only reads.
+description: /code reviewer, read-only: correctness, design, conventions, docs, change-safety, verify, recon, coverage-critic lenses. Dispatched by /code; not for direct use. Use when: /code needs a lens that only reads.
 tools: Read, Grep, Glob, LSP, ToolSearch
 omitClaudeMd: true
 hooks:

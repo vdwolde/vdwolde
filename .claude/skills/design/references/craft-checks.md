@@ -4,13 +4,14 @@ Read by `polish` (Phase 4, audit and fix; Phase 7, micro-polish), `create` (Phas
 `verify` (§ 2 step 10, which runs the geometry audit that finds most of these). They are the small things a
 careful designer screenshots and sends back with "what is this?": a word jammed against a card edge, a title
 sitting on its subtitle, an icon set that is half filled and half outline. None is a new feature, so `polish`'s
-contract allows them. **The vdWolde Brand Guide owns every value it names (spacing scale, radii, type, motion,
+contract allows them. **The project's brand guide owns every value it names (spacing scale, radii, type, motion,
 no drop shadows); where a number here and the brand disagree, the brand wins. With no brand value, use the
 project's own token; the px below are defaults for a project that has neither.**
 
 Adapted from the craft rules of `benjitaylor/skills` › `stageshow` (MIT, © 2026 Benji Taylor), rewritten for
 real product UI. Stageshow builds faux marketing illustrations, so its crop, bleed and placeholder-bar rules
-are left out on purpose.
+are left out on purpose. The line height and weight floors in rule 19 and rules 60 to 62 restate ideas of
+`jakubkrehel/skills` and `LemonFace0309/charles-skills` (both MIT), in our own words.
 
 ## How to run it
 
@@ -46,7 +47,7 @@ are left out on purpose.
 | 11 | Columns line up: every row shares one grid template with fixed tracks; optional content keeps its (empty) track | by eye | A column that wobbles from row to row | `grid-template-columns` on the list, not per row |
 | 12 | A control hugs its content: no `flex: 1` with the content pushed to one end; fix overflow by fitting the content, not by widening the box | `control-fit`, `spills` | A label wider than its button; a child past its card | Fit the text, then the box |
 | 13 | Fixed boxes do not shrink: an icon button or chip in a flex row gets `flex: none` | `squeezed` | An icon button narrower than its label's neighbour | `flex: none` |
-| 14 | A label is centred on its letters, not its line box: capitals sit low in a plain line box | by eye, zoom | A label beside an icon that reads low | `text-box: trim-both cap alphabetic` inside `@supports (text-box: trim-both cap alphabetic)` (Chromium only today) with a 1 px padding fallback |
+| 14 | A label is centred on its letters, not its line box: capitals sit low in a plain line box | by eye, zoom | A label beside an icon that reads low | `text-box: trim-both cap alphabetic` inside `@supports (text-box: trim-both cap alphabetic)` with a 1 px padding fallback (Baseline Newly since 2026-08-18: Chrome 133, Safari 18.2, Firefox 154) |
 | 15 | A centred amount centres its digits: the currency sign hangs off the left, outside the centring | by eye | `€45` that sits right of centre | The sign absolutely placed at `right: 100%` inside the digit box |
 | 16 | Content clears the bar above it by at least the side inset | by eye | A heading just under a toolbar rule | Top padding on the page content |
 | 17 | Whitespace groups: a title is closer to its own metadata than to the next record | by eye | Equal spacing everywhere | Group gap smaller than the section gap |
@@ -56,13 +57,15 @@ are left out on purpose.
 | # | Rule | Audit | Check | Fix |
 |---|---|---|---|---|
 | 18 | Fit the text before fixing the box: a control's border box holds content, padding and border | `control-fit`, `clipped` | Text cut or overflowing its container | Wrap, truncate with a tooltip, or grow the box on purpose; never `overflow: hidden` to hide it |
-| 19 | Small text keeps a line height of at least 1.3 and an inset on every side | `small-text` | 11 px text with line-height 1 | Raise the line height; brand body text is 14 px or more |
+| 19 | Small text keeps a line height of at least 1.3 and an inset on every side; running text that wraps to 3 lines or more keeps at least 1.4; under 18 px nothing is lighter than weight 400 | `small-text` (size only; line height and weight by eye) | 11 px text with line-height 1; a card description on `leading-tight`; `font-light` at 14 px | Raise the line height or the weight; brand body text is 14 px or more |
 | 20 | Nothing under 10 px, ever; UI text 11 to 15 px, scaled by the project, not shrunk to fit more in | `small-text` | 9 to 10 px "metadata" | Fewer rows, not smaller type |
 | 21 | A stat and its unit are one line: `12 min` never wraps the unit onto its own line | `unit-wrapped` | A unit below its number | `white-space: nowrap` on the pair, size the number to the tile, or move the unit to the lead |
 | 22 | Figures that update or line up use tabular numerals, from a font that has them (Sora yes, DM Sans no) | `tabular-nums` | A column whose digits shift width | `font-variant-numeric: tabular-nums` on Sora figures |
 | 23 | Headings balance, paragraphs avoid orphans | `text-wrap` | A heading with one word on its last line | `text-wrap: balance` / `pretty` |
 | 24 | One family for the product; monospace only for code, identifiers and aligned numbers | by eye | Mono on every technical label | Brand pair for UI, mono for code |
 | 25 | Copy that fits: pick real names and values whose length suits the layout; no truncated chips, wrapped names or ragged labels | `clipped`, `words-cut` | A chip cut mid-word | Real data in the design, not "John Doe" |
+| 60 | A line of running text holds at most 75 characters. `ch` is the width of "0", wider than an average letter: in DM Sans 65ch holds about 96 characters, so its cap is 40 to 50ch | by eye: count one rendered line | A paragraph across a wide card; `max-w-prose` (65ch) on DM Sans | `max-w-[48ch]` in DM Sans (about 70 characters); in another face count a line, then set it |
+| 61 | Two text sizes on one line share a baseline; a label beside an icon still follows #14 | by eye, zoom | A small "/ month" floating at the middle of a big figure | `items-baseline`; WPF: one `TextBlock` with two `Run`s |
 
 ## 3. Icons
 
@@ -110,6 +113,7 @@ are left out on purpose.
 | 57 | One lead and one primary action per region; rank the rest with weight and colour (primary, then secondary text), not with smaller sizes, and never with the disabled colour | by eye; `contrast` | Two filled buttons in one toolbar; grey 11 px "secondary" text | One filled action; demote by colour step and weight |
 | 58 | One control size per row; density follows use (a table scanned daily is compact, settings breathe) | `mixed-controls` | A 28 px button beside a 40 px field | The row's one control height from the scale |
 | 59 | Every control has a name a screen reader can say, and its label does not wrap | `unnamed-control`, `label-wrap` | An icon button with no `aria-label`; "Save all changes" on three lines | `aria-label` or visible text; a shorter verb, or room |
+| 62 | A destructive action never sits beside Save or Confirm: it goes to the far end of the footer or row. A dialog that only confirms that action is the exception | by eye | Delete between Cancel and Save | First in the markup plus `margin-inline-end: auto` (WPF: its own left column), never CSS `order` |
 
 Rules 52 to 58 follow Astryx's layout guides (MIT, Meta: frame first, the weakest container, one content line per
 region) and Hallmark's crowded-head gate (MIT, Together AI), restated here; no text copied.
@@ -124,7 +128,7 @@ region) and Hallmark's crowded-head gate (MIT, Together AI), restated here; no t
 ## 7. Signs of slop (Unslop)
 
 The screen-level tells of generated UI, from [unslop/signs.md](unslop/signs.md). The groups above catch geometry;
-this one catches the look. **In a vdWolde project read [unslop/conflicts.md](unslop/conflicts.md) first**: the
+this one catches the look. **In a vdWolde or Bold Agency project read [unslop/conflicts.md](unslop/conflicts.md) first**: the
 brand's backlight, mark, signal, Title Case and token values are not findings.
 
 1. **Find.** Run each "Find it" pattern from signs.md with `Grep` over the UI source in scope (never vendored
@@ -149,9 +153,9 @@ brand's backlight, mark, signal, Title Case and token values are not findings.
 | 4. Copy | W1 W2 W3 W4 W5 W6 W7 Q2 Q5 Q6 | Patterns; read every visible string | Plain, specific, no exclamation marks; brand casing (X8) |
 | 5. Type | T1 T2 T3 T4 T5 T6 Q3 Q4 | Patterns; `inventory` font sizes; § 2 above | Brand type scale, Sora tabular figures (X7, X9) |
 | 6. Layout | L1 L2 L5 L6 L7 L9 L10 L11 L12 L13 P1 P2 P3 P4 Q7 Q8 Q9 Q10 | Patterns for L1, L7, L12; `audit: card-soup, nested-card, crowded-head`; eye; template check | Composition rules in passes.md § 6; rules 52 to 58 above |
-| 7. Details | K1 K2 K3 K4 K5 K6 K7 K8 K9 | Patterns; § 5 above for hierarchy | Radii from the brand (X6), kit icon (X3) |
+| 7. Details | K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 | Patterns; § 5 above for hierarchy | Radii from the brand (X6), kit icon (X3) |
 | 8. Visuals | V1 V2 V3 V4 V5 V6 V7 | Eye on the screenshots; V6 pattern | [unslop/visuals.md](unslop/visuals.md); paid generation is a stop (X11) |
-| 9. Motion | M1 M2 M3 M4 M5 M6 L3 L4 L8 | Patterns; [motion-checks.md](motion-checks.md) | Brand motion tokens; no looping, no `transition-all` |
+| 9. Motion | M1 M2 M3 M4 M5 M6 M7 L3 L4 L8 | Patterns; [motion-checks.md](motion-checks.md) | Brand motion tokens; no looping, no `transition-all` |
 
 Every ID in signs.md appears in this table once; the `/code` design lens (`~/.claude/agents/references/lenses/design.md`
 § UI slop) runs the same patterns on a diff.
@@ -179,5 +183,5 @@ Every ID in signs.md appears in this table once; the `/code` design lens (`~/.cl
 - **A fixed header's `padding` is not an inset to the audit's eyes** if the text is centred in a flex row; judge
   the screenshot, not only the number.
 - **Ink is not the line box.** The `stack-gap` figure is an estimate (about 1 px) from the font's content area.
-- **`text-box-trim` is Chromium-only today:** feature-detect it, keep the fallback, and look in Firefox and Safari
-  before claiming the label is centred.
+- **`text-box-trim` is only Baseline Newly** (rule 14): keep its fallback, and check the label in an older browser
+  before claiming it is centred.

@@ -38,18 +38,28 @@ sentence" rule by this section existing.
   the exception covers only the overlay/primitive layer shadcn ships.
 - **`cn()`:** the official first-party `cn` npm package (`shadcn-ui/cn`, MIT) — a compiled
   drop-in for `clsx` + `tailwind-merge`. Newer `shadcn` CLI versions install this instead of the
-  older two-package pattern; don't add `clsx`/`tailwind-merge` back manually.
+  older two-package pattern; don't add `clsx`/`tailwind-merge` back manually. Check that the installed package
+  is `shadcn-ui/cn`: an unrelated `cn@0.4.0` got installed once (Finance Dashboard, ADR-031).
+- **`shadcn` stays a dependency,** not only a CLI: the stylesheet has `@import "shadcn/tailwind.css";`. Do not remove it
+  to clear an `npm audit` finding that arrives only through it; record the finding (as Song Snitch's
+  `.claude/PRODUCT.md` does).
+- **Versions (2026-12-23):** Song Snitch pins `shadcn` 4.24.1 and `vite` 8.3.8 (8.3.5's dev server has a critical
+  advisory, GHSA-p4f5-76q4-ffq7). Start a new project at least there. `npm` writes `^` ranges for what `shadcn add`
+  installs: pin them exactly (root CLAUDE.md § Security defaults).
+- **Content scan:** Tailwind v4 reads class names from the whole project, docs included. Write
+  `@import "tailwindcss" source(none);` and name the code folders with `@source` (paths relative to the
+  stylesheet). With it, Song Snitch's CSS went from 56 to 34 kB (262368a).
 - **Preset identity:** `b7ClRmdZS` decodes to style `luma`, base color/theme/chart color `mist`
   (a neutral cool grey, oklch), icon library `lucide`, font `inter`, radius `default`. The preset supplies the token
-  structure only: its colours and its font are replaced by the vdWolde Brand Guide v1.1 (graphite tokens, one
-  signal colour, Sora + DM Sans, both modes; see the `nextjs-web` archetype's `globals.css` override block and
-  `~/.claude/skills/design/references/styles/vdwolde/anywhere.md`). Only a
-  project that the guide excepts (a client site) keeps `mist` as its start, and `/design` then re-themes it from its
+  structure only: its colours and its fonts are replaced by the project's brand (the `Brand:` line under the title of
+  `branding/README.md`; no line means vdWolde), both modes; see the `nextjs-web` archetype's `src/app/brand/theme.css`
+  and `~/.claude/skills/design/references/styles/<vdwolde|bold-agency>/anywhere.md`. Only a
+  project that both guides except (a client site) keeps `mist` as its start, and `/design` then re-themes it from its
   own 192-palette catalog.
-- **A Vite (non-Next) project needs one setup step none of this machine's Vite scaffolds have by
-  default:** a `@/*` path alias, in **both** the root `tsconfig.json` and the referenced
-  `tsconfig.app.json`. The shadcn CLI's alias detection only reads the root file — if the alias
-  exists only in `tsconfig.app.json` (the standard Vite project-references shape), the CLI still
+- **A Vite (non-Next) project needs a `@/*` path alias** (the `node-ts-tool` archetype has it; another scaffold may
+  not): in the root `tsconfig.json`, and where the root only references `tsconfig.app.json` (the standard Vite
+  project-references shape), in **both**. The shadcn CLI's alias detection only reads the root file — if the alias
+  exists only in `tsconfig.app.json`, the CLI still
   proceeds but silently writes generated files into a literal `@\` folder instead of `src/`
   (confirmed on Windows, 2026-09-22). Duplicate the `paths` entry at the root.
 - **Never add `baseUrl` alongside `paths`** in a project on TypeScript 7+ — `baseUrl` is a hard
@@ -80,10 +90,10 @@ file names). The same file applies unchanged to a non-React web project, where i
       philosophy).
 - [ ] No import of `@radix-ui/*`, `react-aria*`, `next-themes`, `clsx` or `tailwind-merge` in the project's own source.
 - [ ] No literal `@\` folder next to `src/`, and the `@/*` alias is in the root `tsconfig.json`.
-- [ ] Both modes were looked at: the brand tokens apply (not the preset's `mist` and Inter), the saved choice survives a
-      reload, and the first paint does not flash the other mode.
-- [ ] The stylesheet has the preset's `:root` and `.dark` blocks and at most one brand override block after each, as in
-      the `nextjs-web` archetype; no variable is defined twice in one block.
+- [ ] Both modes were looked at: the brand's colours and fonts apply, not the preset's (`mist`; Bold Agency sets its
+      body text in Inter itself), the saved choice survives a reload, and the first paint does not flash the other mode.
+- [ ] The stylesheet has the preset's `:root` and `.dark` blocks and at most one brand override file or block after them,
+      as in the `nextjs-web` archetype (`brand/theme.css`); no variable is defined twice in one block.
 
 **Rejected:** keeping the `nextjs-web` archetype's three-tier token grammar and layering shadcn's
 roles on top of it as Tier 2 (rejected — two token systems doing the same job is the opposite of

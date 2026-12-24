@@ -80,9 +80,9 @@ Pick by the character in the direction. All of these are free, and a partner can
 
 | Character | Interface family | Optional partner |
 | --- | --- | --- |
-| Precise, technical, calm | Geist, Inter, IBM Plex Sans | Geist Mono, IBM Plex Mono, JetBrains Mono for figures and meta |
+| Precise, technical, calm | Geist, IBM Plex Sans | Geist Mono, IBM Plex Mono, JetBrains Mono for figures and meta |
 | Warm, friendly, human | Instrument Sans, DM Sans, Figtree | Instrument Serif or Newsreader for the hero headline only |
-| Editorial, literary, crafted | Inter or Instrument Sans for the interface | Newsreader, Instrument Serif or Fraunces for headlines |
+| Editorial, literary, crafted | Instrument Sans for the interface | Newsreader, Instrument Serif or Fraunces for headlines |
 | Playful, bold | Space Grotesk, Bricolage Grotesque | a mono for small labels |
 
 A display serif belongs to large headlines only, never to labels or buttons.
@@ -95,7 +95,7 @@ For Arabic, Persian, Urdu and Hebrew, the families and sizes are in [rtl.md](rtl
 | --- | --- | --- | --- |
 | Small labels, meta, counts | 12 | 16 | 400, mono welcome |
 | Secondary text, captions | 13 to 14 | 20 | 400 |
-| Body, nav items | 14 to 15 | 20 to 22 | 400 to 500 |
+| Body, nav items | 14 to 15 | 21 to 22 | 400 to 500 |
 | Logo wordmark | 16 to 18 | 1 | 500 to 600 |
 | Hero subhead | 18 to 20 | 28 to 30 | 400, secondary color, at most 36rem wide |
 | Card figures | 28 to 32 | 1 | 500, tabular |

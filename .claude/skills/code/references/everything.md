@@ -12,12 +12,9 @@ collide, protection wins: correctness and security first, then tests, then the c
 ## Cost first
 
 `run init --modes everything <scope>` prints the plan: `7 lenses × <S> shards = <U> units` (8 lenses when
-change-safety is triggered), minus any finished units it reused. **Ask to confirm when the units to dispatch
-are above about 12**, and offer to stop after the riskiest 3 shards. On a small `--changes` scope that is 7
-runs and needs no confirmation. This is the expensive mode, and the one a usage limit most often interrupts:
-for a quick check use `quality`, and when usage is the constraint add `--bundle` (2 agents per shard instead
-of 7, each file read once, shards half the size). It dispatches with the rolling window of `SKILL.md` Step 4 and
-resumes from the ledger.
+change-safety is triggered), minus any finished units it reused. A small `--changes` scope is 7 runs and needs no
+confirmation. This is the expensive mode, and the one a usage limit most often interrupts: for a quick check use
+`quality`, and when usage is the constraint add `--bundle` (2 agents per shard instead of 7).
 
 ## Before the agents
 
@@ -29,18 +26,15 @@ cannot run).
 
 ## De-duplicate across lenses, then verify once
 
-The same line is often flagged by two or three lenses. `run merge` collapses them (same place, highest severity,
-the union of the lenses, the agreement noted); where one lens clearly owns the finding (a vulnerability stays the
-security lens's) fix the record with `run edit`. Then `run verify-plan` sends the merged Critical and Important
-findings to the `verify` units once. The security lens's trailing blocks, the recon and coverage-critic units on
-a large `--all` run follow [security.md](security.md); `run merge` keeps the `needs-validation:`, `hardening:` and
-`traced:` blocks out of the findings.
+The same line is often flagged by two or three lenses; `run merge` collapses the ones worded alike; join the others with
+`run edit F3 --join F7`. Where one lens clearly owns the
+finding (a vulnerability stays the security lens's), fix the record with `run edit`. The security lens's trailing
+blocks and the recon and coverage-critic units of a large `--all` run follow [security.md](security.md).
 
 ## Report emphasis
 
 One verdict, then a one-line verdict per mode (quality, performance, security, tests, docs), the gates table,
-and the findings grouped by mode, Critical first inside each. Over 15 findings the full report goes to the run's
-`artifacts/report.md`. Excluded-item conflicts and tension axes as in the main report.
+and the findings grouped by mode, Critical first inside each.
 
 ## Next
 

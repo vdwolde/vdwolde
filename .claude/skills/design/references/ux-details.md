@@ -2,7 +2,7 @@
 
 Read by `polish` (Phase 4, audit and fix), `create` (Phase 2, build them in from the start) and `verify`
 (§ 2 step 9). They are the small behaviours users feel without naming: not new features, so `polish`'s
-contract allows them. **The vdWolde Brand Guide owns geometry, colour and type; nothing here changes it.**
+contract allows them. **The project's brand guide owns geometry, colour and type; nothing here changes it.**
 
 ## How to run it
 
@@ -44,7 +44,7 @@ dependency. Every animation needs a reduced-motion path. Where a project's docs 
 | 15 | **One-time-code autofill** | A code arrives by SMS or email | An authenticator-app code (no message to read) | A split or unlabeled code field | One `<input autocomplete="one-time-code" inputmode="numeric">`; iOS `textContentType = .oneTimeCode`; the SMS ends `@domain.com #123456` |
 | 16 | **Tabular numbers** | Timers, prices, counters, table columns | Running prose | Figures that shift width as they change | `font-variant-numeric: tabular-nums` on a font that has `tnum` (Sora yes, DM Sans no); WPF `Typography.NumeralAlignment="Tabular"` |
 | 17 | **Balanced headlines** | Any text | n/a | No `text-wrap` | `text-wrap: balance` on headings and short titles, `pretty` on paragraphs |
-| 18 | **Continuous corners** | A style that asks for it, on Chromium | **A style or brand that owns corner geometry: the vdWolde Brand Guide does, so skip it there** (decided 2026-11-07) | The style's `SPEC.md` | `corner-shape: squircle` next to the existing `border-radius`; other browsers ignore it. SwiftUI `.continuous` |
+| 18 | **Continuous corners** | A style that asks for it, on Chromium | **A style or brand that owns corner geometry: both brand guides do, so skip it there** (decided 2026-11-07) | The style's `SPEC.md` | `corner-shape: squircle` next to the existing `border-radius`; other browsers ignore it. SwiftUI `.continuous` |
 | 19 | **Idempotency keys** | Anything that creates a record or takes a payment | Reads | A create/pay request with no key, or a button that stays enabled while it runs | A UUID per user action, the same `Idempotency-Key` on every retry, the button disabled while pending; the server caches the first 2xx (replay it), answers `422` for the same key with another body, never caches failures |
 | 20 | **Safe triangle** | A hover menu with submenus | Flat menus, click-to-open menus | Hover submenus that flip while the cursor travels diagonally | Floating UI `safePolygon()`, or the menu library's own |
 

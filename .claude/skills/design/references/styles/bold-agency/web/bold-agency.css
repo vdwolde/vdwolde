@@ -1,0 +1,100 @@
+/* Bold Agency, web recipe. Brand Guide v1.1.
+ * Load order: fonts/<family>/<family>.css and tokens/tokens.css (both from branding/bold-agency/), then this file.
+ * tokens.css follows the system (Dark Mode is the default); data-theme="light" or "dark" on <html> overrides it.
+ * Rules this file cannot enforce: Ion only on the one main action, one frame per view, status always an icon plus a word.
+ */
+
+:root {
+  color-scheme: light dark;
+  /* Names the recipes use, on top of the guide's tokens. --text-muted keeps the guide's --muted reachable under shadcn. */
+  --text-muted: var(--muted);
+  --focus: var(--label);
+  --ion-ui-from: #5B3FF0; /* the first stop of --ion-ui */
+  --on-ion-ui: #FFFFFF;
+  --type-body-s: var(--type-small);
+  --radius-control: var(--radius);
+  --control-md: 44px;
+  --shadow-overlay: 0 18px 48px light-dark(rgba(40,50,140,.16), rgba(4,6,30,.45));
+  --ok: var(--status-ok);
+  --warn: var(--status-warn);
+  --danger: var(--status-danger);
+  --info: var(--status-info);
+  --signal-text: var(--label);
+}
+[data-theme=light] { color-scheme: light; }
+[data-theme=dark] { color-scheme: dark; }
+
+@layer base {
+  html { background: var(--bg-ground); color: var(--text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; line-height: 1.1; text-wrap: balance; }
+  h1 { letter-spacing: var(--type-headline-1-tracking); }
+  h2 { letter-spacing: var(--type-headline-2-tracking); }
+  h3, h4 { letter-spacing: var(--type-headline-3-tracking); }
+  p { text-wrap: pretty; }
+  code, kbd, pre { font-family: var(--font-code); }
+  :where(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]) { position: relative; }
+}
+
+/* Type roles (tokens.css holds the sizes). */
+.ba-display { font: var(--type-display); letter-spacing: var(--type-display-tracking); }
+.ba-lead { font: var(--type-lead); }
+.ba-label { font: var(--type-label); letter-spacing: var(--type-label-tracking); text-transform: uppercase; color: var(--text-muted); }
+.ba-number { font: var(--type-number); letter-spacing: var(--type-number-tracking); }
+.ba-number, .ba-figures, td.num, [data-numeric] { font-variant-numeric: tabular-nums; }
+
+/* Backgrounds: Ground is the page. Whisper for long reading, Glow for a hero or cover only. */
+.ba-whisper { background: var(--bg-whisper); }
+.ba-glow { background: var(--bg-glow); }
+.ba-surface { background: var(--bg-surface); border: 1px solid var(--edge); }
+
+/* The one main action: Ion UI with a white label. */
+.ba-primary { background: var(--ion-ui); color: var(--on-ion-ui); border: 1px solid transparent; }
+
+/* One frame per view, flush against the element, the inside never tinted. .ba-frame = corners (FR2), .ba-frame-full = full (FR1).
+   Set --frame to the thickness: a card 4px (default), a button 3px, a headline word 0.11em, an image max(6px, 1.5%). */
+.ba-frame, .ba-frame-full { position: relative; --frame: 4px; }
+button.ba-frame, a.ba-frame { --frame: 3px; }
+.ba-frame::before, .ba-frame::after, .ba-frame-full::before { content: ""; position: absolute; pointer-events: none; background: var(--ion); }
+.ba-frame::before, .ba-frame::after { width: calc(var(--frame) * 4); height: calc(var(--frame) * 4); }
+.ba-frame::before {
+  top: calc(var(--frame) * -1); right: calc(var(--frame) * -1);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--frame)) 100%, calc(100% - var(--frame)) var(--frame), 0 var(--frame));
+}
+.ba-frame::after {
+  bottom: calc(var(--frame) * -1); left: calc(var(--frame) * -1);
+  clip-path: polygon(0 0, var(--frame) 0, var(--frame) calc(100% - var(--frame)), 100% calc(100% - var(--frame)), 100% 100%, 0 100%);
+}
+.ba-frame-full::before {
+  inset: calc(var(--frame) * -1); padding: var(--frame);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Focus: the corners of Icon as a Frame, 2 px in the focus colour, flush against the element. */
+:is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible { outline: none; box-shadow: none; }
+:is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible::before,
+:is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible::after {
+  content: ""; position: absolute; inset: auto; width: 8px; height: 8px; padding: 0; border: 0 solid var(--focus);
+  background: none; clip-path: none; mask: none; pointer-events: none;
+}
+:is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible::before { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+:is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible::after { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+/* A field has no ::before, so its corners are painted inside its own border box. */
+:is(input, textarea, select):focus-visible {
+  outline: none; box-shadow: none; border-color: transparent;
+  background-image: linear-gradient(var(--focus) 0 0), linear-gradient(var(--focus) 0 0), linear-gradient(var(--focus) 0 0), linear-gradient(var(--focus) 0 0);
+  background-size: 8px 2px, 2px 8px, 8px 2px, 2px 8px;
+  background-position: right top, right top, left bottom, left bottom;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+/* A native checkbox, radio, range, colour or file input ignores backgrounds: it keeps a 2 px outline. */
+input:is([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid CanvasText !important; }
+}
+
+/* Motion: 120 / 200 / 300 ms. Reduced motion keeps a 120 ms fade and nothing else. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-property: opacity !important; transition-duration: var(--duration-fast) !important; }
+}

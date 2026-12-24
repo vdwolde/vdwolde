@@ -3,9 +3,9 @@
 Lens: `security` (1 agent per shard, `review-runner`). On a `--all` run with more than 3 shards two more units
 bracket the wave: a `recon` unit before it and a `coverage-critic` unit after it (below).
 
-**Target: 0 ways in, every entry point proven closed, and half of the attack surface gone.** The lens file owns the text
-([security.md](../../../agents/references/lenses/security.md) § The target). It drives the search; the report still says "no
-Critical or Important found in the reviewed scope", never "secure".
+**Target: 0 ways in, every entry point proven closed, and half of the attack surface gone.** It drives the search
+([lens](../../../agents/references/lenses/security.md)); the report still says "no Critical or Important found in the
+reviewed scope", never "secure".
 
 ## Before the agent
 
@@ -94,14 +94,13 @@ Every Critical and Important needs one traced path from untrusted input to the s
 - **Consolidate by root cause.** One missing guard behind five routes is one finding listing the five sites;
   independent missing controls stay separate: `run edit F3 --join F7`. `run merge` merges the `needs-validation:`
   leads by claim and keeps the `hardening:` and `traced:` blocks out of the findings.
-- **Citations:** `run merge` runs the `cite-check` itself on every finding. A finding whose cited file or line does
-  not exist was not read: it is dropped and listed ("N citations unresolved" in the report).
+- **Citations:** a finding whose cited file or line does not exist was not read: `run merge` drops it and lists it
+  ("N citations unresolved" in the report).
 - **Verify the leads too.** `run verify-plan` sends the `needs-validation` leads (ids `L1..`) in the same `verify`
   units as the findings, about 8 items per unit. `CONFIRMED` means the source settles it and it holds: give it a
   severity with `run edit new`; `PLAUSIBLE` keeps it as a lead; `REFUTED` drops it.
 
-The **second look** over files touching auth, input handling, money, data writes and process execution is
-`look1`, which `run verify-plan` plans for you (its lens is `security` here).
+The second look (`look1`, planned by `run verify-plan`) has the `security` lens here.
 
 ## Report emphasis
 
@@ -117,10 +116,8 @@ verdict add:
   "all six mutating routes check ownership through `requireOwner`").
 - **Hardening:** the `hardening:` notes, one line each, never in the verdict.
 
-A finding whose remedy is not a code edit (rotate a secret, renew a certificate, change a DNS or hosting
-setting) is tagged **`owner action`**: report it clearly, and `--fix` never attempts it. Say "no Critical
-or Important found in the reviewed scope", never "secure". List the audit and any other gate that could not run.
-Report excluded-item conflicts prominently: a Critical security finding is never suppressed.
+A finding whose remedy is not a code edit is tagged **`owner action`** (`SKILL.md`, Applying fixes): report it
+clearly. List the audit and any other gate that could not run. Report excluded-item conflicts prominently.
 
 ## Next
 

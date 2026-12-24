@@ -3,13 +3,15 @@
 Read by `polish` (Phase 5 and Phase 6), `create` (Phase 7) and `verify` (§ 2 step 11). The tier of motion
 (subtle, standard, complex) is decided by the Design Read and `motion.csv`; this file is about **quality inside
 the tier**: the failures a user feels without naming them (a menu that jumps, a row that shoves its
-neighbours, a label that swaps instead of changing). **The vdWolde Brand Guide owns durations, curves and the
-reduced-motion rule (120 / 200 / 300 ms, enter `cubic-bezier(0.2, 0.8, 0.2, 1)`, leave `cubic-bezier(0.4, 0, 1, 1)`,
+neighbours, a label that swaps instead of changing). **The project's brand guide owns durations, curves and the
+reduced-motion rule (vdWolde: 120 / 200 / 300 ms, enter `cubic-bezier(0.2, 0.8, 0.2, 1)`, leave `cubic-bezier(0.4, 0, 1, 1)`,
 reduced motion keeps a 120 ms fade); nothing here changes them.** `ux-details.md` § 11 (interruptible
 animations) and § 9 (view transitions) are not repeated.
 
 Adapted from the motion rules and the 18 failure pairs of `benjitaylor/skills` › `stageshow` (MIT, © 2026
-Benji Taylor), rewritten for product UI. Its cursor, camera, loop and demo-story rules are left out.
+Benji Taylor), rewritten for product UI. Its cursor, camera, loop and demo-story rules are left out. Row 27, the
+scale rule in row 8, the interrupt test and the slowed replay restate ideas of `emilkowalski/skills`,
+`jakubkrehel/skills` and `LemonFace0309/charles-skills` (all MIT), in our own words.
 
 ## How to run it
 
@@ -18,6 +20,11 @@ Benji Taylor), rewritten for product UI. Its cursor, camera, loop and demo-story
    every animation it saw (infinite loops, layout properties animated, linear easing, long transitions), steps
    in the layout (`jumps`), things that popped in or out (`appearsWithNoEntrance`, `vanishesWithNoExit`),
    popovers whose edges drift (`anchorDrift`) and the browser's layout shifts. Candidates only.
+   Then interrupt it: reverse it halfway, and toggle it five times fast. It turns around from where it is (no jump,
+   no restart), ends in the state of the last input, and a closing layer takes no clicks (`pointer-events: none`).
+   For "by eye, slowed", run this before you trigger it, and reload to stop it:
+   `(function slow() { document.getAnimations().forEach((a) => (a.playbackRate = 0.1)); requestAnimationFrame(slow); })()`.
+   It also slows an animation that starts some frames late, but not motion driven from JavaScript (react-spring).
 2. **Decide `fits` / `does not fit`** per rule. A purely static screen has no motion findings; say so.
 3. **A rule applies only to motion that exists.** Never add a transition to satisfy a rule: this file fixes
    motion that is there, and `create` adds motion only as far as the chosen tier says.
@@ -32,13 +39,13 @@ Benji Taylor), rewritten for product UI. Its cursor, camera, loop and demo-story
 | # | Rule | Measured by | Fix |
 |---|---|---|---|
 | 1 | **Feedback starts on the input.** A press, a toggle or a key answers at once; a presentation delay feels broken. Only story-telling motion is slow | by eye; the animation's `atMs` against your trigger | Remove the delay; transition on the property that changed |
-| 2 | **Nothing pops.** Everything that appears has an entrance and everything that goes has an exit; it stays mounted until the exit ends | `appearsWithNoEntrance`, `vanishesWithNoExit` | Mount it and transition `opacity` and `transform`, or `@starting-style`; unmount on `transitionend` |
+| 2 | **Nothing pops** (except row 27). Everything that appears has an entrance and everything that goes has an exit; it stays mounted until the exit ends | `appearsWithNoEntrance`, `vanishesWithNoExit` | Mount it and transition `opacity` and `transform`, or `@starting-style`; unmount on `transitionend` |
 | 3 | **Content arrives after its container**: a popover's rows fade in once the surface is nearly its size; a pin's number once its circle is full | by eye, slowed | Delay the content a beat behind the surface |
 | 4 | **Neighbours make room continuously.** A new row carries the rows below it; it does not shove them in one frame | `jumps`, `layoutShifts` | Animate the containing track's height (or `grid-template-rows: 0fr` to `1fr`), or reserve the space |
 | 5 | **A resizing surface moves size, position and content as one transition** and never stretches its text; an interrupted resize retargets from where it is | `jumps` on the surface and its content | Animate the box, keep the text at its size inside a clipped slot |
 | 6 | **A changing control changes on itself.** A button whose label or icon changes keeps one element, crossfades the label and eases its width, so its neighbours move with it. Never swap in a second button | `jumps` on the neighbours | One element; `States`-style stacking in one grid cell sized to the largest state |
 | 7 | **Text and values that change move or crossfade in a stable slot.** A status word that changes does not snap; a number does not jump width | `jumps` | Crossfade in a fixed-width slot; tabular figures (Sora; DM Sans has none) |
-| 8 | **An open surface holds its anchor.** A menu, listbox, popover or sheet is pinned by the edge it opened from; reserve the height of the longest list so it never re-centres while open | `anchorDrift` | Position from the trigger edge; `min-height`; do not centre a surface that can grow |
+| 8 | **An open surface holds its anchor.** A menu, listbox, popover or sheet is pinned by the edge it opened from; reserve the height of the longest list so it never re-centres while open. If it scales in, it grows from that edge, from 0.9 or more with opacity, never from 0; a modal has no trigger and stays centred | `anchorDrift`; by eye, slowed | Position from the trigger edge; `min-height`; do not centre a surface that can grow; `transform-origin: var(--transform-origin)` on a Base UI popup, `RenderTransformOrigin` at the anchor corner in WPF (its default is the top left) |
 | 9 | **A popover fits before its first frame**: sized and scrolled before it shows, never correcting its size while opening | `jumps` on the popover | Measure, then show; use the library's placement with collision handling |
 | 10 | **Overlays close where they were**: the state is `{ open, at }`, not a nullable position that snaps to 0,0 on close | by eye | Keep the last position until the exit ends |
 | 11 | **Solid things do not fade through.** A card, window or sheet arrives by moving (opaque or nearly), not by going half transparent: a see-through panel is a ghost | by eye | Translate with a short fade; no opacity 0.5 holds |
@@ -46,7 +53,7 @@ Benji Taylor), rewritten for product UI. Its cursor, camera, loop and demo-story
 | 13 | **A dashed border never changes size** (draw it at final size on its own layer and fade it) and border-style never transitions | `animations` (border widths), by eye | Fade a dashed `::before` over the solid hairline |
 | 14 | **A moving clip edge never slices text.** A collapsing panel fades before and after its height moves | by eye, slowed | Fade the content first; or sequence fade then height |
 | 15 | **Text on a transform stays crisp**: keep its layer through the end (`will-change: transform` on that element only, never the page); text that shimmers or steps by a pixel as a transition ends has lost its layer | by eye, zoom | Hold the compositing layer until after the transition |
-| 16 | **Only compositor properties animate** (`transform`, `opacity`). `width`, `height`, `top`, `left`, `margin`, `padding` and `font-size` re-layout every frame | `animations.flagged.layoutProperties` | Transform or `grid` track trick; `clip-path`; measure once and animate a transform |
+| 16 | **Only compositor properties animate** (`transform`, `opacity`). `width`, `height`, `top`, `left`, `margin`, `padding` and `font-size` re-layout every frame. The one exception is a size change that must push its neighbours (rows 4 to 6; [unslop/passes.md](unslop/passes.md) § 9) | `animations.flagged.layoutProperties` | Transform or `grid` track trick; `clip-path`; measure once and animate a transform |
 | 17 | **Nothing loops without a reason.** An infinite animation is a spinner or a live indicator, never decoration; a finished state does not keep pulsing (holding a result means stop) | `animations.flagged.infinite` | Run once; stop at the end state; honour reduced motion |
 | 18 | **One easing for entering, one for leaving, chosen from the tokens** (brand: enter and leave curves above); a bare `linear` on a UI movement reads as mechanical; ease-in on an entrance feels slow | `animations.flagged.linearEasing` | Token easing; `linear` only for progress and spinners |
 | 19 | **Durations by job**: direct feedback 120 ms, a small change 200 ms, a surface 300 ms (brand tokens); a UI transition over 500 ms is a slideshow | `animations.flagged.longTransitions` | The nearest token |
@@ -57,6 +64,7 @@ Benji Taylor), rewritten for product UI. Its cursor, camera, loop and demo-story
 | 24 | **Scrolling content fades only the edges that hide content**, starts with whole rows, and clears the fade at the end | by eye | Edge masks toggled by scroll position |
 | 25 | **Reduced motion keeps a complete result.** The final state shows, only without the movement (brand: a 120 ms fade); nothing is blank or half-entered | `emulate prefersReducedMotion: reduce`, screenshot after the interaction | One global `prefers-reduced-motion` rule; a still that tells the story |
 | 26 | **A stepped clock proves geometry, not frame rate.** Say which browser and throttling you measured; a smooth report at 1x says little about a mid-range phone | the probe at `cpuThrottlingRate: 4` | Report both runs |
+| 27 | **Frequency decides whether it moves at all.** What a key press opens or changes (command menu, hotkey flyout, arrow-key highlight), and what one person triggers dozens of times a day, lands on the next frame; rows 2 and 22 do not apply to it | count the uses a day; open it with its shortcut; `appearsWithNoEntrance` there is correct | Remove the entrance and exit; keep the state change (colour, focus ring) |
 
 ## See → do
 

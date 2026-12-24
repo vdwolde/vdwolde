@@ -10,6 +10,8 @@
 //                     unstaged and new files. With a ref: everything different from that ref, plus anything
 //                     uncommitted. Changed lines only (hunks).
 //   --all             the whole codebase
+// A deleted file is in a --changes scope with its removed lines. Vendored runtimes (see RUNTIME_MARK) are left out
+// unless a path names a place inside one.
 //   <path ...>        a folder, file or glob after either flag narrows it (no flag means --all inside it)
 // Aliases that keep old habits working: --commit = --changes; --session = --changes (the caller intersects
 // with its own file list); --ref <r> = --changes <r>.
@@ -57,25 +59,28 @@ import net from 'node:net';
 import tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 
 // ---------- helpers ----------
 
 function git(root, args, { allowFail = false } = {}) {
   try {
-    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 128 * 1024 * 1024 });
+    return execFileSync('git', ['-c', 'core.quotepath=off', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 128 * 1024 * 1024 });
   } catch (e) {
     if (allowFail) return null;
     throw new Error(`git ${args.join(' ')} failed: ${String(e.stderr || e.message).trim().split('\n')[0]}`);
   }
 }
 const lines = (s) => (s || '').split(/\r?\n/).filter(Boolean);
-const isRepo = (root) => git(root, ['rev-parse', '--is-inside-work-tree'], { allowFail: true }) !== null;
+const repos = new Set(); // a git call costs about 50 ms on Windows, and one command asks this several times
+const isRepo = (root) => repos.has(root) || (git(root, ['rev-parse', '--is-inside-work-tree'], { allowFail: true }) !== null && !!repos.add(root));
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.svg', '.bmp', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.pdf', '.zip', '.gz', '.7z', '.exe', '.dll', '.pdb', '.so', '.dylib', '.class', '.jar', '.mp3', '.mp4', '.mov', '.webm', '.lock', '.map', '.snap', '.db', '.sqlite', '.parquet', '.psd']);
 const SKIP_NAME = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|uv\.lock|poetry\.lock|Cargo\.lock|composer\.lock|packages\.lock\.json)$|\.min\.(js|css)$/;
 const SKIP_DIRS = new Set(['node_modules', '.git', 'bin', 'obj', 'dist', 'build', '.next', '.venv', '__pycache__', '.ruff_cache', 'coverage', '.turbo', 'target', '.state']);
 const TEST_PATH = /(^|\/)(tests?|__tests__|spec|fixtures?|e2e|mocks?)(\/|$)|\.(test|spec)\.[a-z]+$|_test\.(go|py)$|(^|\/)test_[^/]+\.py$|Tests?\.cs$/i;
 const VALUE_FLAGS = new Set(['--root', '--budget', '--mode', '--lens', '--langdir', '--n', '--ref']);
+// Source a reviewer is expected to read: one that cannot be read as text is named in the notes, never silently left out.
+const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|py|cs|csx|xaml|axaml|razor|cshtml|vue|svelte|astro|ps1|psm1|psd1|bat|cmd|sh|sql|go|rs|java|kt|swift|rb|php|dart|fs|c|h|cc|cpp|hpp)$/i;
 
 function readText(file) {
   let buf;
@@ -117,6 +122,20 @@ function positional(args) {
   return out;
 }
 
+// A vendored runtime (an embedded Python or Node, installed packages) is not the project's code: a folder below the root
+// that holds python.exe, python*._pth or node.exe, and every node_modules/ or site-packages/ folder.
+const RUNTIME_MARK = /(^|\/)(python\.exe|python\d*\._pth|node\.exe)$/i;
+const PACKAGES = /(^|\/)(node_modules|site-packages)\//i;
+// The runtime folders among these files, for a git pathspec.
+function runtimeRoots(files) {
+  const roots = new Set(files.filter((f) => RUNTIME_MARK.test(f)).map((f) => path.posix.dirname(f)).filter((d) => d !== '.'));
+  for (const f of files) { const m = PACKAGES.exec(f); if (m) roots.add(f.slice(0, m.index + m[0].length - 1)); }
+  return [...roots];
+}
+function runtimeTest(files) {
+  const roots = runtimeRoots(files);
+  return (f) => PACKAGES.test(f) || roots.some((d) => f.startsWith(`${d}/`));
+}
 function walkFiles(root, rel = '', out = []) {
   let names = [];
   try { names = fs.readdirSync(path.join(root, rel)); } catch { return out; }
@@ -128,9 +147,17 @@ function walkFiles(root, rel = '', out = []) {
   }
   return out;
 }
-function allFiles(root) {
-  const f = isRepo(root) ? lines(git(root, ['ls-files', '--cached', '--others', '--exclude-standard'])) : walkFiles(root);
-  return f.filter((x) => !SKIP_EXT.has(path.extname(x).toLowerCase()) && !SKIP_NAME.test(x) && fs.existsSync(path.join(root, x)));
+// Every file git knows or would add (or, outside a repository, every file), and the same without vendored runtimes.
+const listFiles = (root) => (isRepo(root) ? lines(git(root, ['ls-files', '--cached', '--others', '--exclude-standard'])) : walkFiles(root));
+const repoFiles = (root) => { const f = listFiles(root); const runtime = runtimeTest(f); return f.filter((x) => !runtime(x)); };
+// requirements*.txt in any folder; the two usual root names first, and also when git ignores them.
+function requirementFiles(root, files = repoFiles(root)) {
+  const usual = ['requirements.txt', 'requirements-dev.txt'].filter((f) => fs.existsSync(path.join(root, f)));
+  const rest = files.filter((f) => /(^|\/)requirements[^/]*\.txt$/i.test(f)).sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b));
+  return [...new Set([...usual, ...rest])];
+}
+function allFiles(root, list = repoFiles(root)) {
+  return list.filter((x) => !SKIP_EXT.has(path.extname(x).toLowerCase()) && !SKIP_NAME.test(x) && fs.existsSync(path.join(root, x)));
 }
 
 // ---------- scope ----------
@@ -165,6 +192,7 @@ function parseScope(root, args) {
   return spec;
 }
 
+const NEW_PATH = /^\+\+\+ b\/(.+?)\t?$/; // git ends the header of a path with a space in a tab
 function detectBase(root) {
   if (!resolvesAsCommit(root, 'HEAD')) return null;
   for (const cand of ['@{upstream}', 'origin/HEAD', 'origin/main', 'origin/master', 'main', 'master']) {
@@ -175,19 +203,49 @@ function detectBase(root) {
   return null;
 }
 
+// A hunk that only removes lines has length 0: it counts as the line above the cut, so a file that only lost code stays in scope.
+// `changed` is what a reviewer has to judge: the new lines, plus a fifth of the removed lines that nothing replaced. For
+// those the question is what still needs them and which rule went with them, not whether each line is right.
+const removedWeight = (n) => Math.ceil(Math.max(0, n) / 5);
 function parseHunks(diffText) {
   const out = new Map();
   let file = null;
   for (const l of diffText.split(/\r?\n/)) {
-    const f = /^\+\+\+ b\/(.+)$/.exec(l);
-    if (f) { file = f[1]; if (!out.has(file)) out.set(file, []); continue; }
-    const h = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(l);
+    const f = NEW_PATH.exec(l);
+    if (f) { file = f[1]; if (!out.has(file)) out.set(file, { ranges: [], changed: 0 }); continue; }
+    const h = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(l);
     if (h && file) {
-      const start = Number(h[1]); const len = h[2] === undefined ? 1 : Number(h[2]);
-      if (len > 0) out.get(file).push([start, start + len - 1]);
+      const removed = h[1] === undefined ? 1 : Number(h[1]); const start = Number(h[2]); const len = h[3] === undefined ? 1 : Number(h[3]);
+      out.get(file).ranges.push(len > 0 ? [start, start + len - 1] : [Math.max(1, start), Math.max(1, start)]);
+      out.get(file).changed += len + removedWeight(removed - len);
     }
   }
   return out;
+}
+
+// Every deleted path, binary files too: a removed runtime is only recognised by its python.exe or node.exe.
+const deletedPaths = (root, against) => lines(git(root, ['diff', '--name-only', '--diff-filter=D', against, '--']));
+// Deleted files with their removed line count and old blob id. Binary and empty files are left out.
+function deletedFiles(root, against) {
+  const rows = lines(git(root, ['diff', '--raw', '--numstat', '--no-abbrev', '--diff-filter=D', against, '--']));
+  const blob = new Map(rows.map((l) => /^:\d+ \d+ ([0-9a-f]+) [0-9a-f]+ D\t(.+)$/.exec(l)).filter(Boolean).map((m) => [m[2], m[1]]));
+  return rows.map((l) => /^\d+\t(\d+)\t(.+)$/.exec(l)).filter((m) => m && Number(m[1]) > 0).map((m) => ({ file: m[2], removed: Number(m[1]), hash: blob.get(m[2]) }));
+}
+
+// The patch of the given files plus the deleted files (not those that `elsewhere`, another shard, reviews): a reviewer
+// without a shell cannot see removed code otherwise.
+const runtimeCache = new Map(); // every brief of a wave asks: list the files once per root
+const runtimeOf = (root, against) => runtimeCache.get(root) || runtimeCache.set(root, runtimeTest([...listFiles(root), ...deletedPaths(root, against)])).get(root);
+const wholeDiff = (root, against) => git(root, ['diff', '--no-color', against, '--']);
+function patchOf(root, against, files, elsewhere = [], whole = wholeDiff(root, against)) {
+  const want = new Set(files); const other = new Set(elsewhere);
+  return whole.split(/^(?=diff --git )/m).filter((b) => {
+    const now = /^\+\+\+ b\/(.+?)\t?$/m.exec(b);
+    if (now) return want.has(now[1]);
+    const gone = /^--- a\/(.+?)\t?$/m.exec(b);
+    if (gone && want.has(gone[1])) return true; // listed for this shard: also in a runtime folder that a path brought back
+    return !!gone && !other.has(gone[1]) && !runtimeOf(root, against)(gone[1]) && !SKIP_EXT.has(path.extname(gone[1]).toLowerCase()) && !SKIP_NAME.test(gone[1]) && !gone[1].startsWith('.claude/toolkit/');
+  }).join('');
 }
 const fmtRanges = (r) => r.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(',');
 
@@ -195,12 +253,31 @@ function resolveScope(root, spec) {
   const notes = [...spec.notes];
   const match = pathMatcher(spec.paths);
   const vendored = vendoredToolkit(root); // a toolkit sync's copies are the toolkit, not the project's code
-  const keep = (f) => !SKIP_EXT.has(path.extname(f).toLowerCase()) && !SKIP_NAME.test(f) && !vendored.has(f) && match(f) && fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile();
   if (!spec.mode) throw new Error('a scope is required: --all or --changes [ref] (optionally followed by a path)');
   if (vendored.size) notes.push(`${vendored.size} vendored toolkit files (.claude/toolkit/MANIFEST.json) left out`);
+  const listed = listFiles(root);
+  // A vendored runtime is left out, unless a path of the scope names a place inside it. `all` is every path it is judged over.
+  const leftOut = (runtime, all = listed) => {
+    const named = spec.paths.filter((p) => runtime(`${p.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')}/x`));
+    const back = named.length ? pathMatcher(named) : () => false;
+    const out = (f) => runtime(f) && !back(f);
+    const skipped = all.filter((f) => out(f) && match(f));
+    const roots = runtimeRoots(all);
+    const where = [...new Set(skipped.map((f) => `${roots.find((d) => f.startsWith(`${d}/`))}/`))];
+    if (skipped.length) notes.push(`vendored runtimes left out: ${where.slice(0, 5).join(', ')}${where.length > 5 ? ', ...' : ''}, ${skipped.length} file(s) (name a path inside one to review it)`);
+    return out;
+  };
+  const wanted = (f) => !SKIP_EXT.has(path.extname(f).toLowerCase()) && !SKIP_NAME.test(f) && !vendored.has(f) && match(f);
+  const keep = (f) => wanted(f) && fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile();
+  const unread = (candidates) => {
+    const u = [...new Set(candidates)].filter((f) => CODE_EXT.test(f) && keep(f) && readText(path.join(root, f)) === null).sort();
+    if (u.length) notes.push(`left out (too large or not text, NOT reviewed): ${u.length} code file(s): ${u.slice(0, 5).join(', ')}${u.length > 5 ? ', ...' : ''}`);
+  };
   if (spec.mode === 'all') {
     notes.unshift(`whole codebase${spec.paths.length ? ` under ${spec.paths.join(', ')}` : ''}`);
-    const files = allFiles(root).filter(keep).sort().map((f) => ({ file: f, lines: countLines(path.join(root, f)), changed: null, ranges: null }));
+    const out = leftOut(runtimeTest(listed));
+    const files = allFiles(root, listed.filter((f) => !out(f))).filter(keep).sort().map((f) => ({ file: f, lines: countLines(path.join(root, f)), changed: null, ranges: null }));
+    unread(files.filter((f) => !f.lines).map((f) => f.file));
     return { mode: 'all', files: files.filter((f) => f.lines > 0), notes, base: null };
   }
   if (!isRepo(root)) throw new Error('--changes needs a git repository');
@@ -212,16 +289,33 @@ function resolveScope(root, spec) {
   const against = base ? base.mergeBase : (resolvesAsCommit(root, 'HEAD') ? 'HEAD' : null);
   notes.unshift(base ? `changes against ${base.name} (merge-base ${base.mergeBase.slice(0, 8)}) plus the working tree` : 'changes in the working tree (no remote or main branch found to compare against)');
   const hunks = against ? parseHunks(git(root, ['diff', '-U0', '--no-color', '--diff-filter=ACMR', against, '--']) || '') : new Map();
+  const gone = against ? deletedFiles(root, against) : [];
+  const bare = against ? lines(git(root, ['diff', '-M', '--numstat', '--diff-filter=RM', against, '--'])).filter((l) => l.startsWith('0\t0\t')).map((l) => l.slice(4)) : [];
+  if (bare.length) notes.push(`renamed or mode changed without a changed line (not reviewed): ${bare.slice(0, 5).join(', ')}${bare.length > 5 ? `, and ${bare.length - 5} more` : ''}`);
+  // What is there now is judged by the markers that are there now (ls-files still lists an unstaged deletion); a deleted
+  // file also by the markers that went with it. A folder that only lost its node.exe is the project's again.
+  const exists = (f) => fs.existsSync(path.join(root, f));
+  const every = [...new Set([...listed, ...(against ? deletedPaths(root, against) : [])])];
+  const now = runtimeTest(listed.filter((f) => !RUNTIME_MARK.test(f) || exists(f))); const before = runtimeTest(every);
+  const runtimeOut = leftOut((f) => (exists(f) ? now(f) : before(f)), every);
   const files = new Map();
-  for (const [f, r] of hunks) if (keep(f)) files.set(f, { file: f, lines: countLines(path.join(root, f)), ranges: r });
-  for (const f of lines(git(root, ['ls-files', '--others', '--exclude-standard']))) {
-    if (!keep(f) || files.has(f)) continue;
+  for (const [f, h] of hunks) if (!runtimeOut(f) && keep(f)) files.set(f, { file: f, lines: countLines(path.join(root, f)), ranges: h.ranges, changed: h.changed });
+  const untracked = lines(git(root, ['ls-files', '--others', '--exclude-standard']));
+  for (const f of untracked) {
+    if (runtimeOut(f) || !keep(f) || files.has(f)) continue;
     const n = countLines(path.join(root, f));
-    if (n > 0) files.set(f, { file: f, lines: n, ranges: [[1, n]] });
+    if (n > 0) files.set(f, { file: f, lines: n, ranges: [[1, n]], changed: n });
   }
-  const out = [...files.values()].filter((f) => f.ranges.length).sort((a, b) => a.file.localeCompare(b.file))
-    .map((f) => ({ ...f, changed: f.ranges.reduce((s, [a, b]) => s + (b - a + 1), 0) }));
-  return { mode: 'changes', files: out, notes, base };
+  // Deleted files take their share of the shards, reviewed from the patch.
+  for (const d of gone) {
+    if (runtimeOut(d.file) || !wanted(d.file) || d.file.startsWith('.claude/toolkit/') || fs.existsSync(path.join(root, d.file))) continue;
+    files.set(d.file, { file: d.file, lines: 0, ranges: [], changed: removedWeight(d.removed), removed: d.removed, hash: d.hash, deleted: true });
+  }
+  // A file that git reads as binary has no hunk, so the changed names are asked for too.
+  const changedNames = against ? lines(git(root, ['diff', '--name-only', '--diff-filter=ACMR', against, '--'])) : [];
+  unread([...changedNames, ...untracked].filter((f) => !files.has(f) && !runtimeOut(f)));
+  const out = [...files.values()].filter((f) => f.ranges.length || f.deleted).sort((a, b) => a.file.localeCompare(b.file));
+  return { mode: 'changes', files: out, notes, base, against };
 }
 
 const CHANGE_SAFETY = [/(^|\/)(migrations?|alembic|migrate)\//i, /\.sql$/i, /(^|\/)schema\.(prisma|graphql|gql|json)$/i, /(^|\/)(openapi|swagger)[^/]*\.(ya?ml|json)$/i, /\.proto$/i];
@@ -243,10 +337,10 @@ function cmdScope(root, args) {
   const out = [`scope: ${r.notes.join('; ')}`, `origin: ${originOf(root)}  (a gate runs the project's own code: only your own repos get gates)`];
   if (r.mode === 'changes') {
     const changed = r.files.reduce((s, f) => s + f.changed, 0);
-    out.push(`files: ${r.files.length}  changed lines: ${changed}  fast-path eligible for quality: ${changed <= 300 ? 'yes' : 'no'} (300 or fewer changed lines)`);
+    out.push(`files: ${r.files.length}  changed lines: ${changed}  fast-path eligible for quality: ${changed <= 300 ? 'yes' : 'no'} (300 or fewer changed lines; removed lines count for a fifth)`);
     const cs = changeSafetyFiles(r.files);
     out.push(`change-safety lens: ${cs.length ? `TRIGGERED by ${cs.slice(0, 5).join(', ')}${cs.length > 5 ? ', …' : ''}` : 'not triggered'}`);
-    for (const f of r.files) out.push(`${String(f.changed).padStart(6)} changed of ${String(f.lines).padStart(5)}  ${f.file}  lines ${fmtRanges(f.ranges)}`);
+    for (const f of r.files) out.push(f.deleted ? `${String(f.removed).padStart(6)} removed          (deleted)  ${f.file}` : `${String(f.changed).padStart(6)} changed of ${String(f.lines).padStart(5)}  ${f.file}  lines ${fmtRanges(f.ranges)}`);
   } else {
     out.push(`files: ${r.files.length}  lines: ${r.files.reduce((s, f) => s + f.lines, 0)}`);
     for (const f of r.files) out.push(`${String(f.lines).padStart(7)}  ${f.file}`);
@@ -332,7 +426,7 @@ function cmdShards(root, args) {
   shards.forEach((s, i) => {
     const mods = [...new Set(s.files.map((f) => keyOf(f.file, 1)))];
     out.push(`shard ${i + 1}: ${s.weight} ${unit}, ${s.files.length} files, risk ${s.risk.toFixed(1)}, modules: ${mods.join(', ')}`);
-    if (args.includes('--files')) s.files.forEach((f) => out.push(`    ${f.file}${f.ranges ? `  lines ${fmtRanges(f.ranges)}` : ''}`));
+    if (args.includes('--files')) s.files.forEach((f) => out.push(`    ${f.file}${f.deleted ? '  (deleted)' : f.ranges ? `  lines ${fmtRanges(f.ranges)}` : ''}`));
   });
   return out.join('\n');
 }
@@ -406,6 +500,11 @@ const PATTERNS = [
   ['performance', 'whole-library-import', /import\s+(_|moment|\*\s+as\s+_)\s+from\s+['"](lodash|moment)['"]|require\(['"](lodash|moment)['"]\)/],
   ['performance', 'sleep-polling', /\btime\.sleep\(|Thread\.Sleep\(|setInterval\([^)]*\b\d{1,3}\b\s*\)/],
 ];
+// A line that holds a secret or a token is never printed, whatever kind the lead on it is: the report gets place and kind.
+const SECRET_IDS = new Set(['hardcoded-secret', 'known-token-shape', 'ps-plaintext-secret']);
+const HIDDEN = '(line not shown: it holds a secret or a token)';
+const holdsSecret = (line) => PATTERNS.some(([, id, re]) => SECRET_IDS.has(id) && re.test(line));
+const shown = (line, max) => (holdsSecret(line) ? HIDDEN : line.trim().slice(0, max));
 const ENV_FILE = /(^|\/)\.env(\.[\w-]+)?$/i;
 const ENV_EXAMPLE = /\.(example|sample|template|dist)$/i;
 
@@ -441,7 +540,7 @@ function cmdPrefilter(root, args) {
         if (!re.test(line)) continue;
         const n = (seen.get(id) || 0) + 1;
         seen.set(id, n);
-        if (n <= 5) hits.push(`${rel}:${i + 1}  [${lens}/${id}]${isTest ? ' (test file)' : ''}  ${line.trim().slice(0, 110)}`);
+        if (n <= 5) hits.push(`${rel}:${i + 1}  [${lens}/${id}]${isTest ? ' (test file)' : ''}  ${shown(line, 110)}`);
       }
     });
     for (const [id, n] of seen) if (n > 5) hits.push(`${rel}  [${id}] +${n - 5} more lead(s) of the same kind`);
@@ -455,8 +554,9 @@ function cmdPrefilter(root, args) {
 function walkShallow(root, depth, rel = '', out = []) {
   let names = [];
   try { names = fs.readdirSync(path.join(root, rel)); } catch { return out; }
+  if (rel && names.some((n) => RUNTIME_MARK.test(n))) return out;
   for (const n of names) {
-    if (SKIP_DIRS.has(n)) continue;
+    if (SKIP_DIRS.has(n) || n === 'site-packages') continue;
     const r = rel ? `${rel}/${n}` : n;
     let st; try { st = fs.statSync(path.join(root, r)); } catch { continue; }
     if (st.isDirectory()) { if (depth > 0) walkShallow(root, depth - 1, r, out); } else out.push(r);
@@ -494,10 +594,13 @@ function cmdGates(root) {
     if (fs.existsSync(path.join(root, 'package-lock.json'))) add('audit', 'npm audit --omit=dev', 'network', 'package-lock.json');
   }
   const py = readText(path.join(root, 'pyproject.toml')) || '';
-  if (py || fs.existsSync(path.join(root, 'requirements.txt'))) {
+  const reqs = requirementFiles(root);
+  const rootPython = !!py || reqs.some((f) => !f.includes('/'));
+  if (rootPython || reqs.length) {
     if (/\[tool\.ruff/.test(py) || fs.existsSync(path.join(root, 'ruff.toml'))) { add('lint', 'uvx ruff check .', 'fast', 'pyproject/ruff.toml'); add('format', 'uvx ruff format --check .', 'fast', 'pyproject/ruff.toml'); }
-    if (/pytest/.test(py) || fs.existsSync(path.join(root, 'tests'))) add('test', 'python -m pytest -q', 'slow', 'pyproject/tests');
-    add('audit', 'uvx pip-audit', 'network', 'python project');
+    if (/pytest/.test(py) || (rootPython && fs.existsSync(path.join(root, 'tests')))) add('test', 'python -m pytest -q', 'slow', 'pyproject/tests');
+    // Without -r or a project path, pip-audit reads its own environment, not the project.
+    add('audit', reqs.length ? `uvx pip-audit ${reqs.map((f) => `-r "${f}"`).join(' ')}` : 'uvx pip-audit .', 'network', 'python project');
   }
   const sln = walkShallow(root, 3).filter((f) => /\.(sln|csproj)$/.test(f));
   if (sln.length) {
@@ -549,7 +652,7 @@ function cmdDeps(root) {
     out.push(`  unused candidates (named nowhere in source, config or scripts; a plugin loaded by name can hide): ${unused.length}`);
     unused.slice(0, 30).forEach((n) => out.push(`    ${n}`));
   }
-  for (const f of ['requirements.txt', 'requirements-dev.txt']) {
+  for (const f of requirementFiles(root)) {
     const t = readText(path.join(root, f));
     if (t === null) continue;
     const rows = t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#') && !l.startsWith('-'));
@@ -587,9 +690,8 @@ function cmdDeps(root) {
 
 // Tracked *.min.js and vendor/ scripts: the scope skips minified files, and `npm audit` cannot see a copied file.
 function vendoredLibs(root) {
-  const files = isRepo(root) ? lines(git(root, ['ls-files', '--cached', '--others', '--exclude-standard'])) : walkFiles(root);
   const found = new Map();
-  for (const f of files) {
+  for (const f of repoFiles(root)) {
     const inVendor = /(^|\/)vendor\//i.test(f);
     if (!/\.js$/i.test(f) || !(/\.min\.js$/i.test(f) || inVendor) || (!inVendor && /(^|\/)(dist|build|\.next)\//i.test(f))) continue; // a project's own built output is not vendored
     const m = /(^|\/)([\w.-]+)@(\d+\.\d+\.\d+[\w.-]*)\//.exec(f);
@@ -657,7 +759,7 @@ function cmdStack(root) {
 function detectStack(root) {
   const found = new Map();
   const add = (name, why) => { if (!found.has(name)) found.set(name, why); };
-  const files = isRepo(root) ? lines(git(root, ['ls-files', '--cached', '--others', '--exclude-standard'])) : walkFiles(root);
+  const files = repoFiles(root);
   const pj = readText(path.join(root, 'package.json'));
   if (pj) {
     let d = {};
@@ -676,8 +778,8 @@ function detectStack(root) {
   }
   if (files.some((f) => /\.(xaml|axaml)$/i.test(f))) add('wpf', 'XAML files present');
   if (files.some((f) => /\.fsproj$/.test(f))) add('fsharp', '.fsproj present');
-  const py = (readText(path.join(root, 'pyproject.toml')) || '') + (readText(path.join(root, 'requirements.txt')) || '');
-  if (py || files.some((f) => f.endsWith('.py'))) {
+  const py = ['pyproject.toml', ...requirementFiles(root, files)].map((f) => readText(path.join(root, f)) || '').join('\n');
+  if (py.trim() || files.some((f) => f.endsWith('.py'))) {
     add('python', 'Python project');
     if (/fastapi/i.test(py)) add('fastapi', 'fastapi dependency');
     if (/django/i.test(py)) add('django', 'django dependency');
@@ -723,7 +825,7 @@ function cmdEntrypoints(root, args) {
       for (const [kind, re] of ENTRY) {
         if (!re.test(line)) continue;
         const n = (seen.get(kind) || 0) + 1; seen.set(kind, n);
-        if (n <= 4) rows.push(`${f.file}:${i + 1}  [${kind}]  ${line.trim().slice(0, 100)}`);
+        if (n <= 4) rows.push(`${f.file}:${i + 1}  [${kind}]  ${shown(line, 100)}`);
       }
     });
     if (seen.size) {
@@ -797,8 +899,7 @@ function cmdDomains(root, args) {
   const r = resolveScope(root, spec);
   const evidence = new Map(DOMAINS.map(([id]) => [id, []]));
   const add = (id, text) => { const e = evidence.get(id); if (e.length < 3) e.push(text); };
-  const tracked = isRepo(root) ? lines(git(root, ['ls-files', '--cached', '--others', '--exclude-standard'])) : walkFiles(root);
-  for (const mf of tracked.filter((f) => MANIFEST.test(f)).slice(0, 40)) {
+  for (const mf of repoFiles(root).filter((f) => MANIFEST.test(f)).slice(0, 40)) {
     const text = readText(path.join(root, mf));
     if (text === null) continue;
     let names = [];
@@ -815,7 +916,7 @@ function cmdDomains(root, args) {
     text.split(/\r?\n/).forEach((line, i) => {
       if (line.length > 1500) return;
       if (f.ranges && r.mode === 'changes' && !f.ranges.some(([a, b]) => i + 1 >= a && i + 1 <= b)) return;
-      for (const [id, , code] of DOMAINS) if (code && evidence.get(id).length < 3 && code.test(line)) add(id, `${f.file}:${i + 1}  ${line.trim().slice(0, 60)}`);
+      for (const [id, , code] of DOMAINS) if (code && evidence.get(id).length < 3 && code.test(line)) add(id, `${f.file}:${i + 1}  ${shown(line, 60)}`);
     });
   }
   const rows = DOMAINS.filter(([id]) => evidence.get(id).length).map(([id]) => `  ${id.padEnd(20)} ${evidence.get(id).join('; ')}`);
@@ -826,7 +927,8 @@ function cmdDomains(root, args) {
 // A reviewer that cites a line it never read invents a finding. Only extensions that name source or config count,
 // so `localhost:3000` and `example.com:443` are not citations. Reads under the project root only.
 const CITE_EXT = 'tsx?|jsx?|mjs|cjs|py|cs|csx|xaml|axaml|ps1|psm1|psd1|json|ya?ml|toml|md|sql|html?|css|scss|go|rs|java|kt|swift|rb|php|sh|bat|cmd|csproj|sln|props|targets|razor|cshtml|vue|svelte|ini|cfg|conf|xml|config|tf|bicep|gradle';
-const CITE_RE = new RegExp(String.raw`(?<![\w@./\\-])([\w@.\\/-]+\.(?:${CITE_EXT})):(\d+)(?:-(\d+))?(?!\d)`, 'gi');
+// The optional `C:` keeps the drive letter of an absolute Windows path, so the report names the path as written.
+const CITE_RE = new RegExp(String.raw`(?<![\w@./\\-])((?:[A-Za-z]:(?=[\\/]))?[\w@.\\/-]+\.(?:${CITE_EXT})):(\d+)(?:-(\d+))?(?!\d)`, 'gi');
 const lineCount = (text) => { const n = text.split(/\r?\n/).length; return /\n$/.test(text) ? n - 1 : n; };
 
 function citeProblem(root, rel, a, b, cache) {
@@ -909,12 +1011,13 @@ function cmdNames(root, args) {
   }
   if (!gone.length) return 'names: nothing was renamed, moved or deleted in this scope. (Renamed functions, variables and env vars cannot be seen here: read the diff for those.)';
   const out = ['renamed, moved or deleted files, and where the old name is still cited (leads for the docs lens):'];
+  const runtime = runtimeTest(listFiles(root));
   for (const g of gone) {
     const name = path.basename(g.old);
     if (name.length < 5 || GENERIC.has(name.toLowerCase())) { out.push(`${g.kind}: ${g.old}${g.now ? ` -> ${g.now}` : ''}  (name too generic to search; skipped)`); continue; }
-    const hits = lines(git(root, ['grep', '-n', '-I', '-F', '-e', name, '--'], { allowFail: true })).filter((h) => !h.startsWith(`${g.old}:`));
+    const hits = lines(git(root, ['grep', '-n', '-I', '-F', '-e', name, '--'], { allowFail: true })).filter((h) => !h.startsWith(`${g.old}:`) && !runtime(h.slice(0, h.indexOf(':'))));
     out.push(`${g.kind}: ${g.old}${g.now ? ` -> ${g.now}` : ''}  ${hits.length} reference(s)`);
-    hits.slice(0, 6).forEach((h) => out.push(`    ${h.slice(0, 140)}`));
+    hits.slice(0, 6).forEach((h) => out.push(`    ${holdsSecret(h) ? `${h.split(':', 2).join(':')}  ${HIDDEN}` : h.slice(0, 140)}`));
     if (hits.length > 6) out.push(`    +${hits.length - 6} more`);
   }
   return out.join('\n');
@@ -960,7 +1063,7 @@ function cmdTestsMap(root, args) {
   const out = [];
   let none = 0;
   for (const f of r.files) {
-    if (TEST_PATH.test(f.file) || !/\.(m?[jt]sx?|py|cs|go|ps1|rs|java|kt|php|rb)$/i.test(f.file)) continue;
+    if (f.deleted || TEST_PATH.test(f.file) || !/\.(m?[jt]sx?|py|cs|go|ps1|rs|java|kt|php|rb)$/i.test(f.file)) continue;
     const stem = path.basename(f.file).replace(/\.[^.]+$/, '');
     const cands = tests.filter((t) => {
       const b = path.basename(t).replace(/\.[^.]+$/, '');
@@ -1001,7 +1104,7 @@ function cmdCoverage(root, args) {
   const map = /<coverage\b/.test(text) ? parseCobertura(text) : parseLcov(text);
   const r = resolveScope(root, spec);
   const out = [`coverage report: ${rep} (modified ${new Date(fs.statSync(path.join(root, rep)).mtime).toISOString().slice(0, 10)}; if older than the changes it says nothing about them)`];
-  for (const f of r.files) {
+  for (const f of r.files.filter((x) => !x.deleted)) {
     const key = [...map.keys()].find((k) => k.endsWith(f.file) || f.file.endsWith(k));
     if (!key) { out.push(`${f.file}: not in the report`); continue; }
     const da = map.get(key);
@@ -1017,19 +1120,24 @@ function cmdHistory(root, args) {
   const ni = args.indexOf('--n');
   const n = ni >= 0 ? Number(args[ni + 1]) : 300;
   const ere = 'AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30}|sk-[A-Za-z0-9_-]{20}|[sr]k_live_[A-Za-z0-9]{20}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY';
-  const log = git(root, ['log', '-n', String(n), '-G', ere, '-p', '--no-color', '--pretty=format:@@%h%x09%s'], { allowFail: true }) || '';
-  const shapes = [['aws-key', /AKIA[0-9A-Z]{16}/], ['github-token', /ghp_[A-Za-z0-9]{30}/], ['api-key-sk', /sk-[A-Za-z0-9_-]{20}/], ['stripe-live-key', /[sr]k_live_[A-Za-z0-9]{20}/], ['private-key', /BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY/]];
+  // The diffs of vendored runtimes are third-party code and by far the slowest to print: they are left out.
+  // --full-history, so that a pathspec never prunes a side branch.
+  const runtimes = runtimeRoots(listFiles(root)).filter((d) => !PACKAGES.test(`${d}/`));
+  const skip = ['--full-history', '--', ':(top)', ':(exclude,top,glob)**/node_modules/**', ':(exclude,top,glob)**/site-packages/**', ...runtimes.map((d) => `:(exclude,literal)${d}`)];
+  const log = git(root, ['log', '-n', String(n), '-G', ere, '-p', '--no-color', '--pretty=format:@@%h%x09%s', ...skip], { allowFail: true }) || '';
+  const shapes = [['aws-key', /AKIA[0-9A-Z]{16}/], ['github-token', /ghp_[A-Za-z0-9]{30}/], ['api-key-sk', /(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20}/], ['stripe-live-key', /[sr]k_live_[A-Za-z0-9]{20}/], ['private-key', /BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY/]];
   const rows = []; let commit = ''; let file = '';
   for (const l of log.split(/\r?\n/)) {
-    if (l.startsWith('@@')) { commit = l.slice(2).split('\t')[0]; continue; }
-    const f = /^\+\+\+ b\/(.+)$/.exec(l); if (f) { file = f[1]; continue; }
+    if (/^@@[0-9a-f]+\t/.test(l)) { commit = l.slice(2).split('\t')[0]; continue; } // not a hunk header, which starts with @@ too
+    const f = NEW_PATH.exec(l); if (f) { file = f[1]; continue; }
     if (!l.startsWith('+') || l.startsWith('+++')) continue;
     for (const [kind, re] of shapes) if (re.test(l)) rows.push(`${commit}  ${file}  ${kind}`);
   }
-  const envAdds = lines(git(root, ['log', '-n', String(n), '--diff-filter=A', '--name-only', '--pretty=format:@@%h', '--', '.env', '*/.env', '.env.*', '*/.env.*'], { allowFail: true })).reduce((acc, l) => { if (l.startsWith('@@')) acc.c = l.slice(2); else if (!ENV_EXAMPLE.test(l)) acc.rows.push(`${acc.c}  ${l}  env-file-added`); return acc; }, { c: '', rows: [] }).rows;
+  const envAdds = lines(git(root, ['log', '-n', String(n), '--diff-filter=A', '--name-only', '--pretty=format:@@%h', '--', ':(top,glob)**/.env', ':(top,glob)**/.env.*'], { allowFail: true })).reduce((acc, l) => { if (l.startsWith('@@')) acc.c = l.slice(2); else if (!ENV_EXAMPLE.test(l)) acc.rows.push(`${acc.c}  ${l}  env-file-added`); return acc; }, { c: '', rows: [] }).rows;
   const all = [...new Set([...rows, ...envAdds])];
-  if (!all.length) return `history: nothing matching a known secret shape in the last ${n} commits (known shapes only; this is not proof there is no secret)`;
-  return [`history: ${all.length} lead(s) in the last ${n} commits (values are never printed; rotate anything real, a history rewrite is a separate, authorised step)`, ...all.slice(0, 60), all.length > 60 ? `+${all.length - 60} more` : ''].filter(Boolean).join('\n');
+  const skipped = runtimes.length ? `(vendored runtimes left out of the history: ${runtimes.slice(0, 5).map((d) => `${d}/`).join(', ')}${runtimes.length > 5 ? ', ...' : ''})` : '';
+  if (!all.length) return [`history: nothing matching a known secret shape in the last ${n} commits (known shapes only; this is not proof there is no secret)`, skipped].filter(Boolean).join('\n');
+  return [`history: ${all.length} lead(s) in the last ${n} commits (values are never printed; rotate anything real, a history rewrite is a separate, authorised step)`, ...all.slice(0, 60), all.length > 60 ? `+${all.length - 60} more` : '', skipped].filter(Boolean).join('\n');
 }
 
 // ---------- probe: a passive live check of a running server ----------
@@ -1261,7 +1369,7 @@ async function probeSelfTest() {
   });
 
   // the gate: a foreign URL is refused before any request is made
-  await assert.rejects(() => cmdProbe('.', ['https://example.com']), /not on this machine/);
+  for (const host of ['guard-test.invalid', 'localhost.guard-test.invalid', 'guard-test.localhost']) await assert.rejects(() => cmdProbe('.', [`https://${host}`]), /not on this machine/, host);
   await assert.rejects(() => cmdProbe('.', ['ftp://localhost']), /only http and https/);
 
   const listen = (handler) => new Promise((resolve) => { const s = http.createServer(handler); s.listen(0, '127.0.0.1', () => resolve(s)); });
@@ -1321,9 +1429,17 @@ const MODE_LENSES = { quality: ['correctness', 'design', 'conventions'], perform
 const REUSE_DAYS = 14;
 const MAX_ATTEMPTS = 3;
 const LIMIT_RE = /usage limit|rate.?limit|limit (reached|exceeded|will reset)|quota|overloaded|too many requests|\b429\b|\b529\b|credit balance|resets? (at|in)\b/i;
+// A reply that holds a finding or says `nothing found` is never a usage limit, whatever words it uses ("rate limit", a.js:429).
+function isLimit(reply) {
+  if (reply.length >= 800 || !LIMIT_RE.test(reply)) return false;
+  const p = parseResult(reply);
+  return !p.ok && !p.stray.length;
+}
 const sha = (x) => crypto.createHash('sha1').update(x).digest('hex');
 let readStdin = () => fs.readFileSync(0, 'utf8');
 const flagValue = (args, name) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : null; };
+// An argument of a printed command: quoted when a shell could split or expand it. Single quotes are literal in bash and pwsh.
+const shellArg = (a) => (/^[\w./\\:=,@^~+-]+$/.test(a) ? a : a.includes("'") ? `"${a}"` : `'${a}'`);
 
 function stateBase() {
   if (process.env.CODE_REVIEW_STATE) return process.env.CODE_REVIEW_STATE;
@@ -1377,14 +1493,21 @@ function reconcileInbox(root, dir, led) {
   let names = [];
   try { names = fs.readdirSync(inbox).sort(); } catch { return stored; }
   for (const n of names) {
-    const m = /^(.+)\.(md|fail)$/.exec(n);
+    const m = /^([^@]+?)(?:@([0-9a-f]{40}))?\.(md|fail)$/.exec(n);
     if (!m) continue;
+    const [, id, key, type] = m;
     const file = path.join(inbox, n); files.push(file);
-    const u = led.units.find((x) => x.id === m[1]);
-    if (!u || u.status === 'done') continue; // a late duplicate of something already stored
+    // The reply names the key of the brief its agent read. It belongs to the unit with that key, whatever number it has
+    // now: `run init` reuses unit ids. No such unit: it is kept under its key, for a run with those files again.
+    const u = led.units.find((x) => (key ? x.key === key : x.id === id));
     const body = (readText(file) || '').trim();
-    const limit = LIMIT_RE.test(body) && body.length < 800;
-    if (m[2] === 'fail' || !body || limit) { applyFail(led, u, body || 'the agent returned an empty reply', limit); stored.push(`${u.id} FAILED${limit ? ' (limit: run halted)' : ''}: ${(body || 'empty reply').slice(0, 120)}`); }
+    if (key && !u) {
+      if (type === 'md') { const kept = path.join(repoState(root), 'results', `${key}.md`); atomicWrite(kept, body + '\n'); stored.push(`${id}: a reply to an earlier plan, not stored for a unit of this one; kept in ${kept}`); }
+      continue;
+    }
+    if (!u || u.status === 'done') continue; // a late duplicate of something already stored
+    const limit = isLimit(body);
+    if (type === 'fail' || !body || limit) { applyFail(led, u, body || 'the agent returned an empty reply', limit); stored.push(`${u.id} FAILED${limit ? ' (limit: run halted)' : ''}: ${(body || 'empty reply').slice(0, 120)}`); }
     else { applyDone(root, dir, led, u, body); stored.push(`${u.id} stored`); }
   }
   if (files.length) { if (stored.length) saveLedger(dir, led); for (const f of files) { try { fs.unlinkSync(f); } catch { /* best effort */ } } }
@@ -1486,11 +1609,13 @@ function sharedFor(dir, lenses) {
 // about 34,000 tokens per agent, measured on 2026-11-08); the brief carries what they may quote instead.
 
 // The Development Base folder: the nearest folder at or above `root` that holds projects/, CLAUDE.md and .claude/projects.json.
+let baseStop = null; // the self-test stops the walk at its scratch folder, which sits inside a base
 function findBase(root) {
-  for (let a = path.resolve(root); ; a = path.dirname(a)) {
+  for (let a = path.resolve(root); a !== baseStop; a = path.dirname(a)) {
     if (fs.existsSync(path.join(a, 'Projects')) && fs.existsSync(path.join(a, 'CLAUDE.md')) && fs.existsSync(path.join(a, '.claude', 'projects.json'))) return a;
     if (a === path.dirname(a)) return null;
   }
+  return null;
 }
 // Base sections every lens gets, those for the quality and docs lenses, and those that apply when the shard holds a certain kind of file.
 const BASE_ALWAYS = /^(Hard rules|Coding principles|Data handling|Security defaults|Testing philosophy|Minimal dependencies|Naming per language|Git)\b/i;
@@ -1559,17 +1684,26 @@ function inlineRules(root, dir, led, lenses, { langs = true, shared = true, file
   return L;
 }
 
-function lensBrief(root, dir, led, u, shard) {
-  const L = [`# /code unit ${u.id}: ${u.agent}, lenses: ${u.lenses.join(', ')}`, '',
+function lensBrief(root, dir, led, u, shard, whole) {
+  const patch = path.join(dir, 'artifacts', `patch-s${shard.n}.diff`);
+  const elsewhere = led.shards.filter((s) => s !== shard).flatMap((s) => s.files.filter((f) => f.deleted).map((f) => f.file));
+  if (led.against) atomicWrite(patch, patchOf(root, led.against, shard.files.map((f) => f.file), elsewhere, whole));
+  const L = [`# /code unit ${u.id}: ${u.agent}, lenses: ${u.lenses.join(', ')} (key ${u.key})`, '',
     `Run ${led.id}. Project root: ${root}`,
-    `Scope: ${led.notes.join('; ')} (reproduce: node ~/.claude/skills/code/tools/code-tools.mjs scope ${led.scopeArgs.join(' ')} --root "${root}")`, '',
+    `Scope: ${led.notes.join('; ')} (reproduce: node ~/.claude/skills/code/tools/code-tools.mjs scope ${led.scopeArgs.map(shellArg).join(' ')} --root "${root}")`, '',
     '## Your target (meant literally; "The target" in each lens section says what must not move and when you may stop)', ...u.lenses.map((l) => `- ${l}: ${targetOf(l)}`), '',
     `Everything you need is below, so start with the code. Run each lens as its own complete pass and label every finding with its lens. Your final reply is stored automatically by a hook: write no files.`, '',
     ...inlineRules(root, dir, led, u.lenses, { files: shard.files }),
     `## Files to review (a shard boundary: other agents review the other shards)${led.scopeMode === 'changes' ? '. Read each whole file for context, but review the changed line ranges.' : ''}`,
-    ...shard.files.map((f) => `- ${f.file}${f.ranges ? `  changed lines ${fmtRanges(f.ranges)}` : ''}`), '',
+    ...shard.files.map((f) => (f.deleted ? `- ${f.file}  deleted (${f.removed} lines): read them in the patch` : `- ${f.file}${f.ranges ? `  changed lines ${fmtRanges(f.ranges)}` : ''}`)), '',
+    ...(led.against ? [`Removed code is not in the files any more: read it in the patch, ${patch} (these files, plus every deleted file that no other shard lists). Check for each removal that nothing still needs it and that no check, rule or behaviour went with it. A changed range of one line can be the place of a cut. A finding about code in a deleted file cites that file with its old line number.`, ''] : []),
     'Return findings in the review-core output format, or `nothing found`, then the `route:` block (the way to your target, or its floor) and the `checked:` block that names every file above, and nothing else. Never cite a line you did not read.'];
   return L.join('\n') + '\n';
+}
+
+function writeLensBriefs(root, dir, led, units) {
+  const whole = led.against && units.length ? wholeDiff(root, led.against) : ''; // once for all of them
+  for (const u of units) atomicWrite(path.join(dir, 'briefs', `${u.id}.md`), lensBrief(root, dir, led, u, led.shards[u.shard - 1], whole));
 }
 
 function cmdRunInit(root, args) {
@@ -1577,7 +1711,7 @@ function cmdRunInit(root, args) {
   if (!a.modes.length) throw new Error('run init needs --modes <quality|performance|security|tests|docs|everything>[,...]');
   const r = resolveScope(root, parseScope(root, a.scopeArgs));
   if (!r.files.length) throw Object.assign(new Error(`empty scope (${r.notes.join('; ')}): nothing to review, stop here`), { code: 3 });
-  for (const f of r.files) f.hash = sha(fs.readFileSync(path.join(root, f.file)));
+  for (const f of r.files) if (!f.deleted) f.hash = sha(fs.readFileSync(path.join(root, f.file))); // a deleted file keeps its old blob id
   const lenses = lensesFor(a.modes, r.files, r.mode);
   const changed = r.mode === 'changes' ? r.files.reduce((s, f) => s + f.changed, 0) : Infinity;
   const fastPath = !a.independent && a.modes.length === 1 && a.modes[0] === 'quality' && changed <= 300;
@@ -1593,6 +1727,8 @@ function cmdRunInit(root, args) {
     fs.renameSync(dir, path.join(arch, `${id}-${new Date().toISOString().replace(/[:.]/g, '-')}`));
     old = null;
   }
+  // A reply the hook stored before the session was cut belongs to the old plan: fold it in before the units are renumbered.
+  if (old) reconcileInbox(root, dir, old);
 
   // Keep the old shard groups whose files are all unchanged, so one edit does not reshuffle every shard.
   const cur = new Map(r.files.map((f) => [f.file, f]));
@@ -1609,25 +1745,36 @@ function cmdRunInit(root, args) {
   const rest = r.files.filter((f) => !keptSet.has(f.file));
   const shards = [...kept, ...(rest.length ? makeShards(root, r.mode, rest, budget, risk) : [])].sort((x, y) => y.risk - x.risk);
 
+  // A --fresh run stays fresh: a resume (its line has no --fresh) reuses only what this run finished, never an older result.
+  const fresh = a.fresh || !!old?.fresh;
   const ctx = contextHash(root);
   const oldByKey = new Map((old?.units || []).filter((u) => u.kind === 'lens').map((u) => [u.key, u]));
   const units = planUnits(shards, lenses, bundled);
   for (const u of units) {
     u.key = unitKey(ctx, u, shards[u.shard - 1], root);
     u.attempts = oldByKey.get(u.key)?.attempts || 0;
-    const age = a.fresh ? null : resultAge(resultFile(root, dir, u));
+    const age = fresh && oldByKey.get(u.key)?.status !== 'done' ? null : resultAge(resultFile(root, dir, u));
     if (age !== null && age <= REUSE_DAYS) { u.status = 'done'; u.reusedFrom = new Date(Date.now() - age * 864e5).toISOString(); } else u.status = 'pending';
   }
   const extra = (old?.units || []).filter((u) => u.kind !== 'lens').map((u) => (u.status === 'done' ? u : { ...u, status: 'pending' }));
   const now = new Date().toISOString();
   const led = {
-    version: 1, id, root, created: old?.created || now, updated: now, modes: a.modes, scopeArgs: a.scopeArgs, flags: [a.bundle && '--bundle', a.independent && '--independent', a.budget && `--budget ${a.budget}`].filter(Boolean), scopeMode: r.mode, notes: r.notes,
+    version: 1, id, root, created: old?.created || now, updated: now, modes: a.modes, scopeArgs: a.scopeArgs, flags: [a.bundle && '--bundle', a.independent && '--independent', a.budget && `--budget ${a.budget}`].filter(Boolean), scopeMode: r.mode, against: r.against || null, notes: r.notes,
     bundled, budget, ctx, lenses,
-    shards: shards.map((s, i) => ({ n: i + 1, files: s.files.map((f) => ({ file: f.file, hash: f.hash, ranges: f.ranges || null, lines: f.lines, changed: f.changed ?? null })) })),
-    halted: null, units: [...units, ...extra],
+    shards: shards.map((s, i) => ({ n: i + 1, files: s.files.map((f) => ({ file: f.file, hash: f.hash, ranges: f.ranges || null, lines: f.lines, changed: f.changed ?? null, ...(f.deleted ? { deleted: true, removed: f.removed } : {}) })) })),
+    halted: null, units: [...units, ...extra], ...(fresh ? { fresh } : {}),
   };
+  // A resume renumbers the shards, so merged.json remembers units by key (an older one by id: translated here). A unit that
+  // is dispatched again is merged again.
+  const merged = old && readMerged(dir);
+  if (merged) {
+    const keyOf = new Map(old.units.map((u) => [u.id, u.key]));
+    const done = new Set(led.units.filter((u) => u.status === 'done').map((u) => u.key));
+    merged.mergedUnits = merged.mergedUnits.map((x) => keyOf.get(x) || x).filter((k) => done.has(k));
+    atomicWrite(mergedPath(dir), JSON.stringify(merged));
+  }
   fs.rmSync(path.join(dir, 'briefs'), { recursive: true, force: true });
-  for (const u of units) if (u.status === 'pending') atomicWrite(path.join(dir, 'briefs', `${u.id}.md`), lensBrief(root, dir, led, u, led.shards[u.shard - 1]));
+  writeLensBriefs(root, dir, led, units.filter((u) => u.status === 'pending'));
   saveLedger(dir, led);
 
   const reused = units.filter((u) => u.reusedFrom).length;
@@ -1670,8 +1817,8 @@ function cmdRunNext(root, args) {
   const now = new Date().toISOString();
   for (const u of pick) {
     u.status = 'running'; u.started = now; u.attempts++;
-    if (u.kind === 'lens') atomicWrite(path.join(dir, 'briefs', `${u.id}.md`), lensBrief(root, dir, led, u, led.shards[u.shard - 1])); // fresh: it carries the shared context saved since init
   }
+  writeLensBriefs(root, dir, led, pick.filter((u) => u.kind === 'lens')); // fresh: they carry the shared context saved since init
   saveLedger(dir, led);
   return [...head, `dispatch ${pick.length} unit(s), one background Agent call each, all in one message (${tally()}). Prompt for every call: "Read your brief at <brief> and follow it exactly."`,
     ...pick.map((u) => `${u.id}\t${u.agent}\t${u.lenses.join('+')}\t${path.join(dir, 'briefs', `${u.id}.md`)}`)].join('\n');
@@ -1701,25 +1848,31 @@ function cmdRunHook() {
   const log = (s) => { try { const f = path.join(stateBase(), 'hook.log'); fs.mkdirSync(path.dirname(f), { recursive: true }); let t = ''; try { t = fs.readFileSync(f, 'utf8'); } catch { /* new */ } if (t.length > 20000) t = t.slice(-10000); fs.writeFileSync(f, `${t}${new Date().toISOString()} ${s}\n`); } catch { /* logging must not fail the hook */ } };
   try {
     const ev = JSON.parse(readStdin());
-    let transcript = '';
-    try { transcript = fs.readFileSync(ev.agent_transcript_path, 'utf8'); } catch { /* not flushed yet or no path */ }
-    const m = /runs[\\/]+([0-9a-f]{8})[\\/]+briefs[\\/]+([\w.-]+?)\.md/.exec(transcript.slice(0, 200000));
-    log(`event ${ev.hook_event_name || '?'} agent ${ev.agent_type || '?'} transcript ${transcript ? `${transcript.length} bytes` : 'unreadable'} unit ${m ? m[2] : 'none'}`);
+    let transcript = ''; let unreadable = ev.agent_transcript_path ? '' : 'no path';
+    const read = () => { try { transcript = fs.readFileSync(ev.agent_transcript_path, 'utf8'); unreadable = ''; } catch (e) { unreadable = e.code || e.message; } };
+    const pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+    // The transcript can fail to open for a moment when the hook fires (two replies were lost on 2026-12-22 and -23, cause
+    // unknown): look again for about 3 seconds, and log the error code.
+    for (let attempt = 0; ev.agent_transcript_path && !transcript && attempt < 10; attempt++) { if (attempt) pause(); read(); }
+    // The brief path names the project folder too: two projects with the same modes and scope have the same run id.
+    const m = /([\w.-]+)[\\/]+runs[\\/]+([0-9a-f]{8})[\\/]+briefs[\\/]+([\w.-]+?)\.md/.exec(transcript.slice(0, 200000));
+    log(`event ${ev.hook_event_name || '?'} agent ${ev.agent_type || '?'} transcript ${transcript ? `${transcript.length} bytes` : `unreadable (${unreadable || 'empty'})`} unit ${m ? m[3] : 'none'}`);
     if (!m) return '';
     let msg = String(ev.last_assistant_message || '').trim();
     // A subagent here ends by calling SubagentHandback({message}) and has no closing text, so last_assistant_message is empty:
     // the report is that call's `message`. Failing that, the last assistant text. The transcript may still be flushing when the
     // hook runs, so look a few times before giving up.
     for (let attempt = 0; !msg && attempt < 6; attempt++) {
-      if (attempt) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300); try { transcript = fs.readFileSync(ev.agent_transcript_path, 'utf8'); } catch { /* still unreadable */ } }
+      if (attempt) { pause(); read(); }
       msg = lastReply(transcript);
     }
-    const base = stateBase(); let dir = null;
-    for (const d of fs.readdirSync(base)) { const c = path.join(base, d, 'runs', m[1]); if (fs.existsSync(path.join(c, 'run.json'))) { dir = c; break; } }
-    if (!dir) return '';
-    const bad = !msg || (msg.length < 800 && LIMIT_RE.test(msg));
-    atomicWrite(path.join(dir, 'inbox', `${m[2]}.${bad ? 'fail' : 'md'}`), (msg || 'the agent returned an empty reply') + '\n');
-    log(`stored ${m[2]} as ${bad ? 'fail' : 'md'} (${msg.length} chars)`);
+    const [, project, run, unit] = m;
+    const dir = path.join(stateBase(), project, 'runs', run);
+    if (!fs.existsSync(path.join(dir, 'run.json'))) return '';
+    const key = new RegExp(`/code unit ${unit.replace(/\./g, '\\.')}:[^\\n"]*?\\(key ([0-9a-f]{40})\\)`).exec(transcript)?.[1]; // of the brief it read
+    const bad = !msg || isLimit(msg);
+    atomicWrite(path.join(dir, 'inbox', `${unit}${key ? `@${key}` : ''}.${bad ? 'fail' : 'md'}`), (msg || 'the agent returned an empty reply') + '\n');
+    log(`stored ${unit} as ${bad ? 'fail' : 'md'} (${msg.length} chars)`);
   } catch (e) { log(`error ${e.message}`); /* a hook must never fail the agent it observes */ }
   return '';
 }
@@ -1730,7 +1883,7 @@ function cmdRunDone(root, args) {
   if (!u) throw new Error(`no unit ${args[0]} in run ${led.id}`);
   const body = readStdin().trim();
   if (!body) throw new Error('empty result: a reviewer with no findings says `nothing found`; an empty reply is a failure, use run fail');
-  if (body.length < 800 && LIMIT_RE.test(body)) throw new Error(`that looks like a usage-limit or rate error, not findings: use \`run fail ${u.id} --reason "<text>"\``);
+  if (isLimit(body)) throw new Error(`that looks like a usage-limit or rate error, not findings: use \`run fail ${u.id} --reason "<text>"\``);
   applyDone(root, dir, led, u, body);
   saveLedger(dir, led);
   const c = lensCounts(led);
@@ -1761,7 +1914,7 @@ function cmdRunStatus(root, args) {
   if (led.halted) out.push(`halted at ${led.halted.at}: ${led.halted.reason}`);
   const stuck = by('running');
   if (stuck.length) out.push(`running (cut off if this is a new session; run init resets them): ${stuck.map((u) => u.id).join(', ')}`);
-  out.push(`resume: node ~/.claude/skills/code/tools/code-tools.mjs run init --modes ${led.modes.join(',')} ${led.scopeArgs.join(' ')} ${led.flags.join(' ')} --root "${led.root}"`);
+  out.push(`resume: node ~/.claude/skills/code/tools/code-tools.mjs run init --modes ${led.modes.join(',')} ${led.scopeArgs.map(shellArg).join(' ')} ${led.flags.join(' ')} --root "${led.root}"`);
   out.push(`artifacts: ${fs.existsSync(path.join(dir, 'artifacts')) ? fs.readdirSync(path.join(dir, 'artifacts')).join(', ') || 'none' : 'none'}`);
   return out.join('\n');
 }
@@ -1782,6 +1935,7 @@ function cmdRunAdd(root, args) {
   const lens = flagValue(args, '--lenses') || 'verify';
   const agent = flagValue(args, '--agent') || LENS_AGENT[lens] || 'review-reader';
   if (!id || id.startsWith('--')) throw new Error('usage: run add <unit-id> [--lenses verify] [--agent review-reader] < brief');
+  if (!/^\w[\w.-]*$/.test(id)) throw new Error(`a unit id is letters, digits, ., - or _ (it names files): ${id}`);
   const body = readStdin().trim();
   if (!body) throw new Error('empty brief');
   return addUnit(root, dir, led, { id, lens, agent, kind: flagValue(args, '--kind') || 'verify', body });
@@ -1789,10 +1943,19 @@ function cmdRunAdd(root, args) {
 
 // Add (or refresh) a non-lens unit. The brief inlines the core rules and the lens file, like a lens brief does. The key
 // covers the body, the lens file and the core rules, not the shared context, so adding the same body twice is a no-op.
-function addUnit(root, dir, led, { id, lens, agent, kind, body, files = [] }) {
+function addUnit(root, dir, led, { id, lens, agent, kind, body: asked, files = [] }) {
+  // A brief that names a deleted file (verify, gap) gets its removed lines: the reviewer cannot open the file.
+  const gone = [...deletedIn(led).values()].map((f) => f.file);
+  const named = gone.filter((f) => asked.includes(f));
+  let body = asked;
+  if (named.length && led.against) {
+    const patch = path.join(dir, 'artifacts', `patch-${id}.diff`);
+    atomicWrite(patch, patchOf(root, led.against, named, gone));
+    body += `\n\nDeleted by the change: ${named.join(', ')}. A missing file is not a refutation: read the old lines (their old line numbers) in the patch, ${patch}`;
+  }
   const key = sha(JSON.stringify([id, agent, lens, body, sha(readText(lensFile(lens)) || ''), sha(readText(path.join(refsDir, 'review-core.md')) || '')]));
   const ctxual = !['verify', 'recon', 'coverage-critic'].includes(lens); // these read the code themselves; the others also get checklists and shared context
-  const brief = [`# /code unit ${id}: ${agent}, lens: ${lens}`, '', `Project root: ${root}`, 'Everything you need is below. Your final reply is stored automatically by a hook: write no files.', '',
+  const brief = [`# /code unit ${id}: ${agent}, lens: ${lens} (key ${key})`, '', `Project root: ${root}`, 'Everything you need is below. Your final reply is stored automatically by a hook: write no files.', '',
     ...inlineRules(root, dir, led, [lens], { langs: ctxual, shared: ctxual, files }), '## Your task', body, ''].join('\n');
   const prev = led.units.find((u) => u.id === id);
   if (prev && prev.key === key) {
@@ -1844,7 +2007,7 @@ function cmdRunPrep(root, args) {
   const { dir, led } = loadRun(root, args);
   const sa = led.scopeArgs; const modes = new Set(led.modes);
   const has = (...m) => modes.has('everything') || m.some((x) => modes.has(x));
-  const files = [...new Set(led.shards.flatMap((s) => s.files.map((f) => f.file)))];
+  const files = [...new Set(led.shards.flatMap((s) => s.files.filter((f) => !f.deleted).map((f) => f.file)))];
   const blocks = []; const got = {};
   const step = (name, heads, fn) => {
     let t;
@@ -1889,7 +2052,11 @@ function cmdRunPrep(root, args) {
 
 const SEV_RANK = { Critical: 3, Important: 2, Suggested: 1 };
 const capSev = (s) => s[0].toUpperCase() + s.slice(1).toLowerCase();
-const FINDING_HEAD = /^###\s+(?:(F\d+)\s+)?(Critical|Important|Suggested)\s+(\S+?):(\d+(?:-\d+)?)\s*(?:\[([^\]]*)\])?\s*(.*)$/i;
+const FINDING_HEAD = /^###\s+(?:(F\d+)\s+)?(Critical|Important|Suggested)\s+(\S+?|[^\n]+?(?=:\d+(?:-\d+)?\s+\[[a-z-]+(?:\s*[,+]\s*[a-z-]+)*\])):(\d+(?:-\d+)?)\s*(?:\[([^\]]*)\])?\s*(.*)$/i;
+// A severity heading, or a heading with a path:line, that FINDING_HEAD cannot read is handed back to be merged by hand: it
+// is never text of the finding above it. A bare section title ("## Important (2)") with nothing under it is no finding.
+const STRAY_HEAD = /^#{2,6}\s+(?:(?:F\d+\s+)?[*[]*(?:Critical|Important|Suggested)\b|.*\.\w+:L?\d)/i;
+const BARE_HEAD = /^#{2,6}\s+[*[]*(?:Critical|Important|Suggested)s?[*\]]*(?:\s*\(\d+\))?[\s:*]*$/i;
 const TRAILING = /^(needs-validation|hardening|traced|route|checked):\s*$/;
 
 // A reviewer reply in the review-core format: `### <Severity> <path>:<line> [<lens>] <summary>` plus `scenario:`,
@@ -1897,47 +2064,61 @@ const TRAILING = /^(needs-validation|hardening|traced|route|checked):\s*$/;
 // needs-validation / hardening / traced blocks.
 // `ok` is false for a reply that is neither `nothing found` nor parseable: the caller lists it raw, never drops it.
 function parseResult(text) {
-  const rows = String(text || '').split(/\r?\n/);
-  const cut = rows.findIndex((l) => TRAILING.test(l));
-  const main = cut >= 0 ? rows.slice(0, cut) : rows;
+  const main = []; let cur = null;
   const extras = { 'needs-validation': [], hardening: [], traced: [], route: [], checked: [] };
-  if (cut >= 0) {
-    let cur = null;
-    for (const l of rows.slice(cut)) {
-      const m = TRAILING.exec(l);
-      if (m) { cur = m[1]; continue; }
-      if (cur && l.trim()) extras[cur].push(l.replace(/^\s*-\s*/, '').trim());
-    }
+  for (const l of String(text || '').split(/\r?\n/)) {
+    const m = TRAILING.exec(l);
+    if (m) { cur = m[1]; continue; }
+    if (cur && (FINDING_HEAD.test(l) || STRAY_HEAD.test(l))) cur = null; // findings can go on after a block (one per lens)
+    if (!cur) main.push(l);
+    else if (l.trim()) extras[cur].push(l.replace(/^\s*-\s*/, '').trim());
   }
-  const findings = []; let f = null; let field = null;
+  const findings = []; const stray = []; let f = null; let field = null; let lost = null;
   for (const l of main) {
     const h = FINDING_HEAD.exec(l);
     if (h) {
+      lost = null;
       f = { id: h[1] || null, sev: capSev(h[2]), file: h[3].replace(/\\/g, '/'), line: h[4], lens: (h[5] || '').trim(), summary: h[6].trim(), scenario: '', fix: '', rule: '', tension: '', also: '' };
       findings.push(f); field = null; continue;
     }
+    if (STRAY_HEAD.test(l)) { lost = [l]; stray.push(lost); f = null; continue; }
+    if (lost) { if (l.trim()) lost.push(l); continue; }
     if (!f) continue;
     const k = /^\s*(scenario|failure_scenario|fix|rule|tension|also):\s*(.*)$/i.exec(l);
     if (k) { field = k[1].toLowerCase() === 'failure_scenario' ? 'scenario' : k[1].toLowerCase(); f[field] = k[2].trim(); }
     else if (field && l.trim()) f[field] += ` ${l.trim()}`;
   }
   const body = main.join('\n');
-  return { findings, extras, ok: findings.length > 0 || /^\s*nothing found\b/im.test(body) || !body.trim() };
+  return { findings, extras, stray: stray.filter((s) => s.length > 1 || !BARE_HEAD.test(s[0])).map((s) => s.join('\n')), ok: findings.length > 0 || /^\s*nothing found\b/im.test(body) || !body.trim() };
 }
 
 // The `checked:` block is the proof behind a short reply: every file of the shard is named in it, as read (`<path>[, <path>] —
 // what was traced`) or as `not checked: <path> — why`. A file in neither is unaccounted for: counted here, never assumed read.
-const checkedPaths = (l) => l.replace(/^not checked:\s*/i, '').split(/\s+[—–]\s+/)[0].split(',').map((s) => s.trim().replace(/[`*]/g, '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/:\d+(-\d+)?$/, '').toLowerCase()).filter(Boolean);
+// Reviewers put a dash of any kind or a colon between the path and the note.
+const CHECKED_SEP = /\s+(?:[—–]|-{1,2})\s+|:\s+/;
+// `<path> (lines 1-9)`, `<path> (deleted)` and `<path> (all under dir/)` name the path. Other brackets are part of the name, and `(not read)` is not read.
+const PATH_NOTE = /\s+\((?![^()]*\b(?:not|skipped|unread)\b)(?:[^()]*\blines?\b[^()]*|(?:all )?under\b[^()]*|all in\b[^()]*|deleted|new(?: file)?|whole(?: file)?|(?:from the )?patch)\)/gi;
+const checkedPaths = (l) => l.replace(/^not checked:\s*/i, '').split(CHECKED_SEP)[0].replace(PATH_NOTE, '').split(',').map((s) => s.trim().replace(/[`*]/g, '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/:\d+(-\d+)?$/, '').toLowerCase()).filter(Boolean);
 const isNote = (l) => /^for \S+:/i.test(l);
 function unaccounted(lines, files) {
-  const named = new Set(lines.filter((l) => !isNote(l)).flatMap(checkedPaths));
-  return files.map((f) => f.file).filter((f) => !named.has(f.replace(/\\/g, '/').toLowerCase()));
+  const rows = lines.filter((l) => !isNote(l));
+  const norm = (s) => s.replace(/\\/g, '/').toLowerCase();
+  const own = new Set(files.map((f) => norm(f.file)));
+  // "a/b/x.ts, b/y.ts, z.ts": a later path may be short. It is looked up from the folders of the first one, nearest first.
+  const full = (p, i, all) => {
+    for (let d = path.posix.dirname(all[0]); i && !own.has(p) && d !== '.' && d !== '/'; d = path.posix.dirname(d)) if (own.has(`${d}/${p}`)) return `${d}/${p}`;
+    return p;
+  };
+  const named = new Set(rows.flatMap((l) => checkedPaths(l).map(full)));
+  // A file name that itself holds such a separator ("old - notes.md") is looked up whole.
+  return files.map((f) => f.file).filter((f) => !named.has(norm(f)) && !(CHECKED_SEP.test(f) && rows.some((l) => norm(l).includes(norm(f)))));
 }
 
-const words = (s) => new Set(String(s).toLowerCase().match(/[a-z0-9_]{5,}/g) || []);
-const overlap = (a, b) => { const B = words(b); return [...words(a)].filter((w) => B.has(w)).length; };
-// Same place: the same line, or within 3 lines when another lens describes the same thing in similar words.
-const sameSpot = (e, r) => e.file.toLowerCase() === r.file.toLowerCase() && (e.lineNum === r.lineNum || (Math.abs(e.lineNum - r.lineNum) <= 3 && r.lenses.some((l) => !e.lenses.includes(l)) && overlap(e.summary, r.summary) >= 2));
+// Same place and same claim: the same words (case, backticks and a final dot aside) on the same line, or within 3 lines from
+// another lens. Other words stay a second finding: a double costs one verify line, a wrong join loses a fault (a refuted join
+// drops both). `run edit <id> --join <id>` joins by hand.
+const claim = (s) => String(s).toLowerCase().replace(/`/g, '').replace(/\s+/g, ' ').replace(/[. ]+$/, '');
+const sameSpot = (e, r) => e.file.toLowerCase() === r.file.toLowerCase() && claim(e.summary) === claim(r.summary) && (e.lineNum === r.lineNum || (Math.abs(e.lineNum - r.lineNum) <= 3 && r.lenses.some((l) => !e.lenses.includes(l))));
 // Fold r into g: highest severity and its scenario win, the lenses and units union, the longer fix is kept as the more specific,
 // and a differing summary is kept as `also`, so merging never loses a claim.
 function joinInto(g, r) {
@@ -1959,25 +2140,32 @@ function saveMerged(dir, m) {
 const newMerged = () => ({ findings: [], leads: [], hardening: [], traced: [], notChecked: [], unaccounted: [], notes: [], routes: [], unparsed: [], mergedUnits: [], nextF: 1, nextL: 1, vcount: 0, lookPlanned: false });
 const indexLine = (f) => `${f.id} ${f.sev} ${f.file}:${f.line} [${f.lenses.join(',')}] ${f.summary}${f.status === 'dropped' ? `  (DROPPED: ${f.dropReason})` : ''}`;
 
+// The deleted files of a run, by the name a reviewer may cite them with.
+const fileKey = (f) => f.replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase();
+const deletedIn = (led) => new Map(led.shards.flatMap((s) => s.files).filter((f) => f.deleted).map((f) => [fileKey(f.file), f]));
+
 // Fold every newly finished lens, look and gap result into merged.json: dedupe, drop unresolvable citations, number the
 // findings F1..Fn. Safe to repeat: units already merged are skipped, so edits and verdicts survive a second call.
 function cmdRunMerge(root, args) {
   const { dir, led } = loadRun(root, args);
   const m = args.includes('--reset') ? newMerged() : (readMerged(dir) || newMerged());
-  const todo = led.units.filter((u) => ['lens', 'look', 'gap'].includes(u.kind) && u.status === 'done' && !m.mergedUnits.includes(u.id));
+  const todo = led.units.filter((u) => ['lens', 'look', 'gap'].includes(u.kind) && u.status === 'done' && !m.mergedUnits.includes(u.key) && !m.mergedUnits.includes(u.id));
   const cache = new Map(); const added = []; const silent = [];
   for (const k of ['notChecked', 'unaccounted', 'notes', 'routes']) m[k] ||= []; // a merged.json written before these existed
+  const deleted = deletedIn(led);
   for (const u of todo) {
     const text = readText(resultFile(root, dir, u)) || '';
     const p = parseResult(text);
-    m.mergedUnits.push(u.id);
+    m.mergedUnits.push(u.key);
     if (!p.ok) { m.unparsed.push({ unit: u.id, text: text.trim() }); continue; }
+    for (const t of p.stray) m.unparsed.push({ unit: u.id, text: t });
     for (const f of p.findings) {
       const rec = { ...f, id: null, lineNum: Number(String(f.line).split('-')[0]), lenses: [f.lens || u.lenses[0]], units: [u.id], source: u.kind };
       const g = m.findings.find((e) => sameSpot(e, rec));
       if (g) { joinInto(g, rec); continue; }
       const [a, b] = String(rec.line).split('-').map(Number);
-      const bad = citeProblem(root, rec.file, a, b || a, cache);
+      const oldLines = deleted.get(fileKey(rec.file))?.removed;
+      const bad = oldLines && a >= 1 && (b || a) >= a && (b || a) <= oldLines ? null : citeProblem(root, rec.file, a, b || a, cache);
       Object.assign(rec, { id: `F${m.nextF++}`, status: bad && bad[0] === 'bad' ? 'dropped' : 'open', dropReason: bad && bad[0] === 'bad' ? `unresolved citation: ${bad[1]}` : '' });
       delete rec.lens; m.findings.push(rec); added.push(rec.id);
     }
@@ -1996,7 +2184,7 @@ function cmdRunMerge(root, args) {
   const noRoute = m.routes.filter((x) => !x.lines.length); if (noRoute.length) out.push(`NO ROUTE to the target from: ${noRoute.map((x) => x.unit).join(', ')} (say so in the report; the target is open there)`);
   if (gone.length) out.push('dropped (unresolved citation or edited away; `run edit <id> --restore` undoes it):', ...gone.map((f) => `  ${indexLine(f)}`));
   for (const x of silent) out.push(`NOT ACCOUNTED FOR by ${x.unit}: ${x.files.length} of ${x.of} file(s), reported as not reviewed: ${x.files.slice(0, 8).join(', ')}${x.files.length > 8 ? ', ...' : ''}`);
-  for (const x of m.unparsed) out.push(`NOT PARSED, merge by hand: unit ${x.unit} (add its findings with \`run edit new --sev S --at path:line --lens L --summary T --fix T\`):`, ...x.text.split('\n').slice(0, 12).map((l) => `  | ${l}`));
+  for (const x of m.unparsed) out.push(`NOT PARSED, merge by hand: unit ${x.unit} (add its findings with \`run edit new --sev S --at path:line --lens L --summary T --fix T\`):`, ...x.text.split('\n').map((l) => `  | ${l}`)); // whole: a cut here would lose findings
   if (!todo.length && !m.findings.length) out.push('nothing to merge yet: no finished lens units');
   return out.join('\n');
 }
@@ -2022,8 +2210,8 @@ function cmdRunEdit(root, args) {
     joinInto(f, o); m.findings = m.findings.filter((x) => x !== o); notes.push(`joined ${join} into ${id}`);
   }
   const sv = flagValue(args, '--severity'); if (sv) { if (!SEV_RANK[capSev(sv)]) throw new Error('severity is Critical, Important or Suggested'); f.sev = capSev(sv); notes.push(`severity ${f.sev}`); }
-  const dr = flagValue(args, '--drop'); if (dr !== null) { f.status = 'dropped'; f.dropReason = dr; notes.push('dropped'); }
-  if (args.includes('--restore')) { f.status = 'open'; f.dropReason = ''; notes.push('restored'); }
+  const dr = flagValue(args, '--drop'); if (dr !== null) { f.status = 'dropped'; f.dropReason = dr; delete f.restored; notes.push('dropped'); }
+  if (args.includes('--restore')) { f.status = 'open'; f.dropReason = ''; f.restored = true; notes.push('restored'); }
   const fx = flagValue(args, '--fix'); if (fx !== null) { f.fix = fx; notes.push('fix replaced'); }
   const sc = flagValue(args, '--scenario'); if (sc !== null) { f.scenario = sc; notes.push('scenario replaced'); }
   if (!notes.length) throw new Error('usage: run edit <F-id> [--join <F-id>] [--severity S] [--drop "reason"] [--restore] [--fix T] [--scenario T]  |  run edit new ...');
@@ -2088,7 +2276,7 @@ function cmdRunVerdicts(root, args) {
       const x = v && byId.get(v[1].toUpperCase());
       if (!x) continue;
       x.verdict = v[2].toUpperCase(); x.evidence = v[3].trim(); n++;
-      if (x.verdict === 'REFUTED' && x.sev) { x.status = 'dropped'; x.dropReason = `refuted: ${x.evidence}`; }
+      if (x.verdict === 'REFUTED' && x.sev && !x.restored) { x.status = 'dropped'; x.dropReason = `refuted: ${x.evidence}`; }
     }
     if (!n) empty.push(u.id);
   }
@@ -2096,7 +2284,7 @@ function cmdRunVerdicts(root, args) {
   const open = m.findings.filter((f) => f.status === 'open');
   const count = (v) => m.findings.filter((f) => f.verdict === v).length;
   const out = [`verdicts: ${count('CONFIRMED')} confirmed, ${count('PLAUSIBLE')} plausible, ${count('REFUTED')} refuted (dropped); leads: ${m.leads.filter((l) => l.verdict === 'CONFIRMED').length} confirmed, ${m.leads.filter((l) => l.verdict === 'PLAUSIBLE').length} plausible, ${m.leads.filter((l) => l.verdict === 'REFUTED').length} refuted`];
-  for (const f of m.findings.filter((x) => x.verdict === 'REFUTED')) out.push(`  refuted ${f.id}: ${f.evidence}`);
+  for (const f of m.findings.filter((x) => x.verdict === 'REFUTED')) out.push(`  refuted ${f.id}${f.restored ? ' (restored by hand, stays open)' : ''}: ${f.evidence}`);
   for (const f of open.filter((x) => x.sev === 'Critical' && x.verdict !== 'CONFIRMED')) out.push(`  ${f.id} is Critical but ${f.verdict || 'unverified'}: it will be reported as Important (never an unverified Critical)`);
   const waiting = open.filter((f) => SEV_RANK[f.sev] >= 2 && f.planned && !f.verdict);
   if (waiting.length) out.push(`  planned but no verdict yet: ${waiting.map((f) => f.id).join(' ')}`);
@@ -2108,6 +2296,12 @@ function cmdRunVerdicts(root, args) {
   return out.join('\n');
 }
 
+// The counted `traced:` lines. The verdict follows any dash or a colon, as in `checked:`.
+function surfaceCounts(traced) {
+  const verdictOf = (k) => new RegExp(`(?:[—–]|\\s-{1,2}\\s|:\\s)\\s*${k}\\b`, 'i');
+  const rows = traced.filter((t) => !/^(uncovered|thin|gap):/i.test(t) && verdictOf('(covered|finding|blocked)').test(t));
+  return `traced: ${rows.length} entry point(s): ${['covered', 'finding', 'blocked'].map((k) => `${rows.filter((t) => verdictOf(k).test(t)).length} ${k}`).join(', ')}`;
+}
 const effSev = (f) => (f.sev === 'Critical' && f.verdict !== 'CONFIRMED' ? 'Important' : f.sev);
 // The findings section of the final report, from the merged file. The verdict, tension axes, excluded-item conflicts and the
 // next mode are the main thread's judgement. Over 15 open findings the whole thing goes to a file.
@@ -2126,9 +2320,9 @@ function cmdRunReport(root, args) {
   const tension = open.filter((f) => f.tension); if (tension.length) body.push('## Tension axes', ...tension.map((f) => `- ${f.file}:${f.line} — ${f.tension}`));
   const leads = m.leads.filter((l) => l.verdict !== 'REFUTED');
   if (leads.length) body.push('## Needs validation (not findings, not counted in the verdict)', ...leads.map((l) => `- ${l.id} [${l.verdict || 'unjudged'}] ${l.text}`));
-  const tr = m.traced.filter((t) => /—\s*(covered|finding|blocked)\b/i.test(t));
   const un = m.traced.filter((t) => /^(uncovered|thin|gap):/i.test(t));
-  if (tr.length || un.length) body.push('## Attack surface (from the reviewers\' traced lines)', `- traced: ${tr.length} entry point(s): ${['covered', 'finding', 'blocked'].map((k) => `${tr.filter((t) => new RegExp(`—\\s*${k}\\b`, 'i').test(t)).length} ${k}`).join(', ')}`, ...un.slice(0, 20).map((t) => `- not reviewed: ${t}`));
+  const surface = surfaceCounts(m.traced);
+  if (!surface.startsWith('traced: 0 ') || un.length) body.push('## Attack surface (from the reviewers\' traced lines)', `- ${surface}`, ...un.slice(0, 20).map((t) => `- not reviewed: ${t}`));
   const routes = (m.routes || []).filter((x) => x.lines.length);
   if (routes.length) body.push('## Route to the target (proposals, never in the verdict)', ...routes.flatMap((x) => [`### ${x.lenses.join('+')} (${x.unit})`, ...x.lines.map((l) => `- ${l}`)]));
   const skipped = [...(m.unaccounted || []).map((x) => `${x.unit}: no word about ${x.files.length} of ${x.of} file(s): ${x.files.slice(0, 12).join(', ')}${x.files.length > 12 ? ', ...' : ''}`), ...(m.notChecked || [])];
@@ -2140,7 +2334,7 @@ function cmdRunReport(root, args) {
   if (gone.length) notes.push(`dropped ${gone.length}: ${gone.map((f) => `${f.id} (${f.dropReason.slice(0, 60)})`).join('; ')}`);
   const unv = open.filter((f) => SEV_RANK[f.sev] >= 2 && !f.verdict); if (unv.length) notes.push(`UNVERIFIED Critical/Important: ${unv.map((f) => f.id).join(' ')} (run verify-plan and verdicts, or say they are unverified)`);
   if (m.unaccounted?.length) notes.push(`files a reviewer did not account for: ${m.unaccounted.reduce((n, x) => n + x.files.length, 0)} across ${m.unaccounted.length} unit(s), listed under Not reviewed`);
-  if (m.unparsed.length) notes.push(`NOT MERGED (unparsed units): ${m.unparsed.map((x) => x.unit).join(', ')}`);
+  if (m.unparsed.length) notes.push(`NOT MERGED (unparsed units): ${[...new Set(m.unparsed.map((x) => x.unit))].join(', ')}`);
   const cov = cmdRunStatus(root, args).split('\n').find((l) => l.startsWith('coverage:')) || '';
   const aims = [...new Set(led.units.filter((u) => u.kind === 'lens').flatMap((u) => u.lenses))].map((l) => `target ${l}: ${targetOf(l)}`);
   const head = [...aims, cov, `findings: ${by.Critical.length} Critical, ${by.Important.length} Important, ${by.Suggested.length} Suggested`, ...notes].filter(Boolean);
@@ -2177,8 +2371,27 @@ function cmdRun(root, args) {
 
 // ---------- self-test ----------
 
+// Scratch folders of the self-test: .state/tmp/ of the repo that holds this file (hard rule 14: nothing in %TEMP%).
+function scratchRoot() {
+  const dir = path.join(path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))), '..', '..', '..', '..', '.state', 'tmp');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, '.gitignore'), '*\n');
+  return dir;
+}
+const scratch = (prefix) => fs.mkdtempSync(path.join(scratchRoot(), prefix));
+function scratchRepo(prefix) {
+  const dir = scratch(prefix);
+  const g = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, stdio: 'pipe' });
+  const put = (rel, text) => { const p = path.join(dir, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
+  g('init', '-q', '-b', 'main');
+  return { dir, g, put };
+}
+
 function selfTest() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'code-tools-'));
+  const tmp = scratch('code-tools-');
+  baseStop = path.resolve(scratchRoot());
+  const temp = ['TEMP', 'TMP', 'TMPDIR'].map((k) => [k, process.env[k]]);
+  for (const [k] of temp) process.env[k] = path.join(tmp, 'no-temp'); // a test that reaches for the system temp folder fails
   const write = (rel, text) => { const p = path.join(tmp, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
   const run = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: tmp, stdio: 'pipe' });
   const ok = (name, fn) => { try { fn(); } catch (e) { e.message = `${name}: ${e.message}`; throw e; } };
@@ -2192,6 +2405,7 @@ function selfTest() {
     write('package-lock.json', JSON.stringify({ packages: { '': {}, 'node_modules/usedpkg': { version: '3.1.4', hasInstallScript: true, resolved: 'https://registry.npmjs.org/usedpkg/-/usedpkg-3.1.4.tgz' } } }));
     write('README.md', '# T\n\nSee [util](src/util.js) and [gone](src/missing.js) and [anchor](#nope). Run `npm run nonexistent`. Old name: oldname.js\n');
     write('oldname.js', 'export const o = 1;\n');
+    write('with space/c d.js', 'let c = 1;\n'); write('cut.js', 'keep();\nguard();\nkeep2();\n'); write('dead.js', 'export const dead = 1;\n');
     run('add', '-A'); run('commit', '-q', '-m', 'one');
     run('branch', 'base');
     for (let i = 0; i < 3; i++) { write('hot.js', `let h = ${i + 1};\n`); run('add', '-A'); run('commit', '-q', '-m', `fix: hot ${i}`); }
@@ -2203,6 +2417,7 @@ function selfTest() {
     write('src/new.js', 'const password = "hunter2hunter2";\n');
     write('migrations/001_init.sql', 'create table t(id int);\n');
     run('mv', 'oldname.js', 'newname.js');
+    write('with space/c d.js', 'let c = 2;\n'); write('cut.js', 'keep();\nkeep2();\n'); fs.rmSync(path.join(tmp, 'dead.js'));
 
     ok('scope --changes base (committed + working tree)', () => {
       const s = cmdScope(tmp, ['--changes', 'base']);
@@ -2211,6 +2426,13 @@ function selfTest() {
       assert.doesNotMatch(s, /package-lock/);
       assert.match(s, /change-safety lens: TRIGGERED by migrations\/001_init\.sql/);
       assert.match(s, /fast-path eligible for quality: yes/);
+      assert.match(s, /with space\/c d\.js  lines 1/, 'a path with a space stays in scope');
+      assert.match(s, /  cut\.js  lines 1$/m, 'a file that only lost code stays in scope, at the cut');
+    });
+    ok('patchOf: removed code of the files in scope, plus deleted files', () => {
+      const d = patchOf(tmp, 'base', ['cut.js', 'with space/c d.js']);
+      assert.match(d, /^-guard\(\);$/m); assert.match(d, /^-let c = 1;$/m); assert.match(d, /^-export const dead = 1;$/m);
+      assert.doesNotMatch(d, /eval\(userInput\)/, 'a file outside the list is left out');
     });
     ok('scope --changes (no upstream: main == HEAD, so working tree only)', () => {
       const s = cmdScope(tmp, ['--changes']);
@@ -2231,6 +2453,20 @@ function selfTest() {
       assert.match(cmdScope(tmp, ['--all', 'src/*.js']), /src\/util\.js/);
     });
     ok('--all skips lockfiles', () => { const s = cmdScope(tmp, ['--all']); assert.match(s, /package\.json/); assert.doesNotMatch(s, /package-lock/); });
+    ok('a code file that is too large or not text is named in the notes, never silently left out', () => {
+      write('big/huge.js', 'let a;\n'.repeat(160000)); write('big/wide.ps1', Buffer.from('Write-Host 1\n', 'utf16le')); write('big/data.json', ' '.repeat(1_100_000));
+      const note = /left out \(too large or not text, NOT reviewed\): 2 code file\(s\): big\/huge\.js, big\/wide\.ps1$/m;
+      assert.match(cmdScope(tmp, ['--all']).split('\n')[0], note, '--all');
+      assert.match(cmdScope(tmp, ['--changes', 'base']).split('\n')[0], note, '--changes, new files');
+      assert.doesNotMatch(cmdScope(tmp, ['--all', 'src']), /left out \(too large/, 'only files of the scope');
+      fs.rmSync(path.join(tmp, 'big'), { recursive: true });
+      const r = scratchRepo('code-wide-');
+      try {
+        r.put('w.ps1', Buffer.from('a\n', 'utf16le')); r.put('m.js', 'a\n'); r.g('add', '-A'); r.g('commit', '-q', '-m', 'one');
+        r.put('w.ps1', Buffer.from('b\n', 'utf16le')); r.put('m.js', 'b\n');
+        assert.match(cmdScope(r.dir, ['--changes']).split('\n')[0], /NOT reviewed\): 1 code file\(s\): w\.ps1$/, '--changes, a changed file that git reads as binary');
+      } finally { fs.rmSync(r.dir, { recursive: true, force: true }); }
+    });
     ok('bad ref, two scopes, no scope', () => {
       assert.throws(() => cmdScope(tmp, ['--ref', 'nope-not-a-ref']), /does not resolve/);
       assert.throws(() => cmdScope(tmp, ['--changes', 'nope-not-a-ref']), /does not resolve/);
@@ -2304,11 +2540,16 @@ function selfTest() {
         'app.use(cors({ origin: true }));', 'const c = { jwtSecret: "realvalue12345" };', 'const d = { password: "changeme-please" };', 'const e = { apiKey: "test-bunq-api-key" };', 'const f = { apiKey: "latestrealkey99" };',
         `const k = "sk_live_${'a'.repeat(24)}";`, 'jwt.decode(token);', 'res.redirect(req.query.next);', 'res.json({ error: err.message });', 'render_template_string(x)',
         'app.run(debug=True)', 'resp.headers["Access-Control-Allow-Origin"] = req.headers.origin',
+        `const g = { password: "${'a1B2'.repeat(8)}" }; // TODO rotate`, `app.get("/h?k=sk_live_${'b'.repeat(24)}", h);`,
       ].join('\n') + '\n');
       const p = cmdPrefilter(tmp, ['sec.js']);
       for (const id of ['cors-any-origin', 'hardcoded-secret', 'known-token-shape', 'jwt-weak-verify', 'open-redirect', 'error-leak', 'ssti', 'debug-on']) assert.match(p, new RegExp(`\\[security/${id}\\]`), id);
-      assert.doesNotMatch(p, /changeme|test-bunq/, 'a placeholder value is not a secret lead');
-      assert.match(p, /latestrealkey99/, '"test" inside a longer word is not a placeholder');
+      assert.doesNotMatch(p, /sec\.js:[34]  \[security\/hardcoded-secret\]/, 'a placeholder value is not a secret lead');
+      assert.match(p, /sec\.js:5  \[security\/hardcoded-secret\]/, '"test" inside a longer word is not a placeholder');
+      assert.match(p, /sec\.js:6  \[security\/known-token-shape\]/); assert.match(p, /sec\.js:13  \[quality\/todo-marker\]/);
+      const reports = [p, cmdPrefilter(tmp, ['sec.js', '--mode', 'quality']), cmdEntrypoints(tmp, ['sec.js']), cmdDomains(tmp, ['sec.js'])];
+      assert.match(reports[2], /sec\.js:14  \[route\]/);
+      for (const s of reports) assert.doesNotMatch(s, /realvalue12345|latestrealkey99|a{24}|a1B2a1B2|b{24}/, 'a secret value never reaches a report, whatever kind the lead is');
       assert.equal((p.match(/cors-any-origin/g) || []).length, 2, 'origin: true and the reflected header');
       fs.rmSync(path.join(tmp, 'sec.js'));
     });
@@ -2422,8 +2663,46 @@ function selfTest() {
         assert.match(cmdCiteCheck(tmp), /no path:line citations/);
       } finally { readStdin = realIn; fs.rmSync(path.join(tmp, 'cite'), { recursive: true }); }
     });
+    ok('cite-check: an absolute Windows path keeps its drive letter in the report', () => {
+      const realIn = readStdin;
+      try {
+        readStdin = () => 'see C:\\outside\\z.js:1 and `F:/x/y.ts:3`';
+        const out = cmdCiteCheck(tmp);
+        assert.match(out, /^  C:\/outside\/z\.js:1  outside the project root$/m); assert.match(out, /^  F:\/x\/y\.ts:3  outside the project root$/m);
+      } finally { readStdin = realIn; }
+    });
+    ok('vendored runtimes stay out of the scan unless a path names one, and every requirements file is read', () => {
+      const r = scratchRepo('code-rt-');
+      try {
+        for (const [f, t] of [['python_embeded/python.exe', 'x'], ['python_embeded/Lib/os.py', 'eval(a)\n'], ['python_embeded/requirements.txt', 'foo\n'], ['py310/python310._pth', '.'], ['py310/b.py', 'eval(b)\n'],
+          ['rt/node.exe', 'x'], ['rt/c.js', 'eval(c)\n'], ['lib/site-packages/z.py', 'eval(d)\n'], ['app/main.py', 'print(1)\n'], ['app/requirements_versions.txt', 'torch\nfastapi==1.0.0\n'],
+          ['rtx/own.js', 'x\n'], ['app/helper_mod.py', 'x = 1\n'], ['python_embeded/Lib/uses.py', '# helper_mod.py\n'], ['python_embeded/t.csproj', '<Project/>'], ['lib/site-packages/t.csproj', '<Project/>'],
+          ['python_embeded/x.ps1', 'x\n'], ['python_embeded/vendor/v.min.js', 'x\n'], ['python_embeded/package.json', '{"dependencies":{"openai":"1.0.0"}}']]) r.put(f, t);
+        r.g('add', '-A', '-f'); r.g('commit', '-q', '-m', 'one');
+        const s = cmdScope(r.dir, ['--all']);
+        assert.match(s, /app\/main\.py/); assert.doesNotMatch(s, /  (python_embeded|py310|rt|lib)\//); assert.match(s, /vendored runtimes? left out/);
+        assert.match(cmdScope(r.dir, ['--all', 'python_embeded']), /python_embeded\/Lib\/os\.py/, 'a path that names the runtime brings it back');
+        assert.match(cmdScope(r.dir, ['--all', './python_embeded']), /python_embeded\/Lib\/os\.py/, 'also written with ./ in front');
+        assert.doesNotMatch(cmdPrefilter(r.dir, ['--all', '--mode', 'security']), /eval/);
+        const d = cmdDeps(r.dir);
+        assert.match(d, /^app\/requirements_versions\.txt: 2 requirements, 1 not pinned/m); assert.doesNotMatch(d, /python_embeded/);
+        assert.match(cmdStack(r.dir), /fastapi/); assert.match(cmdGates(r.dir), /uvx pip-audit/);
+        r.put('python_embeded/Lib/k.py', `K = "AKIA${'Q'.repeat(16)}"\n`); r.put('app/k.py', `K = "AKIA${'R'.repeat(16)}"\n`);
+        r.g('add', '-A', '-f'); r.g('commit', '-q', '-m', 'keys');
+        const h = cmdHistory(r.dir, []); assert.match(h, /app\/k\.py  aws-key/); assert.doesNotMatch(h, /python_embeded\/Lib/, 'a runtime\'s test keys are not the project\'s');
+        r.put('python_embeded/Lib/os.py', 'eval(a2)\n'); r.put('app/main.py', 'print(2)\n');
+        const c = cmdScope(r.dir, ['--changes']);
+        assert.match(c, /app\/main\.py/); assert.doesNotMatch(c, /  python_embeded\//);
+        assert.match(s, /  rtx\/own\.js/, 'a folder that only starts with the name of a runtime is own code');
+        assert.doesNotMatch(cmdScope(r.dir, ['--all', 'app']), /left out/, 'only what the scope would have held is named');
+        assert.doesNotMatch(cmdGates(r.dir), /dotnet build/); assert.doesNotMatch(cmdStack(r.dir), /powershell/);
+        assert.doesNotMatch(cmdDeps(r.dir), /vendored front-end/); assert.doesNotMatch(cmdDomains(r.dir, ['--all']), /ai-llm/);
+        r.g('mv', 'app/helper_mod.py', 'app/helper_new.py');
+        const nm = cmdNames(r.dir, []); assert.match(nm, /helper_mod\.py/); assert.doesNotMatch(nm, /python_embeded/);
+      } finally { fs.rmSync(r.dir, { recursive: true, force: true }); }
+    });
     ok('origin: host/owner/repo for every remote form, never a credential; none without a remote', () => {
-      const o = fs.mkdtempSync(path.join(os.tmpdir(), 'code-origin-'));
+      const o = scratch('code-origin-');
       try {
         const g = (...a) => execFileSync('git', a, { cwd: o, stdio: 'pipe' });
         g('init', '-q', '-b', 'main');
@@ -2457,11 +2736,19 @@ function selfTest() {
     });
 
     // ---- run ledger (state goes to a temp dir, never the real one)
-    const stateTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'code-state-'));
+    const stateTmp = scratch('code-state-');
     process.env.CODE_REVIEW_STATE = stateTmp;
     const realStdin = readStdin;
     const feed = (text) => { readStdin = () => text; };
+    const cmdRunHookOrDone = (root, unit, text) => { feed(text); cmdRun(root, ['next', '--fill', '99']); feed(text); return cmdRun(root, ['done', unit]); };
     const count = (s, re) => (s.match(re) || []).length;
+    const finishAll = () => {
+      for (let guard = 0; guard < 50; guard++) {
+        const w = cmdRun(tmp, ['next', '--n', '50']);
+        if (/^nothing to dispatch/.test(w)) break;
+        for (const l of w.split('\n').slice(1)) { feed('nothing found'); cmdRun(tmp, ['done', l.split('\t')[0]]); }
+      }
+    };
     try {
       ok('run init: fast path bundles quality into one reader agent, with a brief on disk', () => {
         const s = cmdRun(tmp, ['init', '--modes', 'quality', '--changes', 'base']);
@@ -2483,6 +2770,9 @@ function selfTest() {
         assert.throws(() => cmdRun(tmp, ['init', '--modes', 'nope', '--changes', 'base']), /unknown mode/);
         assert.throws(() => cmdRun(tmp, ['init', '--changes']), /needs --modes/);
         assert.throws(() => cmdRun(tmp, ['init', '--modes', 'quality', '--changes', 'base', 'no-such-dir']), /empty scope/);
+        cmdRun(tmp, ['init', '--modes', 'quality', '--all', 'with space']);
+        assert.match(cmdRun(tmp, ['status']), /run init --modes quality --all 'with space' +--root "/, 'the resume line quotes a path with a space');
+        assert.match(fs.readFileSync(path.join(loadRun(tmp, []).dir, 'briefs', 's1-correctness.md'), 'utf8'), /code-tools\.mjs scope --all 'with space' --root "/, 'so does the scope command in a brief');
       });
       const base = ['--modes', 'quality', '--changes', 'base', '--independent', '--budget', '5'];
       ok('waves, a limit error is not a result, a limit halts the run', () => {
@@ -2509,29 +2799,45 @@ function selfTest() {
       ok('resume: finished units are kept, the halt clears, unfinished units go back to pending', () => {
         const s = cmdRun(tmp, ['init', ...base]);
         assert.match(s, /resumed/); assert.match(s, /\(1 reused/);
-        assert.doesNotMatch(cmdRun(tmp, ['next', '--n', '1']), /^halted/);
+        const w = cmdRun(tmp, ['next', '--n', '1']);
+        assert.doesNotMatch(w, /^halted/);
+        const left = w.split('\n')[1].split('\t')[0]; // the hook stored its reply, then the session was cut
+        write(path.relative(tmp, path.join(loadRun(tmp, []).dir, 'inbox', `${left}.md`)), 'nothing found\n');
+        assert.match(cmdRun(tmp, ['init', ...base]), new RegExp(`${left} +done`), 'a waiting reply is folded in before the new plan renumbers the units');
       });
       ok('a changed file invalidates only its own shard on resume', () => {
         cmdRun(tmp, ['init', ...base]); // a new session: whatever was running was cut off and is pending again
-        for (let guard = 0; guard < 50; guard++) {
-          const w = cmdRun(tmp, ['next', '--n', '50']);
-          if (/^nothing to dispatch/.test(w)) break;
-          for (const l of w.split('\n').slice(1)) { feed('nothing found'); cmdRun(tmp, ['done', l.split('\t')[0]]); }
-        }
+        finishAll();
         assert.match(cmdRun(tmp, ['status']), /PARTIAL|coverage: (\d+) of \1 shards/);
         assert.doesNotMatch(cmdRun(tmp, ['status']), /PARTIAL/, 'every unit finished');
         const before = cmdRun(tmp, ['init', ...base]);
         assert.match(before, /to dispatch: 0/);
+        cmdRun(tmp, ['merge']);
+        const was = loadRun(tmp, []); const mergedFile = path.join(was.dir, 'merged.json'); // as an older helper wrote it: unit ids
+        const older = JSON.parse(fs.readFileSync(mergedFile, 'utf8')); older.mergedUnits = older.mergedUnits.map((k) => was.led.units.find((u) => u.key === k || u.id === k).id); fs.writeFileSync(mergedFile, JSON.stringify(older));
+        assert.match(cmdRun(tmp, ['merge']), /^merged 0 unit/, 'units an older helper merged stay merged');
         write('hot.js', 'let h = 999;\n');
         const after = cmdRun(tmp, ['init', ...base]);
         const toDo = Number(after.match(/to dispatch: (\d+)/)[1]); const units = Number(after.match(/units: (\d+)/)[1]);
         assert.ok(toDo > 0 && toDo < units, `only the changed shard is redone (${toDo} of ${units})`);
+        for (const l of cmdRun(tmp, ['next', '--n', '50']).split('\n').slice(1)) { feed('### Important hot.js:1 [correctness] the new value\nscenario: s\nfix: f\n'); cmdRun(tmp, ['done', l.split('\t')[0]]); }
+        const re = cmdRun(tmp, ['merge']); assert.match(re, new RegExp(`^merged ${toDo} unit`), 'only what was run again is merged');
+        assert.match(re, /hot\.js:1 [^\n]*the new value/, 'a resume renumbers the shards: a redone unit is still merged');
+        assert.match(cmdRun(tmp, ['merge']), /^merged 0 unit/);
+        const results = path.join(repoState(tmp), 'results'); const old = new Date(Date.now() - 20 * 864e5);
+        for (const f of fs.readdirSync(results)) fs.utimesSync(path.join(results, f), old, old);
+        cmdRun(tmp, ['init', ...base]);
+        for (const l of cmdRun(tmp, ['next', '--n', '50']).split('\n').slice(1)) { feed('nothing found'); cmdRun(tmp, ['done', l.split('\t')[0]]); }
+        assert.doesNotMatch(cmdRun(tmp, ['merge']), /^merged 0 unit/, 'a unit that is reviewed again is merged again');
         run('checkout', 'hot.js');
       });
       ok('--fresh archives the old run and reuses nothing; a failed unit stops retrying after three attempts', () => {
+        cmdRun(tmp, ['init', ...base]); finishAll(); // every unit has a result from before the fresh run
         const s = cmdRun(tmp, ['init', ...base, '--fresh']);
         assert.match(s, /new/); assert.match(s, /\(0 reused/);
         assert.ok(fs.readdirSync(path.join(repoState(tmp), 'archive')).length >= 1);
+        feed('nothing found'); cmdRun(tmp, ['done', cmdRun(tmp, ['next', '--n', '1']).split('\n')[1].split('\t')[0]]);
+        for (const n of [1, 2]) assert.match(cmdRun(tmp, ['init', ...base]), /\(1 reused/, `resume ${n} of a --fresh run (the printed line has no --fresh) reuses only what that run made`);
         const id = cmdRun(tmp, ['next', '--n', '1']).split('\n')[1].split('\t')[0];
         for (let i = 0; i < MAX_ATTEMPTS; i++) { cmdRun(tmp, ['fail', id, '--reason', 'agent crashed']); cmdRun(tmp, ['next', '--n', '50']); }
         assert.match(cmdRun(tmp, ['status']), /1 failed/);
@@ -2546,6 +2852,7 @@ function selfTest() {
         feed('# merged\n- a'); cmdRun(tmp, ['save', 'merged']);
         assert.match(cmdRun(tmp, ['load', 'merged']), /# merged/);
         assert.throws(() => cmdRun(tmp, ['save', '../x']), /artifact name/);
+        for (const id of ['../../../../escaped', 'a/b', 'a\\b', 'x@y']) { feed('text'); assert.throws(() => cmdRun(tmp, ['add', id]), /unit id/, `a unit id cannot name a path: ${id}`); }
         assert.match(cmdRun(tmp, ['list']), /UNFINISHED/);
       });
       ok('recon and critic units: dispatched by kind, and a pending unit keeps its brief across a resume', () => {
@@ -2572,7 +2879,7 @@ function selfTest() {
         assert.equal(langText(tmp, [{ file: 'src/a.js' }], ['verify']), '', 'verify reads code itself');
       });
       ok('project rules: inlined per lens and per file kind, with an index of what was left out', () => {
-        const b = fs.mkdtempSync(path.join(os.tmpdir(), 'code-base-'));
+        const b = scratch('code-base-');
         try {
           fs.mkdirSync(path.join(b, 'Projects', 'X'), { recursive: true }); fs.mkdirSync(path.join(b, '.claude'), { recursive: true });
           fs.writeFileSync(path.join(b, '.claude', 'projects.json'), '{}');
@@ -2617,9 +2924,9 @@ function selfTest() {
         const { dir } = loadRun(tmp, []);
         const ids = cmdRun(tmp, ['next', '--fill', '2']).split('\n').filter((l) => /^s\d+-/.test(l)).map((l) => l.split('\t')[0]);
         assert.equal(ids.length, 2);
-        const transcript = path.join(os.tmpdir(), `code-hook-${process.pid}.jsonl`);
-        const hook = (unit, msg) => {
-          fs.writeFileSync(transcript, `${JSON.stringify({ type: 'user', message: { content: `Read your brief at ${path.join(dir, 'briefs', `${unit}.md`)} and follow it exactly.` } })}\n`);
+        const transcript = path.join(stateTmp, 'hook.jsonl');
+        const hook = (unit, msg, run = dir) => {
+          fs.writeFileSync(transcript, `${JSON.stringify({ type: 'user', message: { content: `Read your brief at ${path.join(run, 'briefs', `${unit}.md`)} and follow it exactly.` } })}\n`);
           feed(JSON.stringify({ agent_transcript_path: transcript, last_assistant_message: msg }));
           assert.equal(cmdRun(tmp, ['hook']), '', 'the hook prints nothing');
         };
@@ -2635,7 +2942,67 @@ function selfTest() {
           fs.writeFileSync(transcript, 'not a brief prompt\n'); feed(JSON.stringify({ agent_transcript_path: transcript, last_assistant_message: 'x' }));
           assert.equal(cmdRun(tmp, ['hook']), '', 'an unknown transcript is ignored, never an error');
           feed('{ not json'); assert.equal(cmdRun(tmp, ['hook']), '');
+          cmdRun(tmp, ['init', ...base, '--fresh']);
+          const [a, b, c] = cmdRun(tmp, ['next', '--fill', '3']).split('\n').filter((l) => /^s\d+-/.test(l)).map((l) => l.split('\t')[0]);
+          hook(a, '### Important src/a.js:429 [security] no rate limit on login\nscenario: s\nfix: f');
+          hook(b, 'nothing found\nchecked:\n- src/quota.js — read');
+          const n3 = cmdRun(tmp, ['next', '--fill', '0']);
+          assert.doesNotMatch(n3, /FAILED|halted/, 'a short reply with a finding, or with nothing found, is not a usage limit (hook and inbox)');
+          assert.ok(n3.includes(`${a} stored`) && n3.includes(`${b} stored`), 'both are stored');
+          feed('### Important src/a.js:1 [security] the quota is never checked\nscenario: s\nfix: f');
+          assert.match(cmdRun(tmp, ['done', c]), /^done/, 'the same by hand');
+          const own = ['code-own-a-', 'code-own-b-'].map(scratchRepo);
+          try {
+            for (const r of own) { r.put('x.js', 'x\n'); r.g('add', '-A'); r.g('commit', '-q', '-m', 'one'); cmdRun(r.dir, ['init', '--modes', 'quality', '--all']); }
+            const [first, second] = own.map((r) => loadRun(r.dir, []));
+            assert.equal(first.led.id, second.led.id, 'the case: one run id, two projects');
+            hook('s1-reader', 'nothing found', second.dir);
+            assert.ok(fs.existsSync(path.join(second.dir, 'inbox', 's1-reader.md')), 'the reply of a project lands in the run of that project');
+            assert.ok(!fs.existsSync(path.join(first.dir, 'inbox')), 'never in another project that has the same run id');
+          } finally { for (const r of own) fs.rmSync(r.dir, { recursive: true, force: true }); }
         } finally { try { fs.unlinkSync(transcript); } catch { /* gone */ } }
+      });
+      ok('stop hook: a transcript that cannot be read yet is read again', () => {
+        cmdRun(tmp, ['init', ...base, '--fresh']);
+        const { dir } = loadRun(tmp, []);
+        const unit = cmdRun(tmp, ['next', '--fill', '1']).split('\n').find((l) => /^s\d+-/.test(l)).split('\t')[0];
+        const transcript = path.join(stateTmp, 'late.jsonl');
+        const row = JSON.stringify({ type: 'user', message: { content: `Read your brief at ${path.join(dir, 'briefs', `${unit}.md`)} and follow it exactly.` } });
+        spawn(process.execPath, ['-e', "setTimeout(() => require('fs').writeFileSync(process.argv[1], process.argv[2]), 700)", transcript, row], { stdio: 'ignore' });
+        feed(JSON.stringify({ agent_transcript_path: transcript, last_assistant_message: 'nothing found' }));
+        cmdRun(tmp, ['hook']);
+        assert.ok(fs.existsSync(path.join(dir, 'inbox', `${unit}.md`)), 'the reply is stored once the transcript can be read');
+        fs.rmSync(path.join(dir, 'inbox', `${unit}.md`));
+        const flushing = path.join(stateTmp, 'flush.jsonl'); fs.writeFileSync(flushing, `${row}\n`); // the prompt is there, the reply is not yet
+        const reply = JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'nothing found' }] } });
+        spawn(process.execPath, ['-e', "setTimeout(() => require('fs').appendFileSync(process.argv[1], process.argv[2]), 700)", flushing, reply], { stdio: 'ignore' });
+        feed(JSON.stringify({ agent_transcript_path: flushing })); cmdRun(tmp, ['hook']);
+        assert.ok(fs.existsSync(path.join(dir, 'inbox', `${unit}.md`)), 'a reply that is flushed late is still stored');
+        feed(JSON.stringify({ agent_transcript_path: path.join(stateTmp, 'never.jsonl') })); cmdRun(tmp, ['hook']);
+        assert.match(fs.readFileSync(path.join(stateBase(), 'hook.log'), 'utf8'), /unreadable \(ENOENT\)/);
+      });
+      ok('stop hook: a late reply of a unit planned before the last run init never counts for the new unit', () => {
+        const r = scratchRepo('code-late-');
+        const late = path.join(stateTmp, 'late-unit.jsonl');
+        const plan = ['init', '--modes', 'quality', '--all'];
+        // the transcript of an agent that read its brief: the prompt, then the brief as a tool result
+        const agent = () => {
+          const brief = cmdRun(r.dir, ['next']).split('\n')[1].split('\t')[3];
+          return [{ type: 'user', message: { content: `Read your brief at ${brief} and follow it exactly.` } }, { type: 'user', message: { content: [{ type: 'tool_result', content: `1\t${fs.readFileSync(brief, 'utf8')}` }] } }].map((o) => JSON.stringify(o)).join('\n');
+        };
+        const reply = (transcript, msg) => { fs.writeFileSync(late, transcript); feed(JSON.stringify({ agent_transcript_path: late, last_assistant_message: msg })); cmdRun(r.dir, ['hook']); };
+        try {
+          r.put('x.js', 'one\n'); r.g('add', '-A'); r.g('commit', '-q', '-m', 'one');
+          cmdRun(r.dir, plan);
+          const before = agent();
+          r.put('x.js', 'two\n'); cmdRun(r.dir, plan);
+          reply(before, '### Important x.js:1 [correctness] about the old text\nscenario: s\nfix: f');
+          assert.match(cmdRun(r.dir, ['status']), /units: 0 done/, 'a reply about the old files is not the result of the new unit');
+          reply(agent(), '### Important x.js:1 [correctness] about the new text\nscenario: s\nfix: f');
+          assert.match(cmdRun(r.dir, ['results']), /about the new text/, 'a reply of the current plan is stored');
+          r.put('x.js', 'one\n');
+          assert.match(cmdRun(r.dir, plan), /\(1 reused/); assert.match(cmdRun(r.dir, ['results']), /about the old text/, 'the late reply is kept as the result of the files it reviewed');
+        } finally { fs.rmSync(r.dir, { recursive: true, force: true }); fs.rmSync(late, { force: true }); }
       });
       const led0 = (dir) => readLedger(dir).units.find((u) => u.kind === 'lens').id;
       ok('lastReply: the SubagentHandback message, else the last assistant text, else nothing', () => {
@@ -2644,7 +3011,7 @@ function selfTest() {
         assert.match(lastReply(hand), /^### Suggested a\.js:1 \[design\] x/);
         assert.equal(lastReply([row({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'nothing found' }] } })].join('\n')), 'nothing found');
         assert.equal(lastReply(row({ type: 'user', message: { role: 'user', content: 'go' } })), ''); assert.equal(lastReply(''), '');
-        const transcript = path.join(os.tmpdir(), `code-hand-${process.pid}.jsonl`);
+        const transcript = path.join(stateTmp, 'hand.jsonl');
         try { // the hook with an empty last_assistant_message, as a fresh session sends it
           const { dir } = loadRun(tmp, []);
           const unit = led0(dir);
@@ -2663,6 +3030,127 @@ function selfTest() {
         assert.ok(c.ok && c.findings.length === 0);
         assert.deepEqual(unaccounted(c.extras.checked, ['src/a.js', 'src/b.js', 'src/c.js', 'src/d.js'].map((file) => ({ file }))), ['src/d.js'], 'a note for another lens does not count as a check');
         assert.equal(parseResult('### Important src/a.js:4 [design] multi\nfix: line one\n  continues here\n').findings[0].fix, 'line one continues here');
+        const h = parseResult('nothing found\nchecked:\n- src/a.js - traced\n- src/b.js: read whole\n- src/c.js, src/d.js -- read\n- docs/old - notes.md — read\n- not checked: src/e.js - generated\n- for security: src/f.js - a token\n');
+        assert.deepEqual(unaccounted(h.extras.checked, ['src/a.js', 'src/b.js', 'src/c.js', 'src/d.js', 'docs/old - notes.md', 'src/e.js', 'src/f.js'].map((file) => ({ file }))), ['src/f.js'], 'a hyphen or a colon separates the path from the note too');
+        const sh = parseResult('nothing found\nchecked:\n- app/src/a/one.ts (lines 1-9, 20-30), two.ts, src/b/three.ts, README.md — read\n- app/src/(site)/page.tsx — read\n');
+        assert.deepEqual(unaccounted(sh.extras.checked, ['app/src/a/one.ts', 'app/src/a/two.ts', 'app/src/b/three.ts', 'app/README.md', 'app/src/(site)/page.tsx', 'docs/README.md', 'app/src/b/two.ts'].map((file) => ({ file }))), ['docs/README.md', 'app/src/b/two.ts'], 'a short path counts for the nearest file next to the first path, never for a namesake');
+        const pa = parseResult('nothing found\nchecked:\n- a/notes (old).md — read\n- a/x.ts (not read), a/y.ts (deleted) — the patch\n- a/z.ts (all under a/) — read\n- a/w.ts (lines 1-9 not read) — left\n- a/x.ts, README.md — read\n- for docs: old - other.md moved\n');
+        assert.deepEqual(unaccounted(pa.extras.checked, ['a/notes.md', 'a/notes (old).md', 'a/x.ts', 'a/y.ts', 'a/z.ts', 'a/w.ts', 'README.md', 'a/README.md', 'old - other.md'].map((file) => ({ file }))), ['a/notes.md', 'a/w.ts', 'a/README.md', 'old - other.md'], 'only a note of lines or of a deletion is dropped from a path: brackets can be part of a name, and "not read" is not read');
+      });
+      ok('a change that mostly removes: removed lines count, and deleted files are split across the shards', () => {
+        const r = scratchRepo('code-del-');
+        const body = (n, w) => Array.from({ length: n }, (_, i) => `const ${w}${i} = ${i};`).join('\n') + '\n';
+        try {
+          r.put('big.js', body(400, 'b')); r.put('d1/gone.js', body(500, 'x')); r.put('d2/gone.js', body(500, 'y'));
+          r.g('add', '-A'); r.g('commit', '-q', '-m', 'one'); r.g('branch', 'base');
+          r.put('big.js', body(50, 'b')); r.g('rm', '-q', 'd1/gone.js'); fs.rmSync(path.join(r.dir, 'd2/gone.js')); // one staged deletion, one not
+          const s = cmdScope(r.dir, ['--changes', 'base']);
+          assert.match(s, /changed lines: 270  fast-path eligible for quality: yes/, 'removed lines weigh a fifth, in a deleted file and in a changed one');
+          assert.match(s, /70 changed of +51  big\.js/); assert.match(s, /500 removed +\(deleted\)  d1\/gone\.js$/m); assert.match(s, /500 removed +\(deleted\)  d2\/gone\.js$/m);
+          assert.match(cmdRun(r.dir, ['init', '--modes', 'quality', '--changes', 'base', '--budget', '100', '--independent']), /shards: 3 /);
+          const { dir, led } = loadRun(r.dir, []);
+          const shardOf = led.shards.find((x) => x.files.some((f) => f.file === 'd1/gone.js'));
+          for (const sh of led.shards) {
+            const patch = fs.readFileSync(path.join(dir, 'artifacts', `patch-s${sh.n}.diff`), 'utf8');
+            assert.equal(/^-const x0 = 0;$/m.test(patch), sh === shardOf, `the deleted d1 is in the patch of its own shard only (shard ${sh.n})`);
+          }
+          assert.match(fs.readFileSync(path.join(dir, 'briefs', `s${shardOf.n}-correctness.md`), 'utf8'), /^- d1\/gone\.js  deleted \(500 lines\)/m);
+          assert.match(cmdRunHookOrDone(r.dir, `s${shardOf.n}-correctness`, '### Important d1/gone.js:500 [correctness] the check went with the file\nscenario: s\nfix: f\n### Important d1/gone.js:501 [correctness] past the end of the deleted file\nscenario: s\nfix: f\n'), /done/);
+          assert.match(cmdRun(r.dir, ['merge']), /1 open finding\(s\)[^\n]*1 dropped/, 'a citation into a deleted file holds up to its old length');
+        } finally { fs.rmSync(r.dir, { recursive: true, force: true }); }
+      });
+      ok('deleted files: a runtime brought back by a path keeps them in the patch; the verifier gets the patch too', () => {
+        const r = scratchRepo('code-del2-');
+        try {
+          r.put('tools/node.exe', 'x'); r.put('tools/build.js', 'const gate = 1;\n'); r.put('auth.js', 'if (!admin) throw 1;\n'); r.put('main.js', 'a\n');
+          r.g('add', '-A', '-f'); r.g('commit', '-q', '-m', 'one'); r.g('branch', 'base');
+          r.g('rm', '-q', 'tools/build.js', 'auth.js'); r.put('main.js', 'b\n');
+          cmdRun(r.dir, ['init', '--modes', 'quality', '--changes', 'base', 'tools', 'auth.js', 'main.js']);
+          const { dir } = loadRun(r.dir, []);
+          assert.match(fs.readFileSync(path.join(dir, 'artifacts', 'patch-s1.diff'), 'utf8'), /^-const gate = 1;$/m, 'a listed deleted file is in the patch, in a runtime folder too');
+          cmdRunHookOrDone(r.dir, 's1-reader', '### Critical ./auth.js:1 [correctness] the admin check went with the file\nscenario: s\nfix: f\n### Important the main file.js:1 no lens\n');
+          const merged = cmdRun(r.dir, ['merge']);
+          assert.match(merged, /1 open finding\(s\)[^\n]*0 dropped/, 'a ./ in front of a deleted file is the same file');
+          assert.match(merged, /NOT PARSED[^\n]*s1-reader[\s\S]*the main file\.js:1/, 'a heading that cannot be read is handed back, not swallowed');
+          cmdRun(r.dir, ['verify-plan', '--no-look']);
+          const brief = fs.readFileSync(path.join(dir, 'briefs', 'v1.md'), 'utf8');
+          const patch = /(\S[^\n]*patch-v1\.diff)/.exec(brief);
+          assert.ok(patch, 'the verify brief names a patch');
+          assert.match(fs.readFileSync(path.join(dir, 'artifacts', 'patch-v1.diff'), 'utf8'), /^-if \(!admin\) throw 1;$/m);
+          assert.doesNotMatch(fs.readFileSync(path.join(dir, 'artifacts', 'patch-v1.diff'), 'utf8'), /const gate/, 'only the deleted files the brief names');
+          assert.match(cmdShards(r.dir, ['--changes', 'base', 'auth.js', '--files']), /auth\.js  \(deleted\)/);
+          cmdRun(r.dir, ['prep']); assert.doesNotMatch(fs.readFileSync(path.join(dir, 'artifacts', 'prep.md'), 'utf8'), /auth\.js  <-/, 'no importer search for a file that is gone');
+          assert.doesNotMatch(cmdTestsMap(r.dir, ['--changes', 'base']), /auth\.js/);
+          r.put('coverage/lcov.info', 'SF:main.js\nDA:1,1\nend_of_record\n'); assert.doesNotMatch(cmdCoverage(r.dir, ['--changes', 'base']), /auth\.js/);
+          feed('Read what went with auth.js'); cmdRun(r.dir, ['add', 'gap1', '--lenses', 'correctness', '--kind', 'gap']);
+          assert.match(fs.readFileSync(path.join(dir, 'briefs', 'gap1.md'), 'utf8'), /patch-gap1\.diff/, 'a hand-made follow-up unit on a deleted file gets the patch too');
+        } finally { fs.rmSync(r.dir, { recursive: true, force: true }); }
+      });
+      ok('a removed vendored runtime stays out, and a folder left out is named', () => {
+        const r = scratchRepo('code-rt2-');
+        try {
+          r.put('.gitattributes', '*.exe binary\n'); r.put('rt/node.exe', 'x'); r.put('rt/lib/c.js', 'c\n'); r.put('own/node.exe', 'x'); r.put('own/build.js', 'a\n'); r.put('main.js', 'a\n'); r.put('was/node.exe', 'x'); r.put('was/t.js', 'a\n'); r.put('mv.js', 'm\n');
+          r.put('one.js', 'a\nb\nc\n'); r.put('grow.js', 'a\nb\n'); r.put('kept.js', 'k\n');
+          r.g('add', '-A', '-f'); r.g('commit', '-q', '-m', 'one'); r.g('branch', 'base');
+          r.g('rm', '-rq', 'rt'); r.put('main.js', 'b\n'); r.put('own/build.js', 'b\n'); fs.rmSync(path.join(r.dir, 'was/node.exe')); r.put('was/t.js', 'b\n'); r.g('mv', 'mv.js', 'moved.js'); // not staged, but the rename
+          r.put('one.js', 'a\nc\n'); r.put('grow.js', 'a\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n'); r.g('rm', '-q', '--cached', 'kept.js'); r.put('own/untracked.js', 'u\n');
+          const s = cmdScope(r.dir, ['--changes', 'base']);
+          assert.doesNotMatch(s, /  rt\//, 'removing a runtime does not put its files in scope');
+          assert.match(s, /1 changed of +3 +one\.js/, 'one removed line still counts');
+          assert.match(s, /11 changed of +13 +grow\.js/, 'added lines count in full');
+          assert.doesNotMatch(s, /\(deleted\)  kept\.js/, 'a file that is only untracked now is not deleted'); assert.doesNotMatch(s, /own\/untracked/);
+          assert.match(s, /vendored runtimes left out: [^\n]*\bown\//, 'the folder is named, so own code in it cannot vanish unseen');
+          assert.match(s, /1 changed of +2 +was\/t\.js/, 'a folder whose runtime marker went is the project\'s again');
+          assert.match(s, /left out: [^\n]*\brt\//, 'a removed runtime is named too'); assert.doesNotMatch(s, /undefined/);
+          assert.match(s, /without a changed line \(not reviewed\): mv\.js => moved\.js/, 'a rename without an edit is said, not silently gone');
+          cmdRun(r.dir, ['init', '--modes', 'quality', '--changes', 'base']);
+          assert.doesNotMatch(fs.readFileSync(path.join(loadRun(r.dir, []).dir, 'artifacts', 'patch-s1.diff'), 'utf8'), /rt\/lib\/c\.js/, 'a removed runtime is not in the patch either');
+        } finally { fs.rmSync(r.dir, { recursive: true, force: true }); }
+      });
+      ok('history: a subfolder as root still reads the whole repository, and names the folders it skips', () => {
+        const r = scratchRepo('code-hist-');
+        try {
+          r.put('own/node.exe', 'x'); r.put('own/k.py', `K = "AKIA${'T'.repeat(16)}"\n`); r.put('sub/x.py', 'x\n'); r.put('.env', 'A=1\n'); r.put('.env.example', 'A=\n'); r.put('node.exe', 'x'); r.put('web/node_modules/k.py', `K = "AKIA${'N'.repeat(16)}"\n`); r.put('py/site-packages/k.py', `K = "AKIA${'P'.repeat(16)}"\n`); r.put('root.py', `K = "AKIA${'Z'.repeat(16)}"\n`);
+          r.g('add', '-A', '-f'); r.g('commit', '-q', '-m', 'keys');
+          assert.match(cmdHistory(path.join(r.dir, 'sub'), []), /root\.py  aws-key/);
+          assert.match(cmdHistory(path.join(r.dir, 'sub'), []), / \.env  env-file-added/);
+          assert.deepEqual(cmdPrefilter(r.dir, ['security', '.env', '.env.example']).match(/\S+(?=:1  \[security\/tracked-env-file\])/g), ['.env'], 'a tracked .env is a lead, its example is not');
+          assert.match(cmdHistory(r.dir, []), /left out of the history: own\//);
+          r.g('checkout', '-q', '-b', 'side'); r.put('side.py', `K = "AKIA${'S'.repeat(16)}"\n`); r.g('add', 'side.py'); r.g('commit', '-q', '-m', 'in'); r.g('rm', '-q', 'side.py'); r.g('commit', '-q', '-m', 'out');
+          r.g('checkout', '-q', 'main'); r.put('other.py', 'o\n'); r.g('add', 'other.py'); r.g('commit', '-q', '-m', 'on'); r.g('merge', '-q', '--no-ff', 'side', '-m', 'merged');
+          const all = cmdHistory(r.dir, []);
+          assert.match(all, /side\.py  aws-key/, 'a secret that only a side branch held is still found');
+          assert.doesNotMatch(all, /node_modules|site-packages/);
+        } finally { fs.rmSync(r.dir, { recursive: true, force: true }); }
+      });
+      ok('requirements: every file is read, and subfolder files are audited by name', () => {
+        const r = scratchRepo('code-req-');
+        try {
+          for (let i = 0; i < 23; i++) r.put(`m${String(i).padStart(2, '0')}/requirements.txt`, 'foo\n');
+          r.put('tests/x.js', 'x\n'); r.g('add', '-A'); r.g('commit', '-q', '-m', 'one');
+          assert.equal(cmdDeps(r.dir).match(/requirements\.txt: 1 requirements/g).length, 23);
+          const g = cmdGates(r.dir);
+          assert.match(g, /uvx pip-audit -r "m00\/requirements\.txt" /, 'without -r the audit reads its own environment, not the project');
+          assert.doesNotMatch(g, /pytest/, 'a tests folder of another language is not a pytest gate');
+          r.put('.gitignore', 'requirements-dev.txt\n'); r.put('requirements-dev.txt', 'foo\n');
+          const gd = cmdGates(r.dir);
+          assert.match(gd, /uvx pip-audit -r "requirements-dev\.txt" -r /, 'the root file is audited by name too'); assert.match(gd, /pytest/);
+        } finally { fs.rmSync(r.dir, { recursive: true, force: true }); }
+      });
+      ok('a finding on a path with spaces is a finding, not text of the one above it', () => {
+        const p = parseResult('### Important a.js:1 [design] x\nfix: f\n### Critical docs/my file.js:3-4 [correctness] y\n');
+        assert.deepEqual(p.findings.map((f) => [f.file, f.line, f.fix]), [['a.js', '1', 'f'], ['docs/my file.js', '3-4', '']]);
+        const q = parseResult('### Important a.js:1 [design] x\nfix: f\n### Critical my file.js:3 [correctness, security] y\n### Important my file.js:5 no lens\nscenario: s\n### Suggested b.js:1 [design] z\nfix: g\n### Important my file.js [correctness] no line\n');
+        assert.deepEqual(q.findings.map((f) => [f.file, f.fix]), [['a.js', 'f'], ['my file.js', ''], ['b.js', 'g']], 'a lens list is a lens; an unreadable heading is nobody\'s text');
+        assert.deepEqual(q.stray, ['### Important my file.js:5 no lens\nscenario: s', '### Important my file.js [correctness] no line']);
+        const t = parseResult('### Important a.js:1 [design] A\nfix: f\nchecked:\n- a.js — read\n### Critical a.js:9 [design] B\nfix: g\nroute:\n- r\n');
+        assert.deepEqual([t.findings.map((f) => [f.line, f.fix]), t.extras.checked, t.extras.route], [[['1', 'f'], ['9', 'g']], ['a.js — read'], ['r']], 'a finding after a checked: or route: block is a finding');
+        const u = parseResult('### Important a.js:1 [design] x\nscenario: s1\nfix: f1\n### Critical b.js SQL injection\nscenario: s2\nfix: f2\n### High a.js:3 [x] odd\nfix: f3\n## Important (2)\n### Suggested b.js:1 [design] z\nfix: g\n');
+        assert.deepEqual(u.findings.map((f) => [f.file, f.scenario, f.fix]), [['a.js', 's1', 'f1'], ['b.js', '', 'g']], 'a heading that cannot be read never writes into the finding above');
+        assert.deepEqual(u.stray, ['### Critical b.js SQL injection\nscenario: s2\nfix: f2', '### High a.js:3 [x] odd\nfix: f3'], 'it is handed back, and a bare section title is not');
+      });
+      ok('traced: a colon separates the verdict too', () => {
+        assert.equal(surfaceCounts(['save: covered - a.js:2', 'load - finding - a.js:1', 'del — blocked — a.js:3', 'gap: the route: finding it was not possible']), 'traced: 3 entry point(s): 1 covered, 1 finding, 1 blocked');
       });
       ok('findings pipeline: merge, edit, verify-plan with the second look, verdicts, report', () => {
         fs.writeFileSync(path.join(tmp, 'src', 'hr.js'), "import fs from 'node:fs';\nfs.writeFileSync(out, data);\n");
@@ -2677,17 +3165,16 @@ function selfTest() {
           const { led } = loadRun(tmp, []);
           assert.deepEqual(led.units.map((u) => u.id).sort(), ['s1-conventions', 's1-correctness', 's1-design']);
           doneAll({
-            's1-correctness': '### Critical src/hr.js:2 [correctness] write without a temp file\nscenario: a crash mid-write leaves a torn file\nfix: write a temp file, then rename\n### Suggested src/hr.js:1 [correctness] import style\nscenario: none\nfix: none\nroute:\n- target: 0 bugs — now: 1\n- step: src/hr.js:2 — one atomic write helper — expected: the class is gone (likely) — proof: kill mid-write\nchecked:\n- src/hr.js — the write and its failure path\n- for security: src/hr.js:2 — out is caller input\n',
-            's1-design': '### Important src/hr.js:2 [design] torn write of data on a crash\nscenario: same\nfix: atomic write helper\n### Suggested src/ghost.js:9 [design] cites a file that is not there\nscenario: x\nfix: y\n',
-            's1-conventions': 'The code looks fine overall, no issues.',
+            's1-correctness': '### Critical src/hr.js:2 [correctness] write without a temp file\nscenario: a crash mid-write leaves a torn file\nfix: write a temp file, then rename\n### Suggested src/hr.js:1 [correctness] import style\nscenario: none\nfix: none\nroute:\n- target: 0 bugs — now: 1\n- step: src/hr.js:2 — one atomic write helper — expected: the class is gone (likely) — proof: kill mid-write\nchecked:\n- src/hr.js — the write and its failure path\n- for security: src/hr.js:2 — out is caller input\ntraced:\n- save() - covered - src/hr.js:2\n',
+            's1-design': '### Important src/hr.js:2 [design] Write without a temp file\nscenario: same\nfix: atomic write helper\n### Suggested src/ghost.js:9 [design] cites a file that is not there\nscenario: x\nfix: y\n',
+            's1-conventions': `The code looks fine overall, no issues.\n${'more\n'.repeat(12)}the last line`,
           });
           const merged = sh('merge');
           assert.match(merged, /2 open finding\(s\) \(1 Critical, 0 Important, 1 Suggested\), 1 dropped, 0 lead\(s\), 1 unparsed/);
           assert.match(merged, /F1 Critical src\/hr\.js:2 \[correctness,design\]/, 'same line from two lenses is one finding with both lenses');
-          assert.match(merged, /DROPPED: unresolved citation: no such file/); assert.match(merged, /NOT PARSED, merge by hand: unit s1-conventions/);
+          assert.match(merged, /DROPPED: unresolved citation: no such file/); assert.match(merged, /NOT PARSED, merge by hand: unit s1-conventions/); assert.match(merged, /\| the last line/, 'a reply to merge by hand is shown whole');
           assert.match(merged, /NO ROUTE to the target from: [^\n]*s1-design/);
           assert.match(merged, /NOT ACCOUNTED FOR by s1-design: 1 of 1 file/); assert.doesNotMatch(merged, /ACCOUNTED FOR by s1-correctness/);
-          assert.match(sh('load', 'merged'), /also: \(design\) torn write/, 'the other lens\'s wording is kept');
           assert.match(sh('merge'), /merged 0 unit\(s\)/, 'a second merge adds nothing and loses nothing');
           assert.match(sh('edit', 'F2', '--severity', 'Important'), /severity Important/);
           assert.match(sh('edit', 'F2', '--severity', 'Suggested'), /Suggested/);
@@ -2702,15 +3189,24 @@ function selfTest() {
           const rep = sh('report');
           assert.match(rep, /^target correctness: Find every bug/m); assert.match(rep, /## Route to the target[\s\S]*one atomic write helper/);
           assert.match(rep, /## Not reviewed[\s\S]*s1-design: no word about 1 of 1/); assert.match(rep, /## Noted for another lens[\s\S]*for security: src\/hr\.js:2/);
-          assert.match(rep, /## Important \(1\)/); assert.match(rep, /raised as Critical, PLAUSIBLE/); assert.match(rep, /1 Important, 1 Suggested|0 Critical, 1 Important, 1 Suggested/); assert.doesNotMatch(rep, /## Critical/);
+          assert.match(rep, /## Important \(1\)/); assert.match(rep, /traced: 1 entry point\(s\): 1 covered/, 'a traced line with hyphens counts too'); assert.match(rep, /raised as Critical, PLAUSIBLE/); assert.match(rep, /1 Important, 1 Suggested|0 Critical, 1 Important, 1 Suggested/); assert.doesNotMatch(rep, /## Critical/);
           const bogus = sh('edit', 'new', '--sev', 'Critical', '--at', 'src/hr.js:2', '--lens', 'manual', '--summary', 'bogus claim').match(/F\d+/)[0];
           assert.match(sh('verify-plan'), /unit v2 added/); assert.doesNotMatch(sh('verify-plan'), /look1/);
           doneAll({ v2: `${bogus} — REFUTED — guarded at src/hr.js:1` });
           assert.match(sh('verdicts'), new RegExp(`refuted ${bogus}: guarded`));
           assert.doesNotMatch(sh('report'), /bogus claim/, 'a refuted finding is not reported');
           assert.match(sh('edit', bogus, '--restore'), /restored/);
+          assert.match(sh('verdicts'), new RegExp(`refuted ${bogus} \\(restored by hand, stays open\\)`));
+          assert.match(sh('report'), /bogus claim/, 'a restored finding stays open when the verdicts are read again');
           for (let i = 0; i < 16; i++) sh('edit', 'new', '--sev', 'Suggested', '--at', 'src/hr.js:1', '--lens', 'manual', '--summary', `filler ${i}`);
           assert.match(sh('report'), /open findings: the full report, with every Suggested line, is in /, 'a long report goes to a file');
+          sh('init', '--modes', 'quality', '--all', 'src/hr.js', '--budget', '99', '--fresh');
+          doneAll({ 's1-correctness': '### Important src/hr.js:2 [correctness] password is written in plain text\nscenario: s1\nfix: hash it\n', 's1-design': '### Important src/hr.js:2 [design] password is compared without timing safety\nscenario: s2\nfix: constant-time compare\n' });
+          assert.match(sh('merge'), /2 open finding/, 'two faults on one line stay two findings');
+          sh('verify-plan', '--no-look'); doneAll({ v1: 'F1 — REFUTED — hashed at src/hr.js:1\nF2 — CONFIRMED — see src/hr.js:2' }); sh('verdicts');
+          assert.match(sh('report'), /compared without timing safety[^\n]*constant-time compare[^\n]*CONFIRMED/, 'refuting one fault leaves the other');
+          sh('edit', 'F1', '--restore'); sh('edit', 'F1', '--join', 'F2');
+          assert.match(sh('load', 'merged'), /also: \(design\) password is compared/, 'joined by hand, the other wording is kept');
         } finally { fs.rmSync(path.join(tmp, 'src', 'hr.js'), { force: true }); }
       });
     } finally {
@@ -2719,6 +3215,8 @@ function selfTest() {
       fs.rmSync(stateTmp, { recursive: true, force: true });
     }
   } finally {
+    baseStop = null;
+    for (const [k, v] of temp) if (v === undefined) delete process.env[k]; else process.env[k] = v;
     fs.rmSync(tmp, { recursive: true, force: true });
   }
   return probeSelfTest().then(() => 'self-test: all checks passed');

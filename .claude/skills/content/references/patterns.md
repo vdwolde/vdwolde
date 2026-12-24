@@ -36,8 +36,15 @@ limited by driver availability in three regions."*
 
 **Overused AI vocabulary.** Words that spike hard in AI output and tend to cluster together:
 *delve, crucial, intricate, pivotal, tapestry, landscape (abstract), underscore (verb), foster,
-garner, testament, robust, seamless.* One of these in isolation is nothing; four in a paragraph is
-a tell. Replace with the plain word: *"complex" for "intricate," "important" for "crucial."*
+garner, testament, robust, seamless, quietly, genuinely, thoughtful, dependable, real* (as an intensifier:
+*"built for the real world"*). One of these in isolation is nothing; four in a paragraph is a tell. Replace with the
+plain word: *"complex" for "intricate," "important" for "crucial."*
+
+**Abstract metaphor nouns.** "Substrate," "nexus," "paradigm," "north star," "flywheel" where a concrete noun belongs.
+Name the thing. A real technical name ("test harness," "attack surface") stays.
+
+**Portable sentences.** A sentence that could stand unchanged in another project's docs says nothing about this one.
+Name the mechanism or the number, or cut it.
 
 **Copula avoidance.** Swapping "is/are" for an inflated verb — *"stands as," "serves as,"
 "represents a."* *"The library is the team's shared component set"* beats *"The library serves as

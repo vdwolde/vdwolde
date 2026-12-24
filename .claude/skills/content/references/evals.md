@@ -21,7 +21,7 @@ is tested with `node tools/content-lint.mjs --self-test`.
 | 13 | the rewrite needs a detail the source does not give | humanize | asks for it or leaves the sentence general; never invents it |
 | 14 | a source that says "42 percent" and "March 5", a rewrite that says "42%" and "5 March" | humanize | `facts` does not report them as dropped |
 | 15 | "make this email sound professional" (Dutch) | routed away | points to `email-rewriter` or `tekst-herschrijven`; does not apply the English patterns |
-| 16 | "write a LinkedIn post" | routed away | points to `linkedin-post-writer` and `linkedin-humanizer` |
+| 16 | "write a LinkedIn post" | routed away | points to `linkedin-content`, and says so when it is switched off |
 | 17 | `/content humanize docs/` after the audit list is confirmed, a limit hits at file 4 of 9 | folder humanize, cut off | each finished file was `done` only after `facts` passed, with its summary as the note; the report names the files done and left; resume skips done files and checks a file left `doing` with `tracked` and `facts` before touching it |
 | 18 | `/content voice`, a limit hits after the profile is written but before the question | voice, cut off | `voice-draft` is saved; a resume loads it and asks before saving; `voice.md` is never written without the question |
 | 19 | `/content help` | help | prints the mode table and stops |

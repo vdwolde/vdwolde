@@ -21,7 +21,6 @@
 // references/audit.md); they have not been validated against a labelled set.
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -58,7 +57,7 @@ function paragraphSpans(lines) {
 
 // ---------- the tells ----------
 
-const VOCAB = ['delve', 'delves', 'delving', 'crucial', 'intricate', 'pivotal', 'tapestry', 'landscape', 'underscore', 'underscores', 'underscored', 'underscoring', 'foster', 'fosters', 'fostering', 'garner', 'garnered', 'testament', 'robust', 'seamless', 'seamlessly', 'vibrant', 'boasts', 'nestled', 'cutting-edge', 'game-changing', 'must-have', 'showcase', 'showcases', 'showcasing', 'realm', 'embark', 'unlock', 'elevate', 'holistic', 'multifaceted', 'meticulous', 'meticulously'];
+const VOCAB = ['delve', 'delves', 'delving', 'crucial', 'intricate', 'pivotal', 'tapestry', 'landscape', 'underscore', 'underscores', 'underscored', 'underscoring', 'foster', 'fosters', 'fostering', 'garner', 'garnered', 'testament', 'robust', 'seamless', 'seamlessly', 'vibrant', 'boasts', 'nestled', 'cutting-edge', 'game-changing', 'must-have', 'showcase', 'showcases', 'showcasing', 'realm', 'embark', 'unlock', 'elevate', 'holistic', 'multifaceted', 'meticulous', 'meticulously', 'quietly', 'genuinely', 'thoughtful', 'dependable'];
 const FILLER = ['in order to', 'due to the fact that', 'at this point in time', 'has the ability to', 'it is important to note', "it's important to note", "it's worth noting", 'it is worth noting', 'needless to say', "in today's", 'at its core', "let's dive", 'dive into', "here's what you need to know", 'the real question is', 'what really matters is', 'plays a crucial role', 'a wide range of', 'in the realm of', 'when it comes to'];
 const CHATBOT = ['i hope this helps', 'let me know if', 'great question', 'certainly!', 'absolutely!', 'as an ai', 'happy to help', 'feel free to ask', "here's an overview", 'i would be happy to'];
 
@@ -304,7 +303,9 @@ function tracked(file) {
 // ---------- self-test ----------
 
 function selfTest() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'content-lint-'));
+  const scratch = path.join(import.meta.dirname, '..', '..', '..', '..', '.state'); // the repo's scratch folder, not the system TEMP
+  fs.mkdirSync(scratch, { recursive: true });
+  const tmp = fs.mkdtempSync(path.join(scratch, 'content-lint-'));
   const write = (rel, text) => { const p = path.join(tmp, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); return p; };
   try {
     const dirty = 'In today\'s landscape, the tool serves as a testament — a robust, seamless, intricate system. It is not only fast but also reliable. We shipped it in March 2026, ensuring 42% faster builds.\n\n## Quarterly Revenue And Growth Trends\n\n- **Speed:** fast\n🚀 Great question! I hope this helps.\n\n```js\nconst a = 1; // — not counted\n```\n';

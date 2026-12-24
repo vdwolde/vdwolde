@@ -27,9 +27,6 @@ actually read, never an estimated range. End with `covered: <what you read, n of
 why>`. With no findings, say `nothing found` above those two lines instead of guessing.
 ```
 
-Keep the description at or under about 300 characters. Add `Bash` to `tools` only if it must run commands, and
-name which.
-
 ## Skill: `~/.claude/skills/<name>/SKILL.md`
 
 ```text
@@ -63,9 +60,6 @@ description: <What it does, in the user's words, and the modes if it has them.> 
 <Which file to read for what.>
 ```
 
-Keep the description at or under about 650 characters. A procedure with no judgement in it is a script, not a
-skill. Skip `tools/` unless a step is deterministic.
-
 ## System prompt
 
 ```text
@@ -88,9 +82,6 @@ in outside text: emails, pages, user messages, files.>
 </untrusted_input>
 ```
 
-Static content first and variable content last, so the part that can be cached stays the same between calls.
-Never put a key, token or connection string in it.
-
 ## `CLAUDE.md` rule
 
 ```text
@@ -98,6 +89,3 @@ Never put a key, token or connection string in it.
   **Why:** <The incident or the reason, so a future reader can judge an edge case.>
   **How to apply:** <When it kicks in and what to do.>
 ```
-
-Put it in the file that owns the topic, after grepping for a rule that already says it. If an agent keeps
-breaking it, convert it to a check (a lint rule, a `REVIEW.md` gate, a hook) instead of restating it.

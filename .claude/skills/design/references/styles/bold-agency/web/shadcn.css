@@ -1,0 +1,63 @@
+/* Bold Agency on Tailwind v4 + shadcn/ui on Base UI. Brand Guide v1.1.
+ * Load after the preset stylesheet and after bold-agency.css: the tokens of the preset are mapped onto the guide's tokens (tokens.css). */
+
+:root,
+.dark {
+  --background: var(--ground);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--ion-ui-from);
+  --primary-foreground: var(--on-ion-ui);
+  --secondary: var(--raised);
+  --secondary-foreground: var(--text);
+  --accent: var(--raised);
+  --accent-foreground: var(--text);
+  --destructive: var(--status-danger);
+  --border: var(--edge);
+  --input: var(--control);
+  --ring: var(--focus);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--ion-ui-from);
+  --sidebar-primary-foreground: var(--on-ion-ui);
+  --sidebar-accent: var(--raised);
+  --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--edge);
+  --sidebar-ring: var(--focus);
+  --radius: 0px; /* square corners; rounded-full stays for avatars, status dots and switch knobs */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+}
+
+/* --muted means secondary text in the guide and a fill in shadcn. The guide keeps it on <html>, where --muted-foreground
+ * reads it; from <body> down it is the fill. */
+:root { --muted-foreground: var(--text-muted); }
+body { --muted: var(--raised); }
+
+/* Arbitrary radius classes do not follow --radius. */
+[class*="rounded-["] { border-radius: 0; }
+
+/* Ion UI is a fill, not a text colour: coloured text uses the label colour, which passes on both grounds. */
+.text-primary, .hover\:text-primary:hover { color: var(--label); }
+
+[data-slot="button"] { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.005em; }
+/* At least 44 px high; the xs and sm sizes stay compact for dense rows. */
+[data-slot="button"]:not(.h-6, .h-8, .size-6, .size-8), [data-slot="input"] { min-height: var(--control-md); }
+[data-slot="button"].size-9 { min-width: var(--control-md); }
+/* The small button: 36 px to see, 44 px to hit. */
+[data-slot="button"]:is(.h-8, .size-8) { height: 36px; }
+[data-slot="button"].size-8 { width: 36px; }
+[data-slot="button"]:is(.h-8, .size-8):not(:focus-visible)::after { content: ""; position: absolute; inset: -5px; }
+/* The default variant is the main action: Ion UI. Use it once per view. */
+[data-slot="button"].bg-primary { background-image: var(--ion-ui); }
+[data-slot="button"].bg-primary:hover { filter: brightness(1.12); }
+[data-slot="button"]:focus-visible { border-color: transparent; }
+[data-slot="button"].border-border:focus-visible { border-color: var(--control); }
+[data-slot="input"] { background-color: var(--surface); border-color: var(--control); }
+/* Flat: a 1 px edge instead of a shadow; only overlays float. */
+[data-slot="card"] { box-shadow: 0 0 0 1px var(--edge); }
+[data-slot="dialog-content"] { border: 1px solid var(--edge); box-shadow: var(--shadow-overlay); }
+h1, h2, h3, h4, [data-slot="card-title"], [data-slot="dialog-title"] { font-weight: 800; }

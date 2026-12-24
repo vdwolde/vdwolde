@@ -1,6 +1,6 @@
 ---
 name: prompt
-description: Turns a rough idea into a ready-to-paste prompt or brief, raised to a 10x-100x target on the same axis, pinned to a hard invariant and ended only by a proven floor. Six modes: write (three sizes), fix (repair a prompt that gave bad output), adapt (move a prompt between targets), plan (split a big task into ordered briefs), agent (a subagent, skill, system prompt or CLAUDE.md rule), unattended (a routine, loop or headless run). Targets: Claude Code and Claude chat/API. Use when: write me a prompt, fix this prompt, adapt this prompt, split this into briefs, write a subagent, brief for a scheduled run, be delusional, 100x this.
+description: Writes raised (10x-100x) prompts and briefs for Claude Code or Claude chat/API. Modes: write, fix (bad output), adapt, plan, agent (subagent, skill, system prompt, CLAUDE.md rule), unattended (routine, loop, headless). Use when: write me a prompt, fix this prompt, adapt this prompt, split this into briefs, write a subagent, brief for a scheduled run, be delusional, 100x this.
 ---
 
 # /prompt
@@ -14,12 +14,9 @@ table below and stops.
 **Every prompt is raised.** In every mode, the output asks for an order-of-magnitude target on the axis the user
 already named (10x to 100x on a number, half of something gone, every case instead of one, every hidden rule
 proven), pinned to an invariant that does not move, judged by a referee frozen before the first change, and
-ended only by the target or a proven floor: no proof, no floor, no stopping. Claude Code briefs run as missions:
-the main session orchestrates on Opus at high effort, Sonnet subagents at medium effort implement, analyse and
-verify, and Haiku subagents at medium effort discover and fetch. They work on the current branch and make every
-change without stopping to ask. How to raise a prompt: [delusional.md](references/delusional.md). The rules the
-run itself follows: [mission-protocol.md](references/mission-protocol.md), which briefs cite instead of copying.
-The user opts out per request with "tame".
+ended only by the target or a proven floor: no proof, no floor, no stopping. Claude Code briefs run as missions,
+with the team and the models that the mission protocol sets. They work on the current branch and make every change
+without stopping to ask. The user opts out per request with "tame".
 
 ## Step 1 — Pick the mode
 
@@ -92,7 +89,7 @@ for another tool can be the *input* to `adapt`; the output is always one of the 
 2. One plain line: `Target: <Claude Code | Claude chat/API> · Optimized: <what and why>`.
 3. One plain line: `Raised: <today's ask> -> <target> · Lever: <lever> · Floor: <experiment, or "binary">`.
 4. A 1–2 line setup note, only if the text genuinely needs one before pasting. A Claude Code Standard or Full
-   brief always gets one: start the session on Opus at high effort (`/model`); delete the commit line in
+   brief always gets one: start the session on Opus at extra high effort (`/model`); delete the commit line in
    Authority if you do not want local commits; a mission has no cost limit unless you add a Budget line.
 
 ## Before delivering, verify
@@ -113,7 +110,8 @@ for another tool can be the *input* to `adapt`; the output is always one of the 
 
 Read only what the mode needs: [delusional.md](references/delusional.md) (every mode: the raise and the
 blocks a prompt carries), [mission-protocol.md](references/mission-protocol.md) (the run-time rules a brief
-cites; read it when a brief needs a detail from it), [templates.md](references/templates.md) (RTF, Chain of Thought, Few-Shot,
-File-Scope shapes), [patterns.md](references/patterns.md) (the 45 failure patterns, used by `fix`),
+cites instead of copying them; read it when a brief needs a detail from it),
+[templates.md](references/templates.md) (RTF, Shown reasoning, Few-Shot, File-Scope shapes),
+[patterns.md](references/patterns.md) (the 45 failure patterns, used by `fix`),
 [examples.md](references/examples.md) (six worked briefs, used by `write` and `plan`) and
 [skeletons.md](references/skeletons.md) (empty shapes for the `agent` mode).

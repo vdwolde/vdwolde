@@ -1,7 +1,10 @@
-# Conflicts with the vdWolde Brand Guide
+# Conflicts with the brand guides
+
+Which brand a project has: the `Brand:` line under the title of its `branding/README.md`; no line means vdWolde. The
+text and the first table are for vdWolde; [Bold Agency](#bold-agency-brand-guide-v11) has its own table.
 
 Unslop is written for a product with no brand, or a weak one, and tells the agent to invent a direction. A vdWolde
-project already has one: the Brand Guide v1.1 (`branding/brand.json`, applied through
+project already has one: the Brand Guide v1.2 (`branding/brand.json`, applied through
 [../styles/vdwolde/SPEC.md](../styles/vdwolde/SPEC.md)). Root `CLAUDE.md` § Brand makes it win over every Unslop
 rule. This file lists each place they disagree, so neither an audit nor a fix pass "unslops" the brand away.
 
@@ -24,7 +27,7 @@ template, a vendored template, a frozen work project), these rows do not apply a
 | X10 | Categories that need colour get a small status dot (I1, Icons pass) | Status always shows an icon and a word (rule 7) | A dot alone is not enough: icon plus word | Accessibility: colour is never the only signal |
 | X11 | Visuals pass: generate a hero scene with an image tool | Not in the guide; root `CLAUDE.md` § Stop and ask before covers paid generation | Ask before any paid generation; most vdWolde apps are apps, where Unslop itself says no generated image is needed | Cost and the owner's say |
 | X12 | Focus: "a visible focus ring" | 2 px signal focus ring with a gap, 32 px targets (40 px main action), reduced motion keeps a 120 ms fade (rule 9) | Use the brand's ring and target sizes | Rule 9 is stricter |
-| X13 | Contrast: text on the accent 4.5:1 | 4.5:1 text, 3:1 rings and strokes; light shade of a coloured text in Dark Mode, deep shade in Light Mode; amber and yellow use their text shade (rule 4) | Run `contrast-check.mjs` (styles/vdwolde) and `design-tools.mjs contrast` | Rule 4 names the shades per mode |
+| X13 | Contrast: text on the accent 4.5:1 | 4.5:1 text, 3:1 rings and strokes; light shade of a coloured text in Dark Mode, deep shade in Light Mode; amber, yellow and lime use their text shade (rule 4) | Run `contrast-check.mjs` (styles/vdwolde) and `design-tools.mjs contrast` | Rule 4 names the shades per mode |
 
 **What does not conflict, and so applies in full to a vdWolde app:** the audit itself; every copy rule except casing;
 the spacing disciplines (same thing, same size; grouping; alignment; density), only on the brand scale; one bright
@@ -33,6 +36,27 @@ element, quiet chrome; chart hierarchy and one highlight per chart; stat cards a
 
 A fix that would break a row above is a stop: ask before making it (root `CLAUDE.md` § Brand). A departure the
 owner approves is recorded in the project's `branding/DESIGN.md` with the reason (SPEC.md § Departures).
+
+## Bold Agency (Brand Guide v1.1)
+
+For a project marked `Brand: Bold Agency` these rows replace the table above. Source:
+[../styles/bold-agency/SPEC.md](../styles/bold-agency/SPEC.md) and `branding/bold-agency/brand.json`. Unslop's other rules
+apply in full.
+
+| Subject | Unslop says | The brand says | Keep | Still a finding |
+|---|---|---|---|---|
+| Gradient | No gradient buttons, rims or gradient words | Ion is the only accent: the main action, frames, one word or number in a headline | Ion used once per view | A second Ion accent, or a gradient that is not Ion |
+| Glass | No glassmorphism | Glass panels in the mark and on a glass card over Ion, a photo or a texture, with a fill behind text | The guide's glass | Glass on a flat ground, or text on clear glass |
+| Glow | Remove colour washes and glows | Glow is the hero and cover background; Whisper is for long reading | Those two, on the page background | A glow on a card, a button or a shadow |
+| Square corners | Controls 8 to 10 px, cards 12 to 16 px | Square everywhere; app icon, avatars, status dots and switch knobs are round | Radius 0 | A rounded button, field, card, image or dialog |
+| Weight 800 | No 700 and up | Headlines and numbers are Plus Jakarta Sans 800, titles 700 or 800 | The type scale | 800 on body text or controls |
+| Capitals in labels | Uppercase tracked labels are a tell | The Label step is small capitals with tracking: kickers, table heads, tags | The Label step | Capitals on buttons, headings or sentences |
+| Casing | Sentence case everywhere (T2) | Title Case for names and titles; sentence case for buttons, labels and messages (`brand.json › writing`) | Both cases, each in its place | Title Case on a button, label or message |
+| Direction | Invent Character and World, tint the neutrals, take the accent from it (X4) | Palette, type, Ground and Ion are given | Only Product, Moments and Signature | A new accent, tint or type family |
+| Logo | Redraw a slop logo flat (K8, K9) | The master SVG in `branding/bold-agency/logo/`, never retyped | The kit file | A redrawn, retyped or recoloured mark |
+| Scales and motion | Its own spacing, type, easing and duration values | `tokens.css` and `brand.json` own them | The tokens | A value off the Bold Agency scale |
+| Focus | A visible focus ring | The corners of Icon as a Frame, flush against the element | The corners | A ring in their place, or corners with a gap |
+| Status | A small status dot | A status always shows an icon and a word | Icon plus word | A dot or a colour alone |
 
 ---
 

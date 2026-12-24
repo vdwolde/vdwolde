@@ -2,13 +2,10 @@
 
 45 patterns that waste tokens and cause re-prompts, scoped to Claude Code and Claude chat/API —
 the only two targets `/prompt` covers. Read this file when the user pastes a prompt to fix, or a
-brief is underperforming and needs diagnosis. Used by `fix` mode (`fix.md`), which shows the top three
-changes and why; flag first any fix that would change the user's stated intent.
+brief is underperforming and needs diagnosis. Used by `fix` mode (`fix.md`).
 
-Trimmed and re-verified from the upstream `prompt-master` taxonomy (see `../LICENSE`). Patterns
-tied to specific model versions or to reasoning-native models outside the Claude family were
-removed or rewritten version-neutral — nothing here should go stale because a model version
-changed.
+Trimmed and re-verified from the upstream `prompt-master` taxonomy (see `../LICENSE`). Keep every
+pattern version-neutral: nothing here should go stale because a model version changed.
 
 ---
 

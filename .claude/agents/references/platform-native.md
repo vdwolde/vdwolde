@@ -90,7 +90,7 @@ not findings.
 | Ladder of `:nth-child(n)` rules that only step `animation-delay` / `transition-delay` (**scan**) | `calc(sibling-index() * step)` after a `--sibling-index` custom-property declaration | N 2026-08-18 | `dynamic-sibling-animations` |
 | `aos`, `scrollreveal`, `wowjs`, or `IntersectionObserver` only to fade things in on scroll (**scan**) | `animation-timeline: view()` behind `@supports`; a decorative reveal needs no fallback | N 2026-10-27 | `scroll-entry-exit-effects` |
 | `max-height` transition to fake height `auto` (**scan**) | `interpolate-size: allow-keywords`, `max-height` kept as fallback | L | `animate-to-intrinsic-sizes` |
-| Global `* { animation-duration: 0.01ms }` reduced-motion override | per-animation `@media (prefers-reduced-motion: …)`. **Not a finding in a project on the vdWolde Brand Guide recipe**: the guide mandates one global rule (a documented decision, see Rules of use) | · | `motion` |
+| Global `* { animation-duration: 0.01ms }` reduced-motion override | per-animation `@media (prefers-reduced-motion: …)`. **Not a finding in a project on a brand-guide recipe (vdWolde or Bold Agency)**: the guide mandates one global rule (a documented decision, see Rules of use) | · | `motion` |
 | `react-wrap-balancer`, `balance-text`, `balanceText()` (**scan**) | `text-wrap: balance` | N 2024-05-13, degrades | `improve-text-layout-and-legibility` |
 | `fitty`, `fitText` (**scan**) | `text-fit` is L: keep the script, note the native path | L | `equal-width-text-lines` |
 | `border-bottom` underline hack (**scan**) | `text-decoration` + `text-underline-offset` + `text-decoration-thickness` | · | `custom-text-decorations` |

@@ -2,8 +2,8 @@
 
 Lens: `tests` (1 agent per shard, `review-runner`).
 
-**Target: delete 90% of the tests and still cover every function completely.** The lens file owns the text
-([tests.md](../../../agents/references/lenses/tests.md) § The target); the reviewer gets it first in its brief.
+**Target: delete 90% of the tests and still cover every function completely**
+([lens](../../../agents/references/lenses/tests.md)).
 
 ## Before the agent
 

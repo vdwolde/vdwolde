@@ -2,8 +2,8 @@
 
 Lens: `performance` (1 agent per shard, `review-runner`).
 
-**Target: make the app 100x faster** on every path a user waits on, with the same output. The lens file owns the text
-([performance.md](../../../agents/references/lenses/performance.md) § The target); the reviewer gets it first in its brief.
+**Target: make the app 100x faster** on every path a user waits on, with the same output
+([lens](../../../agents/references/lenses/performance.md)).
 
 ## Before the agent: climb the measurement ladder as far as it goes
 

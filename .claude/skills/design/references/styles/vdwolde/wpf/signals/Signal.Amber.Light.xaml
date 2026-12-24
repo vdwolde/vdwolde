@@ -1,4 +1,4 @@
-<!-- vdWolde signal: Amber, Light Mode. Brand Guide v1.1. One signal per app: the primary action, the active state and the focus ring.
+<!-- vdWolde signal: Amber, Light Mode. Brand Guide v1.2. One signal per app: the primary action, the active state and the focus ring.
      VdW.Signal = vivid (fills, rings, icons); VdW.SignalFill = fill behind labelled controls; VdW.SignalText = coloured text with 4.5:1 on this mode's surfaces.
      VdW.OnSignal = text/icon on a signal fill (always the ground colour of Dark Mode, #0F1115, for contrast).
      Edge light: a 3 px Border at the bottom edge of the window with Background={DynamicResource VdW.EdgeLightMiddle} (or Low/High). -->

@@ -1,0 +1,939 @@
+{
+  "$schema_note": "Every value in the Bold Agency Brand Guide. The guide PDF shows them; this file is the source for code and AI agents.",
+  "brand": "Bold Agency",
+  "version": "1.1",
+  "date": "22-12-2026",
+  "guide": "Bold Agency Brand Guide - V1.0.pdf",
+  "guide_note": "The PDF shows version 1.0. The live guide artifact is version 1.1 and wins.",
+  "contact": {
+    "name": "Bold Agency",
+    "address": "Dordtselaan 198-D, 3073 GR Rotterdam",
+    "email": "info@boldagency.nl",
+    "website": "boldagency.nl",
+    "phone": "06 15 35 39 12",
+    "kvk": "73897078",
+    "btw": "NL002391204B45",
+    "iban": "[IBAN]"
+  },
+  "language": {
+    "guide": "English (UK)",
+    "dutch_clients": "Dutch for Dutch clients, the website and proposals",
+    "international": "English (UK) for international work",
+    "rule": "One language per piece."
+  },
+  "principles": [
+    {
+      "no": 1,
+      "title": "The Block Stays Empty",
+      "rule": "The middle of the mark shows only what is behind it: no colour, no line, no shadow. The same goes for every frame: what sits inside is never tinted."
+    },
+    {
+      "no": 2,
+      "title": "Ion Is the Accent",
+      "rule": "One gradient, violet to cyan, for every accent. Neutrals do the rest. A family colour only appears in its two-tone mark and on that service’s own pages."
+    },
+    {
+      "no": 3,
+      "title": "Glass Needs Something Behind It",
+      "rule": "Glass sits on the Ion gradient, a photo or the test texture, never on a flat ground. The glass icon starts at 120 px, glass frames at 10 px thick."
+    },
+    {
+      "no": 4,
+      "title": "Square Corners",
+      "rule": "The mark has square corners, and so does everything around it: buttons, fields, cards and images. The only rounded shapes are the squircle tile of an app icon and the circle of an avatar."
+    },
+    {
+      "no": 5,
+      "title": "One Frame per View",
+      "rule": "Icon as a Frame points at the one thing that matters: one word, one image or one button per screen, slide or page. The frame always sits directly against it, with no gap; only the wordmarks WM3a and WM3b keep a gap."
+    },
+    {
+      "no": 6,
+      "title": "Font Type",
+      "rule": "Plus Jakarta Sans for the wordmark, headings and numbers, Inter for everything else. Labels are small Inter capitals. Instrument Serif Italic is the one exception."
+    }
+  ],
+  "colour": {
+    "neutrals": {
+      "dark_mode": {
+        "ground": {
+          "hex": "#070B1E",
+          "use": "page"
+        },
+        "surface": {
+          "hex": "#0E1330",
+          "use": "cards, panels"
+        },
+        "raised": {
+          "hex": "#151B42",
+          "use": "menus, hover, code"
+        },
+        "edge": {
+          "hex": "#222A55",
+          "use": "decorative lines, card borders"
+        },
+        "control": {
+          "hex": "#6C75AD",
+          "use": "fields, secondary buttons (3:1 on ground)"
+        },
+        "text": {
+          "hex": "#EEF1FF",
+          "use": "body and headings",
+          "contrast_on_surface": 16.16
+        },
+        "muted": {
+          "hex": "#A3ABD6",
+          "use": "secondary text",
+          "contrast_on_surface": 8.1
+        },
+        "subtle": {
+          "hex": "#8D95C4",
+          "use": "hints, captions",
+          "contrast_on_surface": 6.26
+        },
+        "label": {
+          "hex": "#B9A8FF",
+          "use": "section numbers, focus ring",
+          "contrast_on_surface": 8.76
+        }
+      },
+      "light_mode": {
+        "ground": {
+          "hex": "#F4F6FF",
+          "use": "page"
+        },
+        "surface": {
+          "hex": "#FFFFFF",
+          "use": "cards, panels"
+        },
+        "raised": {
+          "hex": "#F9FAFF",
+          "use": "menus, hover, code"
+        },
+        "edge": {
+          "hex": "#DDE1F3",
+          "use": "decorative lines, card borders"
+        },
+        "control": {
+          "hex": "#767CA6",
+          "use": "fields, secondary buttons (3:1 on ground)"
+        },
+        "text": {
+          "hex": "#0B0E2A",
+          "use": "body and headings",
+          "contrast_on_surface": 18.91
+        },
+        "muted": {
+          "hex": "#4D5280",
+          "use": "secondary text",
+          "contrast_on_surface": 7.41
+        },
+        "subtle": {
+          "hex": "#626896",
+          "use": "hints, captions",
+          "contrast_on_surface": 5.33
+        },
+        "label": {
+          "hex": "#5B3FF0",
+          "use": "section numbers, focus ring",
+          "contrast_on_surface": 6.15
+        }
+      }
+    },
+    "ion": {
+      "stops": [
+        {
+          "name": "Violet",
+          "hex": "#8B6CFF",
+          "deep": "#6C54C7"
+        },
+        {
+          "name": "Periwinkle",
+          "hex": "#7179FF",
+          "deep": "#585EC7"
+        },
+        {
+          "name": "Electric Blue",
+          "hex": "#3D8BFF",
+          "deep": "#306CC7"
+        },
+        {
+          "name": "Cyan",
+          "hex": "#2FD3EA",
+          "deep": "#1C7C89"
+        }
+      ],
+      "gradients": {
+        "ion": "linear-gradient(135deg,rgba(139,108,255,1) 0%,rgba(113,121,255,1) 30%,rgba(61,139,255,1) 60%,rgba(47,211,234,1) 100%)",
+        "ion_ui": "linear-gradient(135deg,#5B3FF0 0%,#4C48EC 17%,#3A4FE7 33%,#2456E0 50%,#0067C7 67%,#0071AB 83%,#0E7490 100%)",
+        "ion_light": "linear-gradient(135deg,#C4B5FF 0%,#B5B6FF 17%,#A4B7FF 33%,#93B8FF 50%,#87CAFF 67%,#84DBFE 83%,#8BE9F7 100%)",
+        "glass_tint": "linear-gradient(135deg,rgba(139,108,255,0.36) 0%,rgba(113,121,255,0.36) 30%,rgba(61,139,255,0.36) 60%,rgba(47,211,234,0.36) 100%)"
+      },
+      "rule": "Ion is the only accent. Ion UI behind white labels (5.36:1 at its lightest point). Ion Light for gradient text on dark grounds."
+    },
+    "intensity": {
+      "whisper": "14% wash, documents and product screens",
+      "glow": "75% wash, hero, covers, social, behind the glass mark",
+      "full": "solid Ion, once per view"
+    },
+    "family": [
+      {
+        "code": "F1",
+        "name": "Websites",
+        "kind": "Service",
+        "colour_name": "Violet",
+        "vivid": "#5B3FF0",
+        "light": "#A090F6",
+        "deep": "#4731BB",
+        "ui": "#5B3FF0"
+      },
+      {
+        "code": "F2",
+        "name": "AI",
+        "kind": "Service",
+        "colour_name": "Electric",
+        "vivid": "#2F6BFF",
+        "light": "#86A9FF",
+        "deep": "#2553C7",
+        "ui": "#2F6AFC"
+      },
+      {
+        "code": "F3",
+        "name": "Video and Photo",
+        "kind": "Service",
+        "colour_name": "Teal",
+        "vivid": "#0891B2",
+        "light": "#70BFD2",
+        "deep": "#06718B",
+        "ui": "#07819E"
+      },
+      {
+        "code": "F4",
+        "name": "Branding",
+        "kind": "Service",
+        "colour_name": "Magenta",
+        "vivid": "#C026D3",
+        "light": "#DA81E5",
+        "deep": "#961EA5",
+        "ui": "#C026D3"
+      },
+      {
+        "code": "F5",
+        "name": "Site Scanner",
+        "kind": "Product",
+        "colour_name": "Purple",
+        "vivid": "#9333EA",
+        "light": "#C089F3",
+        "deep": "#7328B7",
+        "ui": "#9333EA"
+      },
+      {
+        "code": "F6",
+        "name": "Site Planner",
+        "kind": "Product",
+        "colour_name": "Green",
+        "vivid": "#059669",
+        "light": "#6EC2A8",
+        "deep": "#047552",
+        "ui": "#04875E"
+      },
+      {
+        "code": "F7",
+        "name": "Review Booster",
+        "kind": "Product",
+        "colour_name": "Amber",
+        "vivid": "#D97706",
+        "light": "#E9B06F",
+        "deep": "#A95D05",
+        "ui": "#B26205"
+      }
+    ],
+    "free_for_new_services": [
+      {
+        "name": "Lime",
+        "hex": "#65A30D"
+      },
+      {
+        "name": "Sky",
+        "hex": "#0284C7",
+        "note": "use last, close to AI"
+      }
+    ],
+    "family_rule": "A family colour only appears in its two-tone mark and on that service's own pages, always next to Ion. Light shade for text in Dark Mode, deep shade in Light Mode, UI fill behind white labels.",
+    "status": [
+      {
+        "name": "ok",
+        "meaning": "Done, live, passed",
+        "dark_mode": "#22C55E",
+        "light_mode": "#15803D",
+        "contrast_dark": 7.98,
+        "contrast_light": 4.65
+      },
+      {
+        "name": "warn",
+        "meaning": "Needs attention",
+        "dark_mode": "#F5A524",
+        "light_mode": "#8F5F12",
+        "contrast_dark": 8.91,
+        "contrast_light": 5.11
+      },
+      {
+        "name": "danger",
+        "meaning": "Failed, broken, stop",
+        "dark_mode": "#F2555A",
+        "light_mode": "#B4232A",
+        "contrast_dark": 5.39,
+        "contrast_light": 6.06
+      },
+      {
+        "name": "info",
+        "meaning": "Neutral information",
+        "dark_mode": "#7FB2FF",
+        "light_mode": "#1F4FB8",
+        "contrast_dark": 8.41,
+        "contrast_light": 6.79
+      }
+    ],
+    "status_rule": "A status always shows an icon and a word, never colour alone.",
+    "backgrounds": {
+      "dark": {
+        "ground": "#070B1E",
+        "whisper": "radial-gradient(90% 100% at 6% 6%, rgba(139,108,255,0.14) 0%, rgba(139,108,255,0) 72%),radial-gradient(90% 100% at 96% 96%, rgba(29,156,254,0.14) 0%, rgba(29,156,254,0) 72%),radial-gradient(70% 80% at 98% 2%, rgba(47,211,234,0.08) 0%, rgba(47,211,234,0) 70%),#070B1E",
+        "glow": "radial-gradient(90% 100% at 6% 6%, rgba(139,108,255,0.75) 0%, rgba(139,108,255,0) 72%),radial-gradient(90% 100% at 96% 96%, rgba(29,156,254,0.75) 0%, rgba(29,156,254,0) 72%),radial-gradient(70% 80% at 98% 2%, rgba(47,211,234,0.45) 0%, rgba(47,211,234,0) 70%),#0B1036"
+      },
+      "light": {
+        "ground": "#F4F6FF",
+        "whisper": "radial-gradient(90% 100% at 6% 6%, rgba(139,108,255,.2) 0%, rgba(139,108,255,0) 70%),radial-gradient(90% 100% at 96% 96%, rgba(29,156,254,.18) 0%, rgba(29,156,254,0) 70%),radial-gradient(70% 80% at 98% 2%, rgba(47,211,234,.16) 0%, rgba(47,211,234,0) 70%),#FFFFFF",
+        "glow": "radial-gradient(90% 100% at 6% 6%, rgba(139,108,255,.85) 0%, rgba(139,108,255,0) 70%),radial-gradient(90% 100% at 96% 96%, rgba(29,156,254,.8) 0%, rgba(29,156,254,0) 70%),radial-gradient(70% 80% at 98% 2%, rgba(47,211,234,.7) 0%, rgba(47,211,234,0) 70%),radial-gradient(70% 80% at 2% 98%, rgba(98,127,255,.55) 0%, rgba(98,127,255,0) 70%),#FFFFFF",
+        "surface": "#FFFFFF"
+      }
+    },
+    "texture": "Fine 28 px grid, two thin lines, a dot and a square. Only for judging glass, never in finished work."
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "name": "Plus Jakarta Sans",
+        "use": "wordmark, headings, buttons, numbers",
+        "weights": [
+          300,
+          700,
+          800
+        ],
+        "files": "fonts/plus-jakarta-sans/"
+      },
+      "body": {
+        "name": "Inter",
+        "use": "body, interface, captions, labels",
+        "weights": [
+          400,
+          500,
+          600
+        ],
+        "files": "fonts/inter/"
+      },
+      "exception": {
+        "name": "Instrument Serif Italic",
+        "use": "one word in a headline of 40 px or more, at most once per page",
+        "files": "fonts/instrument-serif/"
+      },
+      "code": {
+        "name": "IBM Plex Mono",
+        "use": "paths, tokens and code",
+        "files": "fonts/ibm-plex-mono/"
+      }
+    },
+    "scale": [
+      {
+        "name": "Display",
+        "family": "Plus Jakarta Sans",
+        "weight": 800,
+        "size_px": 96,
+        "line_height": 0.95,
+        "tracking": "-3.5%",
+        "print": "40 pt",
+        "use": "Covers, the website hero, one per page."
+      },
+      {
+        "name": "Headline 1",
+        "family": "Plus Jakarta Sans",
+        "weight": 800,
+        "size_px": 56,
+        "line_height": 1.0,
+        "tracking": "-3%",
+        "print": "26 pt",
+        "use": "Page and slide titles."
+      },
+      {
+        "name": "Headline 2",
+        "family": "Plus Jakarta Sans",
+        "weight": 800,
+        "size_px": 40,
+        "line_height": 1.1,
+        "tracking": "-2.5%",
+        "print": "18 pt",
+        "use": "Section titles."
+      },
+      {
+        "name": "Headline 3",
+        "family": "Plus Jakarta Sans",
+        "weight": 800,
+        "size_px": 30,
+        "line_height": 1.1,
+        "tracking": "-2%",
+        "print": "14 pt",
+        "use": "Sub-sections, card titles on the web."
+      },
+      {
+        "name": "Title",
+        "family": "Plus Jakarta Sans",
+        "weight": 700,
+        "size_px": 20,
+        "line_height": 1.25,
+        "tracking": "-1%",
+        "print": "11 pt",
+        "use": "Card and list titles, table heads in print."
+      },
+      {
+        "name": "Lead",
+        "family": "Inter",
+        "weight": 400,
+        "size_px": 19,
+        "line_height": 1.55,
+        "tracking": "0",
+        "print": "11 pt",
+        "use": "The first paragraph under a headline."
+      },
+      {
+        "name": "Body",
+        "family": "Inter",
+        "weight": 400,
+        "size_px": 16,
+        "line_height": 1.6,
+        "tracking": "0",
+        "print": "10 pt",
+        "use": "Everything people read."
+      },
+      {
+        "name": "Small",
+        "family": "Inter",
+        "weight": 400,
+        "size_px": 14,
+        "line_height": 1.5,
+        "tracking": "0",
+        "print": "8 pt",
+        "use": "Captions, help text, footers."
+      },
+      {
+        "name": "Label",
+        "family": "Inter",
+        "weight": 600,
+        "size_px": 12,
+        "line_height": 1.0,
+        "tracking": "+10%, capitals",
+        "print": "7 pt",
+        "use": "Kickers, table heads, tags."
+      },
+      {
+        "name": "Number",
+        "family": "Plus Jakarta Sans",
+        "weight": 800,
+        "size_px": 48,
+        "line_height": 1.0,
+        "tracking": "-3%, tabular",
+        "print": "24 pt",
+        "use": "Scores, prices, results."
+      },
+      {
+        "name": "Code",
+        "family": "IBM Plex Mono",
+        "weight": 500,
+        "size_px": 13,
+        "line_height": 1.4,
+        "tracking": "0",
+        "print": "8 pt",
+        "use": "Paths, tokens and code."
+      }
+    ],
+    "numbers": "Plus Jakarta Sans with font-variant-numeric: tabular-nums; Dutch format € 1.250,00, -€ 350,00",
+    "subsets": "Load latin and latin-ext."
+  },
+  "logo": {
+    "anatomy": {
+      "grid": 100,
+      "panel_thickness": 20,
+      "block": 60,
+      "offset": 20,
+      "touch_points": 2,
+      "parts": [
+        {
+          "no": 1,
+          "part": "Grid",
+          "rule": "A 100 × 100 square. Every measurement in the mark is a multiple of 20."
+        },
+        {
+          "no": 2,
+          "part": "Two Panels",
+          "rule": "Two L-shaped panels, 20 thick: one to the top right, one to the bottom left. Together they are two squares of 80, pulled 20 apart."
+        },
+        {
+          "no": 3,
+          "part": "The Block",
+          "rule": "60 × 60 in the middle, completely empty. It shows only the background, yet hides the panels behind it."
+        },
+        {
+          "no": 4,
+          "part": "Glass",
+          "rule": "Ion at 36% from violet (top left) to cyan (bottom right), blur 6 px, saturate 170%. One gradient across both panels."
+        },
+        {
+          "no": 5,
+          "part": "Rim",
+          "rule": "The Outline colours at 55%, inside the glass only. 1 px at 150 px and scaled with the icon, so it stays a fine line."
+        },
+        {
+          "no": 6,
+          "part": "Touch and Shadow",
+          "rule": "The panels just touch at two corners (circles). A soft ink shadow, blur 3%, offset 1.2% and 3%, falls outside the block only."
+        }
+      ],
+      "rule": "The block in the middle stays empty: no colour, no line, no shadow. It shows only the background."
+    },
+    "icon_versions": [
+      {
+        "code": "IC1",
+        "name": "Solid, White",
+        "use": "dark grounds, photos, Ion; favicons, small sizes",
+        "file": "logo/icon/bold-agency-icon-white.svg"
+      },
+      {
+        "code": "IC2",
+        "name": "Solid, Ink",
+        "use": "light grounds and paper",
+        "file": "logo/icon/bold-agency-icon-ink.svg"
+      },
+      {
+        "code": "IC3",
+        "name": "Outline",
+        "use": "large decorative use, never below 64 px",
+        "file": "logo/icon/bold-agency-icon-outline.svg"
+      },
+      {
+        "code": "IC4",
+        "name": "Two-tone",
+        "use": "a service or product; one panel takes the family colour",
+        "file": "family/<name>.svg"
+      },
+      {
+        "code": "IC5",
+        "name": "Solid, Ion",
+        "use": "the mark cut out of the Ion Glow, on white or light Ion",
+        "file": "logo/icon/bold-agency-icon-ion.svg"
+      },
+      {
+        "code": "IC6",
+        "name": "Glass Panels",
+        "use": "the signature, from 120 px, on Ion, a photo or texture",
+        "file": "logo/icon/bold-agency-icon-glass.svg"
+      }
+    ],
+    "glass": [
+      {
+        "code": "GP1",
+        "name": "Violet and Blue",
+        "tint": "Ion at 36%",
+        "blur": "6px saturate(170%) brightness(1.06)",
+        "rim": "Outline colours at 55%",
+        "shadow": "26%",
+        "ground": "dark Glow"
+      },
+      {
+        "code": "GP2",
+        "name": "White",
+        "tint": "white 30% to 22%",
+        "blur": "8px",
+        "rim": "white 50%",
+        "shadow": "26%",
+        "ground": "dark Glow, photos"
+      },
+      {
+        "code": "GP3",
+        "name": "Lens",
+        "tint": "none (white 3% to 1%)",
+        "blur": "blur(4px) saturate(150%) brightness(1.3)",
+        "rim": "white 40%",
+        "shadow": "26%",
+        "ground": "dark Glow; amplifies the colour behind it"
+      },
+      {
+        "code": "GP4",
+        "name": "Black",
+        "tint": "black 40% to 32%",
+        "blur": "6px",
+        "rim": "white 22%",
+        "shadow": "14%",
+        "ground": "light Ion only"
+      }
+    ],
+    "glass_rules": {
+      "minimum": "120 px",
+      "sheen": "white band 3% at 75%, 45 degrees bottom left to top right, every 4.5 s; only in The Click and on the glass panels",
+      "rim": "1 px at 150 px, scaled with the icon, inside the glass only; both panels share one stroke so touch points are not drawn twice",
+      "never": "on a flat ground, with a coloured block, with text on the glass, rotated or animated otherwise"
+    },
+    "wordmarks": {
+      "spacing": {
+        "bold": "Plus Jakarta Sans 800",
+        "agency": "Plus Jakarta Sans 300",
+        "letter_gap_em": 0.06,
+        "word_space_em": 0.3,
+        "icon_em": 0.9,
+        "icon_gap_em": 0.3,
+        "kerning": "off; letters placed from measured outlines"
+      },
+      "structures": [
+        {
+          "code": "WM1",
+          "name": "Primary",
+          "rule": "Icon to the left, one line. Default everywhere."
+        },
+        {
+          "code": "WM2",
+          "name": "Icon as the o",
+          "rule": "Icon = x-height (54.6%) on the baseline; for big moments."
+        },
+        {
+          "code": "WM3a",
+          "name": "Full Frame",
+          "rule": "Frame 1/9 of type size around the cap height, gap 1/10 (the one exception to flush frames)."
+        },
+        {
+          "code": "WM3b",
+          "name": "Corners",
+          "rule": "Arm 4 x thickness, same gap as WM3a."
+        },
+        {
+          "code": "WM4",
+          "name": "Stacked",
+          "rule": "Icon = 2 cap heights + line gap; line and icon gap = one panel (20% of the icon)."
+        },
+        {
+          "code": "WM5",
+          "name": "Name Only",
+          "rule": "Use whenever the icon already appears large in the same view. Never show the icon twice in one view."
+        }
+      ],
+      "rule": "Never retype the wordmark; always use the files in logo/wordmark/."
+    },
+    "clear_space": "20% of the icon height (one panel) on every side",
+    "minimum_sizes": {
+      "solid_icon": "16 px / 4 mm",
+      "glass_icon": "120 px / 30 mm",
+      "WM1_WM3": "120 px / 30 mm wide",
+      "WM2": "160 px / 40 mm wide",
+      "WM4": "64 px / 16 mm tall",
+      "WM5": "100 px / 25 mm wide",
+      "outline": "64 px / 16 mm"
+    },
+    "sizes": [
+      {
+        "where": "Browser favicon",
+        "version": "Solid, white on the Ion Glow",
+        "size": "16, 32 px"
+      },
+      {
+        "where": "Website navigation",
+        "version": "WM1, or WM5 when the icon is in the hero",
+        "size": "28 px type"
+      },
+      {
+        "where": "Website hero",
+        "version": "WM2 or the glass icon",
+        "size": "120 px icon and up"
+      },
+      {
+        "where": "Email signature",
+        "version": "WM1, solid",
+        "size": "20 px type"
+      },
+      {
+        "where": "Business card",
+        "version": "WM1 front, glass icon back",
+        "size": "9 pt type"
+      },
+      {
+        "where": "Letter, invoice, proposal",
+        "version": "WM1, ink",
+        "size": "11 pt type"
+      },
+      {
+        "where": "Slides",
+        "version": "WM1 small, glass icon on the cover",
+        "size": "18 px type, 240 px icon"
+      },
+      {
+        "where": "LinkedIn avatar",
+        "version": "White on Ion, see App Icons and Avatars",
+        "size": "400 px upload"
+      },
+      {
+        "where": "Social post",
+        "version": "WM4 or the glass icon",
+        "size": "1080 × 1080, icon 160 px"
+      },
+      {
+        "where": "Video end card",
+        "version": "The Click, then WM1",
+        "size": "1920 × 1080, icon 320 px"
+      }
+    ],
+    "standalone": {
+      "rules": [
+        "1 White on the Ion Glow",
+        "2 Ion (cut out of the Glow) or black on white",
+        "3 White or light Ion on black",
+        "4 Ion or black on light Ion"
+      ],
+      "variants": [
+        {
+          "code": "AP1",
+          "name": "White on Ion",
+          "rule": 1
+        },
+        {
+          "code": "AP2",
+          "name": "Ion on white",
+          "rule": 2
+        },
+        {
+          "code": "AP3",
+          "name": "Black on white",
+          "rule": 2
+        },
+        {
+          "code": "AP4",
+          "name": "White on black",
+          "rule": 3
+        },
+        {
+          "code": "AP5",
+          "name": "Light Ion on black",
+          "rule": 3
+        },
+        {
+          "code": "AP6",
+          "name": "Ion on light Ion",
+          "rule": 4
+        },
+        {
+          "code": "AP7",
+          "name": "Black on light Ion",
+          "rule": 4
+        }
+      ],
+      "tile": "App icon: squircle, superellipse n = 5. Avatar: circle. Icon 57% of the tile, square corners.",
+      "default": "AP1"
+    }
+  },
+  "frames": {
+    "variants": [
+      {
+        "code": "FR1",
+        "name": "Full frame",
+        "use": "brand moments"
+      },
+      {
+        "code": "FR2",
+        "name": "Corners",
+        "use": "interface"
+      },
+      {
+        "code": "FR3",
+        "name": "Glass frame, full",
+        "use": "hero images on Ion or a photo, from 10 px"
+      },
+      {
+        "code": "FR4",
+        "name": "Glass frame, corners",
+        "use": "same, corners only"
+      }
+    ],
+    "thickness": {
+      "word": "1/9 of the type size",
+      "button": "3 px",
+      "card": "4 px",
+      "image": "1.5% of width, min 6 px",
+      "focus_ring": "2 px, FR2 in Lilac (dark) or Violet (light)",
+      "glass": "10 px and up"
+    },
+    "rules": [
+      "Always flush against the element (no gap), except WM3a and WM3b.",
+      "Each frame is built as one piece, never from separate parts.",
+      "One frame per view.",
+      "The inside is never tinted."
+    ]
+  },
+  "components": {
+    "radius_px": 0,
+    "radius_rule": "Square corners everywhere; only app icon tiles (squircle) and avatars (circle) are round.",
+    "spacing_px": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96
+    ],
+    "button_heights_px": [
+      54,
+      44,
+      36
+    ],
+    "button_label": "Plus Jakarta Sans 600",
+    "primary": "Ion UI fill, white label, one per view",
+    "focus": "FR2 corners, 2 px, Lilac or Violet, flush",
+    "glass_card": "55% ink or 62% white fill behind text, blur 20 px",
+    "min_target_px": 44,
+    "small_button": "The 36 px button keeps its look and gets a 44 px hit area."
+  },
+  "motion": {
+    "durations_ms": {
+      "hover_press": 120,
+      "menus_toasts": 200,
+      "dialogs_pages": 300
+    },
+    "ease_out": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    "ease_in": "cubic-bezier(0.4, 0, 1, 1)",
+    "the_click": {
+      "loop_s": 5,
+      "timeline": [
+        [
+          "hold",
+          0,
+          1.5
+        ],
+        [
+          "fly_in",
+          1.5,
+          2.2
+        ],
+        [
+          "empty",
+          2.2,
+          2.7
+        ],
+        [
+          "fly_out_to_106%",
+          2.7,
+          3.4
+        ],
+        [
+          "settle",
+          3.4,
+          3.65
+        ]
+      ],
+      "easing": "ease-in-out cubic, settle ease-out",
+      "files": [
+        "logo/the-click/the-click.mp4",
+        "logo/the-click/the-click.gif"
+      ]
+    },
+    "never_moves": "wordmark, backgrounds, Ion gradient",
+    "reduced_motion": "The Click shows the final mark; slides become 120 ms fades"
+  },
+  "writing": [
+    {
+      "topic": "Capitals",
+      "rule": "Title Case for names and titles: services, products, pages and sections. Sentence case for everything else: buttons, labels and messages.",
+      "do": "Site Scanner · Plan a call",
+      "dont": "Plan A Call"
+    },
+    {
+      "topic": "Language",
+      "rule": "One language per piece. Dutch for Dutch clients, the website and proposals. English in UK spelling for international work and this design system.",
+      "do": "Offerte voor [Client] · Colour · Centre",
+      "dont": "Onze AI solutions voor jouw business"
+    },
+    {
+      "topic": "Buttons",
+      "rule": "Start with a verb and say what will happen. Add a number when it helps people know what they agree to.",
+      "do": "Plan a call · Scan my site",
+      "dont": "Submit · Click here"
+    },
+    {
+      "topic": "Tone",
+      "rule": "Bold, not loud. Short, confident and concrete: promise a result, then show the proof. No hype words, no exclamation marks.",
+      "do": "Your site now loads in 1.2 seconds.",
+      "dont": "Revolutionary AI-powered solutions!"
+    },
+    {
+      "topic": "Numbers",
+      "rule": "Follow the language of the piece and set figures in Plus Jakarta Sans with tabular figures. In Dutch: a full stop for thousands, a comma for decimals and a space after the euro sign.",
+      "do": "€ 1.250,00 · 87 / 100 · 3 weken",
+      "dont": "1250 EUR · 87%score"
+    },
+    {
+      "topic": "Credit",
+      "rule": "Client work is signed “Design by Bold Agency” in the footer, in plain text or the small WM1 wordmark, linked to the website.",
+      "do": "Design by Bold Agency",
+      "dont": "Powered by BOLD AGENCY"
+    }
+  ],
+  "accessibility": [
+    {
+      "topic": "Contrast",
+      "rule": "4.5:1 for text, 3:1 for rings, strokes and icons. Every colour is tested in Colour › Contrast Levels."
+    },
+    {
+      "topic": "Never Colour Alone",
+      "rule": "A status always shows an icon and a word, so it still reads without colour."
+    },
+    {
+      "topic": "Visible Focus",
+      "rule": "The corners of Icon as a Frame, 2 px in Lilac, flush against everything you can click or type in."
+    },
+    {
+      "topic": "Keyboard",
+      "rule": "Every action works with the keyboard, and the tab order follows the reading order."
+    },
+    {
+      "topic": "Target Size",
+      "rule": "Buttons and fields have a hit area at least 44 px high: the 36 px button keeps its look inside a 44 px hit area. Links in text get at least 24 px of hit area."
+    },
+    {
+      "topic": "Text Size",
+      "rule": "Body text is at least 16 px on the web and 10 pt in print. Only labels go smaller, down to 11 px."
+    },
+    {
+      "topic": "Text on Glass",
+      "rule": "Text never sits on clear glass. Glass behind text gets a 60% white or 45% ink fill and must pass 4.5:1."
+    },
+    {
+      "topic": "Both Modes",
+      "rule": "Every page and screen works in Dark Mode and Light Mode and follows the system setting."
+    },
+    {
+      "topic": "Calm Motion",
+      "rule": "Respect reduced motion. Nothing flashes more than three times a second."
+    }
+  ],
+  "files": {
+    "guide": "Bold Agency Brand Guide - V1.0.pdf",
+    "tokens": [
+      "tokens/tokens.css",
+      "tokens/tokens.json"
+    ],
+    "colours": "colours/",
+    "fonts": "fonts/",
+    "logo": "logo/",
+    "family": "family/",
+    "templates": "templates/",
+    "social": "social/",
+    "screens": "screens/",
+    "components": "components/"
+  }
+}

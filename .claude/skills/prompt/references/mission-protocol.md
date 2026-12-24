@@ -24,11 +24,11 @@ ambition honest:
 
 | Role | Who | Does |
 |---|---|---|
-| Orchestrator | You: the main session, Opus at high effort | Plans, dispatches, verifies, decides, keeps the ledger. Does not implement. Reads summaries and evidence files, not raw logs |
+| Orchestrator | You: the main session, Opus at extra high effort (`xhigh`) | Plans, dispatches, verifies, decides, keeps the ledger. Hands slices to workers; makes a repair itself when its brief would cost more than the change, and a verifier still checks it. Reads summaries and evidence files, not raw logs |
 | Scout | Agent tool, `model: haiku`, `effort: medium`, read-only | Discovery, search, census, fetching docs, logs and history. One bounded slice each (one module, route group, directory or measure). Up to 8 in parallel |
-| Worker | Agent tool, `model: sonnet`, `effort: medium` | One slice: reproduce the lead, make the change, run the gates, report |
-| Analyst | Agent tool, `model: sonnet`, `effort: medium` | Measurement, profiling, floor experiments, certificate drafts |
-| Verifier | Agent tool, `model: sonnet`, `effort: medium`, never the agent that did the work | Re-runs the gates, the referee and the benchmark; checks the claim behind the slice |
+| Worker | Agent tool, `model: sonnet`, `effort: high` | One slice: reproduce the lead, make the change, run the gates, report |
+| Analyst | Agent tool, `model: sonnet`, `effort: high` | Measurement, profiling, floor experiments, certificate drafts |
+| Verifier | Agent tool, `model: sonnet`, `effort: high`, never the agent that did the work | Re-runs the gates, the referee and the benchmark; checks the claim behind the slice |
 | Adversary | A fresh scout swarm, then up to 3 worker slices, that never saw the track's reasoning | Tries to beat a claimed floor (§ 8, point 6) |
 
 **Size the team to the brief.** One track over a handful of files: at most one scout (none when the brief names the
@@ -42,19 +42,22 @@ each result `self-verified` in the report.
 - **Nobody grades their own work.** The verifier is always a different agent from the worker.
 - **Scout brief:** the area, the question, the evidence rule (every claim is a `file:line` plus the command
   that proves it; dynamic references count: templates, string dispatch, config keys stored in data, job names,
-  entry points). Output: at most 40 rows `id | file:line | claim | evidence | est. gain | risk | confidence`,
-  then a summary of at most 10 lines. Cite only lines it actually read. `nothing found` instead of a guess.
+  entry points). Output: one row per finding, best gain first, `id | file:line | claim | evidence | est. gain |
+  risk | confidence`, then a short summary that names what it did not read. Cite only lines it actually read.
+  `nothing found` instead of a guess.
 - **Worker brief:** track and slice id; the goal in one sentence; the lead and its evidence; the files it may
-  write and nothing else; the gates in order; the done-when numbers; § 3 of this file; a report of at most 15
-  lines plus an evidence path. A worker that reports "no further gain" delivers a floor certificate draft, or
-  its report is rejected.
-- **One working tree, one writer.** Workers run one at a time in the working tree, so the gates of one slice
-  never see another slice's half-finished edit. To run workers in parallel, give each its own git worktree
-  under the mission folder on a temporary branch; you land each verified commit on the current branch, re-run the
-  gates there (two slices that pass apart can fail together), then remove the worktree and the temporary branch. A
-  fresh worktree has no gitignored files: install from the lockfile and copy only the local config the gates need,
-  or its gates are `unavailable`, not `pass`. Scouts may always run in parallel. No benchmark runs while any
-  other heavy job runs.
+  write and nothing else; the gates in order; the done-when numbers; § 3 of this file; the report
+  rule below. A worker that reports "no further gain" delivers a floor certificate draft, or its report is rejected.
+- **Report rule, every role.** Verdict first, then one line per point, with the details in the evidence file. Name
+  every change made and anything important that failed, was assumed, or was not read or tested; state as fact only
+  what a tool result shows. You see only this report, so a point left out is lost. Leave out routine steps.
+- **Independent slices run at the same time; one working tree has one writer.** The gates of one slice must never
+  see another slice's half-finished edit. So one worker uses the working tree, and every other worker gets its own
+  detached git worktree under the mission folder and delivers a patch against `HEAD` (`git diff --binary HEAD`, proven
+  with `git apply --check`). You land the patches one by one, re-run the gates after each (two slices that pass apart
+  can fail together), then remove the worktree. A fresh worktree has no gitignored files: link the dependency
+  folders or install from the lockfile, and copy only the local config the gates need, or its gates are
+  `unavailable`, not `pass`. Scouts may always run in parallel. No benchmark runs while any other heavy job runs.
 
 ## 3. Authority
 
@@ -86,9 +89,11 @@ the next lever:
   (§ 5, step 2).
 - Run `/code`, `/code-review`, `/security-review`, `/simplify`, or a `/design` polish, overhaul or audit pass.
 
-Two things change course; neither ends the mission. If the same command fails the same way 3 times, drop that
-approach, record what you tried, and take the next lever. If the referee itself is wrong (it fails on unchanged
-code and cannot be made deterministic), stop and report: without a referee, no claim can be proven.
+Three things change course; none ends the mission. If the same command fails the same way 3 times, drop that
+approach, record what you tried, and take the next lever. If two different levers fail the same gate or leave the same
+number unmoved, write down the assumption both made and test it with an observation before a third lever. If the referee
+itself is wrong (it fails on unchanged code and cannot be made deterministic), stop and report: without a referee, no
+claim can be proven.
 
 ## 4. Phase 0: ground truth
 
@@ -100,7 +105,8 @@ is worth keeping in the project becomes its own slice later.
 2. **Baselines.** Every metric in the brief, with the command and the log path. A metric that varies (time, memory,
    throughput): median and spread of at least 5 runs. A metric that is counted (lines, bytes, files, routes,
    failures): run the counter twice; the two must be equal, and its spread is zero. A cold measure starts cold: no
-   warm cache, no skipped work, no mocked-away step that the real path has.
+   warm cache, no skipped work, no mocked-away step that the real path has. A timed number also passes the three checks
+   of `~/.claude/agents/references/lenses/performance.md` § How to measure (work done, nothing failed, limit named).
 3. **The referee.** Build what the brief names from the unchanged code. Capture every oracle twice; the two
    captures must be identical. If they differ, make the capture deterministic (clock, seed, ports, data,
    ordering); never add a tolerance. Put a hash manifest of the referee files in the ledger. From here on the
@@ -123,14 +129,22 @@ is worth keeping in the project becomes its own slice later.
    that would also wipe earlier kept slices and user edits that are not committed. A failing slice is never kept to
    be "fixed later"; its lead may come back as a new slice.
 3. A verifier re-runs the gates, the referee (zero difference) and the benchmark (as in Phase 0, quiet machine),
-   and checks the claim. A gain inside the spread is reverted. An enabling slice (it wins nothing itself but a named
-   later slice needs it) is kept only together with that slice; if the later slice fails, both go.
+   and checks the claim. Timed runs alternate before and after (A, B, A, B), so drift favours neither. A gain inside
+   the spread is reverted. An enabling slice (it wins nothing itself but a named later slice needs it) is kept only
+   together with that slice; if the later slice fails, both go.
 4. Kept: commit `<mission>(<track>): <what> (<before> -> <after>)` (or save the patch, § 3) and update the
    ledger.
 5. Audit: for a random 1 in 5 kept slices, and every high-risk slice, a fresh verifier re-runs its evidence
    from the commands in the ledger.
-6. Report a milestone line to the user at the end of each phase and every 5 slices. A report never pauses
-   the run.
+6. Before the first slice, tell the user in a sentence or two what you plan to do. After that, give a short update
+   when a phase starts or ends, when the plan changes, and when you launch something slow (with how long it takes, if
+   you can work that out). A report never pauses the run.
+
+**Make slow commands finish sooner.** Still run every test and check you normally would, just as often, including the
+slow ones. Split them into parts that do not depend on each other and run those at the same time. A script that checks
+or measures finishes in about a minute, unless a reliable answer needs longer. Before a bench of hours, work out its
+length from the runs, repeats and waits, and cut what does not change the answer. Never save time in a way that
+overloads the machine, damages the project or makes a result less reliable: timed runs stay alone on the machine.
 
 **Small gains are a signal, not a stop.** Two kept slices in a row that each win less than 5% of the remaining
 gap trigger a floor-certificate attempt (§ 8). A rejected attempt sends the track back to the gaps it exposed. Do not

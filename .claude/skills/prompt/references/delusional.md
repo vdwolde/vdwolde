@@ -62,9 +62,7 @@ The brief keeps the size [write.md](write.md) picks; the raise fits inside it.
 
 ## The shape in a Claude Code brief
 
-[write.md](write.md) § "Claude Code: the Task Brief" owns the template: the protocol line, then Target, Invariant,
-Referee, Levers, Floor and First slice, then Scope, Authority and Gates. The team, the routing, the default authority
-and the stop rules come from the protocol; do not copy them into the brief.
+[write.md](write.md) § "Claude Code: the Task Brief" owns the template and says which parts stay in the protocol.
 
 **Why authority replaces stop-and-ask.** The user wants the run to make every change without stopping, on the
 current branch, with git as the backup. The brief is the explicit, pre-approved instruction that
@@ -114,27 +112,6 @@ self-check stays silent, or its result goes in a field the schema already has: n
 the answer is creative or conversational (a toast, a name, a short reply), use only the first sentence of the block:
 the reader wants the text, not its audit. A target there is a sharper test of the same wish ("every line names
 something only this person did"), not a number.
-
-## Per mode
-
-- **write.** Step A, then the size table above.
-- **fix.** Check the ambition patterns (35 to 45 in [patterns.md](patterns.md)) first; a tame prompt's top
-  change is the raise. If the user stated a smaller number ("20% faster"), raising it changes their stated
-  intent: say so first.
-- **adapt.** Carry the target, invariant, referee and floor over unchanged. Into chat/API they become the
-  self-proof; into a cloud routine, the repo's copy of the protocol or the inline block; into Claude Code, the
-  protocol pointer.
-- **plan.** Brief 0 is the ground truth: baselines, the referee and the floor experiments, frozen for every
-  later brief. Each target is a track. The referee row of the ownership matrix belongs to the orchestrator
-  only. Every brief cites the protocol.
-- **agent.** Raise the durable thing's bar on the proof or systematization axis: a reviewer covers every file
-  in scope and proves each finding with a quoted line or a command, and says `nothing found` only after it
-  lists what it covered; a `CLAUDE.md` rule becomes a check that makes the violation impossible; a system prompt
-  carries the self-proof. A subagent made as a mission worker names its model (`model: haiku` for scouts,
-  `model: sonnet` for workers and verifiers) and is dispatched at medium effort.
-- **unattended.** The per-run bounds stay (time, cost, files), but the mission continues across runs through
-  the ledger: a run that hits a bound writes `open` and the next step, and never writes a floor without an
-  accepted certificate. The first scheduled run does Phase 0 only; it doubles as the dry run.
 
 ## Output line
 

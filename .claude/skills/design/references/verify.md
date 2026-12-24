@@ -20,7 +20,8 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
 ## 2. The look, web (chrome-devtools)
 
 1. `navigate_page`, then per key screen: `emulate` viewport `390x844x3,mobile,touch`, then `resize_page`
-   to 768 and 1280 wide; `take_screenshot` each. Look for overflow, clipped or wrapped-badly text,
+   to 768 and 1280 wide, and to each breakpoint of the project and 1 px below it (a layout breaks at its edges);
+   `take_screenshot` each. Look for overflow, clipped or wrapped-badly text,
    misaligned rows, a focal point that is missing, anything the Design Read would not say.
 2. `list_console_messages`: every error and warning is a finding.
 3. `take_snapshot` (accessibility tree): unnamed buttons and links, skipped heading levels, missing
@@ -51,7 +52,7 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
    `::view-transition` rules under `prefers-reduced-motion`.
 10. **Geometry audit** ([tools/ui-audit.js](../tools/ui-audit.js)): `evaluate_script` with `sourcePath` set to the
     absolute path of `~/.claude/skills/design/tools/ui-audit.js` (build it from `%USERPROFILE%`, never a
-    hard-coded user folder), once at each width of step 1 and once more in dark mode. It returns candidates
+    hard-coded user folder), once at 390, 768 and 1280 and once more in dark mode. It returns candidates
     for about 36 defects: text jammed against a card edge, uneven padding and insets, clipped or cut text,
     text touching a neighbour, edges 1 to 3 px out of line, title and subtitle too tight, fat and loose rows,
     mixed icon sets, emoji icons, clipped glyphs, targets under 24 px, text under 10 px, a heading without
@@ -149,7 +150,7 @@ from memory), then give each number with its total: `Looked at: 7 of 12 screens 
 dark on 3 of 7 · failed request on 2 of 5 data regions`. Then name what is missing. "Most screens" hides the five
 nobody opened. A whole-app verdict ("ready", a scorecard total) needs every screen in the count; with fewer, the
 verdict is for the screens you looked at, and it says so. The line goes in the report and, when a
-mode writes it, in the changelog line of `branding/DESIGN.md`; no separate handover file.
+mode writes it, in the changelog line (SKILL.md, changelog rule); no separate handover file.
 
 Each kind of evidence proves only part of the picture (after Astryx's review guide, MIT, Meta). A claim outside
 what its evidence can prove is written `not verified`, never as a finding and never as a pass:

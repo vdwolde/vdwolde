@@ -16,7 +16,7 @@ Read [discover.md](discover.md) (stack, fingerprint, surface). Infer product, au
 
 - **Greenfield** — no `branding/DESIGN.md` and no real UI. Run every phase.
 - **Extend** — a DESIGN.md or UI exists (a new screen, flow or component). Reuse its system. **Skip
-  phases 3, 4 and 10.** Run 1 (one or two questions), 2, 5–9, 11 and 12 (add to DESIGN.md, do not rewrite
+  phases 3, 4 and 10** (a logo the user asks for still follows Phase 10's logo rules). Run 1 (one or two questions), 2, 5–9, 11 and 12 (add to DESIGN.md, do not rewrite
   it). Never change an existing token or component.
 - **Extend the system** — dark mode, a density option, a second theme, RTL / i18n, or a port to a new
   platform. Run as Extend, plus Phase 4 for the *new* token set only, added under the same names and never
@@ -69,7 +69,7 @@ Build from the chosen direction's catalog rows. Never invent values.
 - **Dark mode, derived not inverted:** surfaces step lighter as they rise, accents lose 10–20% chroma and
   gain lightness until they pass 4.5:1 on the dark surface, borders come from lightness not black alpha.
 - **Type:** the `typography.csv` pairing; a scale with a stated ratio (1.2–1.333); `clamp()` fluid sizes on
-  the web; line-height about 1.5 body, 1.1–1.25 headings; 45–75 characters a line.
+  the web; line-height about 1.5 body, 1.1–1.25 headings; 45–75 characters a line ([craft-checks.md](craft-checks.md) rule 60 turns that into `ch`).
 - **Space, radius, elevation:** one scale each, as tokens. **Icons:** one set (`icons.csv`), never emoji.
 - **Guardrails:** at most two font families (three with a mono), `font-display: swap`, images with width and
   height or an `aspect-ratio`.
@@ -94,7 +94,7 @@ Build from the chosen direction's catalog rows. Never invent values.
 3. Build the rest. With more than four screens left, fan out to at most three parallel subagents (the
    parent's model). Each brief carries the token file path, the component list, the content brief and its
    target files, **and names what the agent must read before it builds: SKILL.md Step 3 (the anti-defaults),
-   [craft-checks.md](craft-checks.md), [unslop/signs.md](unslop/signs.md) (with `unslop/conflicts.md` in a vdWolde
+   [craft-checks.md](craft-checks.md), [unslop/signs.md](unslop/signs.md) (with `unslop/conflicts.md` in a brand
    project) and the house style's `SPEC.md` when one applies** (a builder that does not
    know them repeats the habits they forbid); each returns only file paths and one line. Register each screen as an item (`add --group
    screens`) and `done` it when its file exists and the gate passes; a limit-error reply is not a result:
@@ -121,7 +121,8 @@ action. Errors say what happened and what to do. Skip onboarding if there is no 
 Pick one tier from `motion.csv` (the Design Read decides which). Prefer CSS; WPF uses Storyboards. A GSAP
 snippet needs a dependency, so ask first. One global `prefers-reduced-motion` rule, never one per
 animation. No infinite loops; every animation is one-shot or interaction-triggered. Build what moves to the
-standard of [motion-checks.md](motion-checks.md): it enters and leaves, a changing label changes on its own
+standard of [motion-checks.md](motion-checks.md): it enters and leaves (not what a key opens or a person opens all
+day, its row 27), a changing label changes on its own
 control, a new row carries its neighbours, an open menu keeps its anchor.
 
 ## Phase 8 — Words and delight
@@ -141,6 +142,13 @@ check while its text becomes unreadable.
 
 Logo or wordmark, favicon set, social/OG image, app icon (`.ico` for WPF), and for a tray utility the icon
 states. Create what the project needs; list the rest as gaps. Attribution per root `CLAUDE.md` § Attribution.
+
+A logo you are asked to draw (never an unasked one, [craft-checks.md](craft-checks.md) rule 31; a brand project
+copies its kit icon) is filled paths only: no `<text>`, `<image>` or filter. Look at it in one colour, black on white
+and white on black, and at 32 and 16 px; if 16 px fails, draw a second, simpler mark, never shrink the detailed one.
+You cannot clear a name or mark: tell the user to search the BOIP (Benelux) and EUIPO (EU) trademark registers first.
+Mark types, construction and more tests: [library/logo-design.md](library/logo-design.md) (Development Base only,
+not in a vendored copy).
 
 ## Phase 11 — Verify
 

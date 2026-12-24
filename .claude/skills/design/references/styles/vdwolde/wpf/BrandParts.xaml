@@ -1,4 +1,4 @@
-<!-- vdWolde WPF parts that do not depend on mode or signal: type, radii, motion, focus. Brand Guide v1.1.
+<!-- vdWolde WPF parts that do not depend on mode or signal: type, radii, motion, focus. Brand Guide v1.2.
      Fonts: copy branding\fonts\sora\static\*.ttf and branding\fonts\dm-sans\static\*.ttf into the project as <Resource Include="Assets\Fonts\*.ttf" />.
      WPF cannot read variable fonts, so always use the static files. Family names "Sora" and "DM Sans" were checked in a WPF probe
      (weights 400, 500, 600, 700 resolve).

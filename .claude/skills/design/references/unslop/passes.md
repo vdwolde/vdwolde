@@ -5,7 +5,7 @@ Read by `/design` `create`, `improve` and `polish` (SKILL.md § Step 3 and Step 
 generated becomes one that looks designed: the features, content and order of sections stay; every size, colour,
 word and image becomes deliberate.
 
-**In a vdWolde project, [conflicts.md](conflicts.md) is read first and wins over every value below.** Values here
+**In a vdWolde or Bold Agency project, [conflicts.md](conflicts.md) is read first and wins over every value below.** Values here
 are Unslop's defaults for a project with no brand and no tokens of its own; [tokens.md](tokens.md) holds them.
 
 Removing slop is half the job. A screen that is clean but could belong to any product is the next template, so
@@ -205,8 +205,8 @@ logo, unless the user says otherwise.
   height, top, left, margins or large blurs. A progress fill moves to `transform: scaleX()` with `transform-origin:
   left`, unless it carries moving stripes or round ends that a scale would squash; a bar rebuilt with `innerHTML` on
   every change never ran its transition, so drop it. The one exception is an element whose job is to push its
-  neighbours (a pull-to-refresh gap, a search box opening in a toolbar): keep `width`/`height` with a `debt:` comment
-  naming the trigger to revisit.
+  neighbours (a pull-to-refresh gap, a search box opening in a toolbar, motion-checks rows 4 to 6): keep
+  `width`/`height` with a `debt:` comment naming the trigger to revisit.
 - One easing curve and a few durations (brand: the motion tokens; X6). At most one entrance on load.
 - Reduced motion keeps a 120 ms fade (brand rule 9).
 

@@ -1,0 +1,124 @@
+<!-- Bold Agency WPF parts that do not depend on the mode: type, square corners, motion, buttons, focus. Brand Guide v1.1.
+     Fonts: copy branding\bold-agency\fonts\*\static\*.ttf into the project as <Resource Include="Assets\Fonts\*.ttf" /> (WPF cannot read
+     variable fonts). Family names "Plus Jakarta Sans" and "Inter". The code font is used only when it is installed.
+     Merge order in App.xaml: Brand.<Mode>.xaml, then this file. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <FontFamily x:Key="Brand.FontDisplay">pack://application:,,,/Assets/Fonts/#Plus Jakarta Sans</FontFamily>
+    <FontFamily x:Key="Brand.FontBody">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
+    <FontFamily x:Key="Brand.FontCode">IBM Plex Mono, Cascadia Mono, Consolas</FontFamily>
+
+    <!-- Square corners everywhere. Only avatars, status dots and switch knobs are round. -->
+    <CornerRadius x:Key="Brand.Radius">0</CornerRadius>
+
+    <!-- Spacing: 4 8 12 16 24 32 48 64 96 -->
+    <Thickness x:Key="Brand.Space4">4</Thickness>
+    <Thickness x:Key="Brand.Space8">8</Thickness>
+    <Thickness x:Key="Brand.Space12">12</Thickness>
+    <Thickness x:Key="Brand.Space16">16</Thickness>
+    <Thickness x:Key="Brand.Space24">24</Thickness>
+    <Thickness x:Key="Brand.Space32">32</Thickness>
+
+    <!-- Motion: 120 / 200 / 300 ms. Enter is KeySpline 0.2,0.8,0.2,1; leave is ease-in.
+         Reduced motion (SystemParameters.ClientAreaAnimation = false): a 120 ms fade only. -->
+    <Duration x:Key="Brand.DurationFast">0:0:0.12</Duration>
+    <Duration x:Key="Brand.DurationBase">0:0:0.2</Duration>
+    <Duration x:Key="Brand.DurationSlow">0:0:0.3</Duration>
+    <KeySpline x:Key="Brand.EaseEnter">0.2,0.8,0.2,1</KeySpline>
+    <KeySpline x:Key="Brand.EaseLeave">0.42,0,1,1</KeySpline>
+
+    <!-- Ion carries the one main action of a view. Ion UI passes a white label; plain Ion is for rims and frames. -->
+    <LinearGradientBrush x:Key="Brand.Ion" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#8B6CFF" Offset="0"/><GradientStop Color="#7179FF" Offset="0.3"/><GradientStop Color="#3D8BFF" Offset="0.6"/><GradientStop Color="#2FD3EA" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brand.IonUi" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#5B3FF0" Offset="0"/><GradientStop Color="#4C48EC" Offset="0.17"/><GradientStop Color="#3A4FE7" Offset="0.33"/><GradientStop Color="#2456E0" Offset="0.5"/><GradientStop Color="#0067C7" Offset="0.67"/><GradientStop Color="#0071AB" Offset="0.83"/><GradientStop Color="#0E7490" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Type. Numbers: Figures uses tabular figures. -->
+    <Style x:Key="Brand.Text.Heading1" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Brand.FontDisplay}"/>
+        <Setter Property="FontWeight" Value="ExtraBold"/><Setter Property="FontSize" Value="30"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+    </Style>
+    <Style x:Key="Brand.Text.Heading2" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Brand.FontDisplay}"/>
+        <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="20"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+    </Style>
+    <Style x:Key="Brand.Text.Figures" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Brand.FontDisplay}"/>
+        <Setter Property="FontWeight" Value="ExtraBold"/><Setter Property="FontSize" Value="48"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+    </Style>
+    <Style x:Key="Brand.Text.Body" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Brand.FontBody}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+    </Style>
+    <Style x:Key="Brand.Text.Muted" TargetType="TextBlock" BasedOn="{StaticResource Brand.Text.Body}">
+        <Setter Property="Foreground" Value="{DynamicResource Brand.TextMuted}"/>
+    </Style>
+    <Style x:Key="Brand.Text.Label" TargetType="TextBlock" BasedOn="{StaticResource Brand.Text.Body}">
+        <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.TextMuted}"/>
+    </Style>
+    <Style x:Key="Brand.Text.Code" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Brand.FontCode}"/>
+        <Setter Property="FontWeight" Value="Medium"/><Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+    </Style>
+
+    <!-- Focus: the corners of Icon as a Frame, 2 px in the label colour, flush against the control. -->
+    <Style x:Key="Brand.FocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Grid IsHitTestVisible="False" SnapsToDevicePixels="True" Margin="-2">
+                        <Border Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Top" BorderThickness="0,2,2,0" BorderBrush="{DynamicResource Brand.Label}"/>
+                        <Border Width="8" Height="8" HorizontalAlignment="Left" VerticalAlignment="Bottom" BorderThickness="2,0,0,2" BorderBrush="{DynamicResource Brand.Label}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Buttons: Primary (one per view) and Secondary. Sizes 54 / 44 / 36; 44 is the default. A 36 px button keeps a 44 px hit area. -->
+    <Style x:Key="Brand.Button" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource Brand.FontDisplay}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="15"/>
+        <Setter Property="MinHeight" Value="44"/><Setter Property="Padding" Value="22,0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brand.ControlEdge}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Brand.FocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.9"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Brand.Raised}"/>
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Brand.Edge}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brand.TextSubtle}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Brand.Button.Primary" TargetType="Button" BasedOn="{StaticResource Brand.Button}">
+        <Setter Property="Background" Value="{StaticResource Brand.IonUi}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <!-- Without this a link is the system blue, which fails 4.5:1 on the dark ground. -->
+    <Style TargetType="Hyperlink">
+        <Setter Property="Foreground" Value="{DynamicResource Brand.TextMuted}" />
+    </Style>
+</ResourceDictionary>

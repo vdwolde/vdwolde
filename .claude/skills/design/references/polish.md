@@ -122,7 +122,8 @@ a component animates between states, its row also records the motion checks that
 ## Phase 7 — Micro-polish
 
 Last among visual changes, because Phases 3–5 are the likeliest to move things. Alignment to the grid and
-spacing rhythm, baseline alignment of text beside icons, optical corrections, icon size and stroke
+spacing rhythm, text beside icons centred on its letters and mixed text sizes on one baseline (craft-checks.md
+rules 14 and 61), optical corrections, icon size and stroke
 consistency (the numbers are in [craft-checks.md](craft-checks.md): words 12 px inside an edge, title and
 subtitle 4 to 6 px of ink apart, outer radius = inner radius + padding, a button 8 to 12 px under its field),
 `text-wrap: balance` on headings and `pretty` on paragraphs, tabular numerals for figures, one
@@ -140,7 +141,7 @@ an ESLint Tailwind rule) adds a dependency, so ask before adding one.
 1. Update `branding/DESIGN.md`: the `Read:` line, the final token set (or a link to
    `.claude/instructions/styling.md`), the fingerprint, **Components** (name, variants, states, location),
    **Extending this system** (the recipe an agent follows for a new screen), the Do/Don't table with any
-   rule this pass revealed, and a dated changelog line.
+   rule this pass revealed, and a dated changelog line (SKILL.md, changelog rule).
 2. Every finding not fixed goes into `.claude/PRODUCT.md`'s known-gaps table with its severity.
 3. A recurring pattern extracted into a component is named in DESIGN.md's component section.
 4. Every sign the user chose to keep goes under `## Waived` in DESIGN.md (§ Waivers below).

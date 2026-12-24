@@ -6,7 +6,7 @@
       Liquid Glass for WPF (opt-in house style, not the vdWolde brand). Tokens come from tokens.json (light + the dark variant's one-hue set).
       Needs SquircleBorder.cs and GlassParts.cs (namespace LiquidGlass) in the same project.
       Merge in App.xaml:  <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Themes/LiquidGlass.xaml"/></...>
-      Verified 2026-10 on .NET 8 WPF (see anywhere.md 3.7).
+      Verified 2026-12-24 on .NET 11 WPF (see anywhere.md 3.7).
     -->
 
     <!-- ===== Colour tokens (tokens.json color.light / color.dark) ===== -->

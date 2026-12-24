@@ -46,7 +46,7 @@ Gel ramps top/mid/core/bottom (light mode, INK text):
   blue #53b4e3 #4194ed #327cf3 #53b4e3 | orange-magenta #fce9cc #fdc395 #e94cc2 #f6713b
   violet #cb7edc #b86dd3 #ad62d3 #cb7edc. Rims: #bfe3c0 #fbd9e5 #8fd0f0 #f7c6ea #d4a0f0.
 Dark mode uses deep ramps with WHITE text:
-  green #25762a #006f12 #055e11 #15711e | pink #9e3b60 #9a2957 #8e0049 #9a315a
+  green #1f7125 #006f12 #055e11 #15711e | pink #9e3b60 #9a2957 #8e0049 #9a315a
   blue #3161af #2056af #0145a7 #275aad | orange #933f7c #8e2f77 #83116b #8f3678
   violet #7e4899 #783a96 #6c238d #793f96.
 
@@ -131,7 +131,7 @@ Dark and neutral colours are in the paste block; the full palette is `tokens.jso
 
 | Colourway | Vivid top / mid / core / bottom / rim | Deep top / mid / core / bottom / rim |
 | --- | --- | --- |
-| green | #c2d69b / #5bab4b / #3b943c / #8fcf9a / #bfe3c0 | #25762a / #006f12 / #055e11 / #15711e / #c4d7c3 |
+| green | #c2d69b / #5bab4b / #3b943c / #8fcf9a / #bfe3c0 | #1f7125 / #006f12 / #055e11 / #15711e / #c4d7c3 |
 | pink | #f9b3cd / #f99bbc / #f36393 / #f53b8a / #fbd9e5 | #9e3b60 / #9a2957 / #8e0049 / #9a315a / #e5c8d0 |
 | blue | #53b4e3 / #4194ed / #327cf3 / #53b4e3 / #8fd0f0 | #3161af / #2056af / #0145a7 / #275aad / #c4d2e8 |
 | orange-magenta | #fce9cc / #fdc395 / #e94cc2 / #f6713b / #f7c6ea | #933f7c / #8e2f77 / #83116b / #8f3678 / #e1c9d8 |
@@ -222,7 +222,7 @@ Capabilities ("per-element backdrop blur" = blurring what is painted behind one 
 | SwiftUI | yes (Material); `glassEffect` is Apple's lens | native | `EllipticalGradient` | overlay tile | native | Full |
 | Compose | no built-in (copy trick or Haze); API 31+ | custom path | scaled circle | tile + blend | native | Near-full |
 | Flutter | yes (`BackdropFilter`) | `ClipRSuperellipse` | circular + transform | tile / shader | native | Full |
-| WPF | no (faked from a sibling ground, verified 2026-10; window-level material unverified) | `SquircleBorder` (verified) | yes (RadiusX/Y) | alpha-baked tile | custom easing (verified) | Gel, matte full; frost approximated |
+| WPF | no (faked from a sibling ground, verified 2026-12; window-level material unverified) | `SquircleBorder` (verified) | yes (RadiusX/Y) | alpha-baked tile | custom easing (verified) | Gel, matte full; frost approximated |
 | WinUI 3 | in-app acrylic; per-element needs App SDK 2.0 | custom clip | partly | limited | Composition | Good |
 | Avalonia | no (window-level only) | custom geometry | yes | limited | custom easing | Gel, matte full |
 | Electron / Tauri | yes (web) + window materials | as CSS | yes | yes | as CSS | Full |
@@ -539,9 +539,9 @@ fun LgGel(
 
 ### 3.7 WPF (the user's desktop stack)
 
-**Verified 2026-10 on .NET 8 WPF.** A real window in the style (gel bento with dot-matrix numerals, pill tabs and glass icon buttons; a frost-plate stack over a multi-blob ground; a dark node board) was built from the `dotnet-wpf` archetype in a scratch copy, compiled (0 errors, 0 warnings under the archetype's `latest-recommended` analyzers) and rendered with `RenderTargetBitmap`: `app/playbook/styles/liquid-glass/proof/wpf/lg-proof-wpf.png` in Website Builder. The canonical, drop-in recipe is the `wpf/` folder next to this file (`LiquidGlass.xaml`, `SquircleBorder.cs`, `GlassParts.cs`, `README.md`); the excerpts below are copied from it. "Verified" below means seen in that build or render, not read from docs.
+**Verified 2026-12-24 on .NET 11 WPF** (runtime 11.0.1, SDK 11.0.101). A real window in the style (gel bento with dot-matrix numerals, pill tabs and glass icon buttons; a frost-plate stack over a multi-blob ground; a dark node board) was built from the `dotnet-wpf` archetype in a scratch copy, compiled (0 errors, 0 warnings under the archetype's `latest-recommended` analyzers) and rendered with `RenderTargetBitmap`. The 2026-10 render is `app/playbook/styles/liquid-glass/proof/wpf/lg-proof-wpf.png` in Website Builder. The canonical, drop-in recipe is the `wpf/` folder next to this file (`LiquidGlass.xaml`, `SquircleBorder.cs`, `GlassParts.cs`, `README.md`); the excerpts below are copied from it. "Verified" below means seen in that build or render, not read from docs.
 
-Template shape (`templates/archetypes/dotnet-wpf`): `net8.0-windows`, x64, MVVM, no UI library by default. The recipe adds **no NuGet package**: two `.cs` files and one `ResourceDictionary`.
+Template shape (`templates/archetypes/dotnet-wpf`): `net11.0-windows`, x64, MVVM, no UI library by default. The recipe adds **no NuGet package**: two `.cs` files and one `ResourceDictionary`.
 
 | Surface | WPF reality (verified) |
 | --- | --- |
@@ -551,7 +551,7 @@ Template shape (`templates/archetypes/dotnet-wpf`): `net8.0-windows`, x64, MVVM,
 | Frost plate | **No per-element backdrop blur.** Faked honestly: a `VisualBrush` of the sibling ground, cropped to the plate, `BlurEffect`, tint. Verified (below). `saturate(1.4)` is not available without a pixel shader; the tint carries the colour. |
 | Grain overlay blend | No blend modes. An alpha-baked 128 px noise tile (generated in code at first use, fixed seed), normal blend, `Opacity` 0.35 over alpha 0.086 (about 3%). Flatter than overlay, still reads on gel; slightly more visible on dark (0.4). |
 | Springs | `EasingFunctionBase` subclass. **Must set `EasingMode.EaseIn` in its constructor** (below). Verified: sheet overshoot 4.3%, press 4.6% (spec 4.1 / 4.4%). |
-| Text tracking | **Not available:** `TextBlock` has no letter-spacing property in .NET 8 (checked by reflection; `Typography` has only `CapitalSpacing`). Negative display tracking is dropped; use the lighter weight and size contrast. |
+| Text tracking | **Not available:** `TextBlock` has no letter-spacing property in .NET 11 (checked by reflection; `Typography` has only `CapitalSpacing`). Negative display tracking is dropped; use the lighter weight and size contrast. |
 
 **Squircle: `SquircleBorder` + `SquircleGeometry`** (full file in `wpf/SquircleBorder.cs`). A `Decorator` that paints `Background` and a gradient-capable `BorderBrush` stroke with the §2.4 path (`k` = 0.66) and **clips its child to the same squircle**, so every layered gel or frost child follows the continuous corner. `Radius` is absolute (card 32, gel 43 from the 144 px module); a stadium is `Radius` = half the height, which gives the flat shoulders the spec allows. Core:
 
@@ -628,7 +628,7 @@ The gel's 1 px ring is a second, fill-less `SquircleBorder` laid over the wash. 
 - **A `Setter TargetName` cannot target a `Transform` inside a `TransformGroup`** (compile error MC4111). Animate the named transform with a `Storyboard` in `Trigger.EnterActions`/`ExitActions`, as `LgPillTab` and `LgGlassIconButton` do (hover lift -2 px on the `settle` spring, press 0.97 on the `press` spring, both `SpringEase`).
 - **A custom `FrameworkElement` has no automation peer**, so `DotMatrix` is invisible to UI Automation by itself (the guide's `aria-hidden` rule is met for free); there is no `AutomationProperties.AccessibilityView` setter in WPF. Show the same value as sans text in the same card (the demo does: "1,195 per person").
 - **A window's `Background` is not in a render of its child.** Give the render root its own ground (`<Border Background="{StaticResource LgGround}">`), or the PNG has a transparent background.
-- **The archetype's `dotnet build` of the `.csproj` alone writes to `bin\Debug\net8.0-windows\`; building the `.sln` writes to `bin\x64\Debug\net8.0-windows\`.** Running a stale DLL from the other folder looks like "the app hangs before `OnStartup`". A restored `App.xaml` with an old timestamp is not regenerated by an incremental build; touch it.
+- **The archetype's `dotnet build` of the `.csproj` alone writes to `bin\Debug\net11.0-windows\`; building the `.sln` writes to `bin\x64\Debug\net11.0-windows\`.** Running a stale DLL from the other folder looks like "the app hangs before `OnStartup`". A restored `App.xaml` with an old timestamp is not regenerated by an incremental build; touch it.
 - **Analyzers:** the archetype's `AnalysisLevel latest-recommended` raises CA1725 if an override renames a base parameter (`OnRender(DrawingContext drawingContext)`, `ArrangeOverride(Size arrangeSize)`, `EaseInCore(double normalizedTime)`). The recipe keeps the base names.
 - **Fonts:** `Urbanist, Outfit, Inter, Segoe UI Variable Display, Segoe UI` as a `FontFamily` list resolves to Outfit on a machine with Outfit installed (Light weight rendered). Urbanist itself is not installed by default, and WPF cannot load the layer's woff2 files: ship Urbanist as a `.ttf` resource (OFL) or accept Outfit.
 
@@ -665,9 +665,9 @@ public sealed class SpringEase : EasingFunctionBase {
 }
 ```
 
-**Proof harness (how the render was made).** A `--render <path.png>` startup argument: lay the window out off-screen (`Left = -20000`, `ShowInTaskbar = false`), wait on a `DispatcherTimer` (1.5 s, started before `Show()`), draw the `AdornerDecorator` through a `DrawingVisual` + `VisualBrush` into a `RenderTargetBitmap` at 192 dpi, encode PNG, `Shutdown()`. Unelevated, framework-dependent: `dotnet bin\Debug\net8.0-windows\LgProof.dll --render out.png`. No screen capture, no elevation.
+**Proof harness (how the render was made).** A `--render <path.png>` startup argument: lay the window out off-screen (`Left = -20000`, `ShowInTaskbar = false`), wait on a `DispatcherTimer` (1.5 s, started before `Show()`), draw the `AdornerDecorator` through a `DrawingVisual` + `VisualBrush` into a `RenderTargetBitmap` at 192 dpi, encode PNG, `Shutdown()`. Unelevated, framework-dependent: `dotnet bin\Debug\net11.0-windows\LgProof.dll --render out.png`. No screen capture, no elevation.
 
-**Limits that remain.** (1) Window materials (Mica/Acrylic) are unverified and need Windows 11 22H2+; Windows 10 gets the opaque plate. (2) A card cannot blur the app's other content, only a known sibling ground. (3) .NET 9's Fluent theme (`ThemeMode`) is Microsoft's look and needs a retarget from `net8.0-windows` (https://learn.microsoft.com/dotnet/desktop/wpf/whats-new/net90); third-party Mica libraries are new dependencies: ask first. (4) Freshly built unsigned binaries can be blocked on a managed machine: build framework-dependent Debug and launch via `dotnet <App>.dll` as the template does. (5) The proof is one machine, one DPI (rendered at 2x); high-DPI and Windows 10 are unchecked.
+**Limits that remain.** (1) Window materials (Mica/Acrylic) are unverified and need Windows 11 22H2+; Windows 10 gets the opaque plate. (2) A card cannot blur the app's other content, only a known sibling ground. (3) The Fluent theme (`ThemeMode`, since .NET 9) is Microsoft's look and is still marked experimental on .NET 11 (build error `WPF0001` until suppressed) (https://learn.microsoft.com/dotnet/desktop/wpf/whats-new/net90); third-party Mica libraries are new dependencies: ask first. (4) Freshly built unsigned binaries can be blocked on a managed machine: build framework-dependent Debug and launch via `dotnet <App>.dll` as the template does. (5) The proof is one machine, one DPI (rendered at 2x); high-DPI and Windows 10 are unchecked.
 
 ### 3.8 WinUI 3
 
@@ -884,7 +884,7 @@ Score: start at 10, apply the lowest matching cap (SPEC §12): 1-2 non-critical 
 
 **Numbers.** Every number in §0, §2 and §4 comes from `tokens.json` and SPEC.md here; the study is 22 posts, 79 screenshots (`app/playbook/styles/liquid-glass/study/INDEX.md` in Website Builder). Tags are the SPEC's. **Measured [m]:** gel core/top/edge hexes, sky and ground colours, folder aspect 1.65:1, post counts, contrast ratios (script-computed). **Estimated [e]:** all radius, blur, alpha, rim, lip, shadow and grain numbers, every spring and the drift (screenshots are stills, all motion inferred), the lime hex, the typeface match, and every accessibility floor and perf budget (policy). **Derived in this file, not in SPEC:** spring "response" values (`2 pi / sqrt(tension)`), per-platform spring mappings, px conversions (144 px x ratios), all platform code and the Figma recipe. **Source inconsistency:** `tokens.json` has `alpha.shadowFloat` 0.1 but `shadow.float.alpha` 0.12 and SPEC §2b/§2d say 0.12; this file uses 0.12; fix the token in a deliberate pass.
 
-**Only §3.7 (WPF) was compiled and run by a person** (2026-10, .NET 8 WPF, scratch copy of the `dotnet-wpf` archetype, rendered to a PNG). §3.4 (SwiftUI), §3.5 (Compose) and §3.8 (WinUI 3) are compiled by CI (`.github/workflows/liquid-glass.yml`; every job passed on 2026-12-05). Every other snippet is an untested sketch, and the Figma recipe (§3.13) cannot be verified by CI.
+**Only §3.7 (WPF) was compiled and run by a person** (2026-12-24, .NET 11 WPF, scratch copy of the `dotnet-wpf` archetype, rendered to a PNG). §3.4 (SwiftUI), §3.5 (Compose) and §3.8 (WinUI 3) are compiled by CI (`.github/workflows/liquid-glass.yml`; every job passed on 2026-12-05). Every other snippet is an untested sketch, and the Figma recipe (§3.13) cannot be verified by CI.
 
 **Verified against official docs this session:** backdrop-filter Baseline 2024 and the backdrop-root rule, `corner-shape` keywords (MDN); DWM attribute enum order, `DWMWA_SYSTEMBACKDROP_TYPE` needing build 22621, `DWMSBT_*`, `USE_IMMERSIVE_DARK_MODE` and `WINDOW_CORNER_PREFERENCE` (Microsoft Learn); WinUI `Window.SystemBackdrop`, `SystemBackdropElement` needing App SDK 2.0, acrylic types and fallbacks (Microsoft Learn); Compose `Modifier.blur` API 31 with unblurred fallback (Android); Flutter `BackdropFilter` clipping and `ClipRSuperellipse` (Flutter API); Electron `setBackgroundMaterial` / `setVibrancy`; Avalonia `TransparencyLevelHint` and `BoxShadow inset` (via search); SwiftUI `RoundedCornerStyle` (Apple).
 

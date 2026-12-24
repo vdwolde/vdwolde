@@ -14,12 +14,12 @@ Verify every recipe by building and screenshotting both modes; nothing here is v
 
 ## Tailwind v4 + shadcn on Base UI
 
-Keep the shadcn preset's token structure and map the semantic tokens onto the guide (`templates/archetypes/nextjs-web/src/app/globals.css`, block "vdWolde Brand Guide v1.1"): `--background` = ground, `--card` = surface, `--primary` = the signal UI fill with ground-coloured text on it, `--ring` = signal, `--border` = edge, `--input` = control edge. Fonts through `next/font/local` (Next) or the css imports (Vite). Never `shadcn init` over an existing stylesheet (web-ui-baseline skill).
+Keep the shadcn preset's token structure and map the semantic tokens onto the guide (`templates/archetypes/nextjs-web/src/app/brand/theme.css`): `--background` = ground, `--card` = surface, `--primary` = the signal UI fill with ground-coloured text on it, `--ring` = signal, `--border` = edge, `--input` = control edge. Fonts through `next/font/local` (Next) or the css imports (Vite). Never `shadcn init` over an existing stylesheet (web-ui-baseline skill).
 
 ## WPF
 
 1. Copy `wpf/VdWolde.Dark.xaml`, `VdWolde.Light.xaml`, `BrandParts.xaml` and `wpf/signals/Signal.<Colour>.<Mode>.xaml` into `Themes/`; static TTFs from `branding/fonts/*/static/` into `Assets/Fonts/` as `Resource`.
-2. Merge in `App.xaml` in this order: neutrals, signal, parts. At startup swap the first two to the Light files when `AppsUseLightTheme` is 1 (`templates/archetypes/dotnet-wpf/.../App.xaml.cs`). ThinkTwice already switches live: use its mechanism.
+2. Merge in `App.xaml` in this order: neutrals, signal, parts. At startup swap every `*.Dark.xaml` entry to its Light file when `AppsUseLightTheme` is 1 (`templates/archetypes/dotnet-wpf/.../App.xaml.cs`). ThinkTwice already switches live: use its mechanism.
 3. Use `{DynamicResource VdW.*}`; backlight: `VdW.Backlight<Low|Middle|High>` on the root surface plus a 3 px `Border` with `VdW.EdgeLight<...>` at the bottom edge.
 4. Text styles `VdW.Text.*`; focus `VdW.FocusVisual`; fonts "Sora" and "DM Sans" resolve through the pack URI in BrandParts (probe-verified with static files; compiled XAML only).
 5. Icon: `<ApplicationIcon>` and window `Icon` from `branding/icons/<slug>/<slug>.ico`; `branding/launcher.ico`.

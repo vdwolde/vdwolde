@@ -1,6 +1,6 @@
 ---
 name: code
-description: Code review in six modes — quality (bugs, standards, formatting, architecture, dependency hygiene), performance, security, tests, docs, and everything (modes combine, e.g. quality,tests) — over two scopes, --changes (everything not on the remote yet) or --all (the whole codebase), optionally narrowed by a path. Parallel read-only reviewers dispatched on a resumable run ledger (`/code resume` continues after a usage limit), every Critical independently verified before it is reported. Use when: review my code, check my changes, before commit, is this secure, why is this slow, do we have tests for this, are the docs still right, full review.
+description: Code review, modes (combinable): quality (bugs, standards, formatting, architecture, dependency hygiene), performance, security, tests, docs, everything; --changes (not on the remote yet) or --all (whole codebase) [path]; `/code resume` after a usage limit; Criticals verified. Use when: review my code, check my changes, before commit, is this secure, why is this slow, do we have tests for this, are the docs still right, full review.
 ---
 
 # /code
@@ -75,9 +75,8 @@ resolve, before any agent starts. For `--session`, intersect with your own list 
 
 Then `run init --modes <modes> <scope>`. It shards the scope (riskiest first), builds the **units** (one agent
 run each: a shard crossed with a lens) and opens the **run ledger**. **Agent runs = units to dispatch**, as `init`
-prints them. `init` **reuses any finished unit** whose inputs are unchanged (same lens files, rules, checklists,
-file contents and changed ranges, under 14 days old), so repeating a command or resuming after a limit dispatches
-only what is missing.
+prints them. `init` **reuses any finished unit** whose inputs are unchanged and that is under 14 days old, so
+repeating a command or resuming after a limit dispatches only what is missing.
 
 - **Fast path:** a `quality` run with 300 or fewer changed lines is one bundled `review-reader` carrying the
   lens files in turn (say so; `--independent` turns it off).
@@ -85,7 +84,8 @@ only what is missing.
   once instead of once per lens (roughly a third of the reading for `everything`). Shards halve automatically
   because a longer agent run loses more when cut. Lenses stay separate passes, but they are no longer separate
   contexts; use it when usage, not independence, is the constraint. Never bundled by default outside the fast path.
-- **`--fresh`** archives the old run and reuses nothing (a deliberate second opinion).
+- **`--fresh`** archives the old run and reuses nothing (a deliberate second opinion). Resume it with the `resume:`
+  line, which has no `--fresh`: that reuses only what the fresh run itself finished.
 - **Ask first above about 12 units to dispatch:** run everything, or stop after the riskiest 3 shards
   (`run next --shards 3`). Stopping is lossless either way: what finished is kept.
 - **`/code resume`** asks no mode or scope question: `run status` (or `run list`) shows the latest unfinished
@@ -109,9 +109,9 @@ only what is missing.
   **Running a gate runs the project's code, so check whose it is:** `scope` prints the `origin:`; a target that is
   not verifiably the user's own gets static helpers only and its gates are `blocked` (step 0 of
   [security.md](references/security.md)).
-- `security` with a running server: `probe <url>`, a passive live check (GET and OPTIONS only, no payload). A
-  loopback URL needs nothing; any other host needs the user's ownership confirmation in that turn, then
-  `--owned`. Never start the app to probe it. Details in [security.md](references/security.md).
+- `security` with a running server: `probe <url>`, a passive live check ([security.md](references/security.md)
+  step 6). Never start the app to probe it; a non-loopback host needs the user's ownership confirmation in that
+  turn, then `--owned`.
 - **Save what only you can judge:** `run save shared --append` with sections headed `## all` or `## <lens>` (a
   heading may name several lenses): the gate results (to `conventions`, which reports a `fail`), the security
   trust sketch, the `Domain files:` and `Excluded:` lines. Save it **before the first `run next`**: a brief is
@@ -144,10 +144,11 @@ most, never the run.
 
 ## Step 5 — Merge, verify independently, and take a second look
 
-1. `run merge` parses every finished lens result (the shape is in `review-core.md`), collapses findings at the same
-   place (same line, or within 3 lines when another lens says the same thing in similar words), keeps the highest
+1. `run merge` parses every finished lens result (the shape is in `review-core.md`), joins findings only when they
+   say the same thing in the same words (same line, or within 3 lines from another lens), keeps the highest
    severity and the union of the lenses (**agreement raises confidence**; a finding two lenses share still gets
-   verified), keeps a differing wording as `also:`,
+   verified). Two wordings stay two findings, also on one line: join a true double yourself with `run edit` `--join`,
+   which keeps the other wording as `also:`. It
    drops findings whose cited file or line does not exist (counted and listed, restorable), and numbers the rest
    `F1..Fn`. A result it cannot parse is printed raw, marked `NOT PARSED, merge by hand`: read it and add its
    findings with `run edit new ...`. Never skip it. It also **counts coverage**: every reviewer ends with a `checked:`
@@ -155,7 +156,8 @@ most, never the run.
    handles auth, money, data writes or process execution, give it one follow-up unit (`run add gap1 --lenses <lens>
    --kind gap`, with the paths in the brief), one round only.
 2. Judgement calls are short commands, not retyped lists: `run edit F3 --join F7` (same root cause: for `security`
-   one missing guard behind five routes is one finding), `--severity`, `--fix`, `--drop "reason"`, `--restore`.
+   one missing guard behind five routes is one finding), `--severity`, `--fix`, `--drop "reason"`, `--restore` (a
+   restored finding stays open, whatever a verdict says).
 3. `run verify-plan` creates the `verify` units for every Critical and Important (and every `needs-validation`
    lead), about 8 per unit, **and the second look** (`look1`: a fresh reader of the highest-risk files, told what
    is already reported) when the scope has files touching auth, input handling, money, data writes or process

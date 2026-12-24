@@ -1,7 +1,7 @@
-/* vdWolde, web recipe. Brand Guide v1.1.
+/* vdWolde, web recipe. Brand Guide v1.2.
  * Load order: fonts/sora/sora.css, fonts/dm-sans/dm-sans.css, tokens/tokens.css (all from branding/), then this file.
- * Set <html data-signal="pink"> for the app's signal colour (pink, orange, amber, yellow, green, sky, violet) and, when the
- * app lets the person choose, <html data-mode="dark|light"> (without it the system colour scheme decides; Dark Mode is the default).
+ * Set <html data-signal="pink"> for the app's signal colour (pink, orange, amber, yellow, lime, green, sky, violet) and, when
+ * the app lets the person choose, <html data-mode="dark|light"> (without it the system colour scheme decides; Dark Mode is the default).
  * Glow: add .vdw-glow-low | .vdw-glow-middle | .vdw-glow-high to the element that carries .vdw-backlight (default Middle).
  * Rules this file cannot enforce: one signal per app, one backlight per view (root surface only, never on cards,
  * never animated), status always icon plus word, 14 px body text minimum, targets 32 px (40 px for the main action).
@@ -22,6 +22,7 @@
 [data-signal="orange"] { --signal: var(--signal-orange-vivid); --signal-rgb: 255 122 47;  --signal-ui: var(--signal-orange-vivid); --signal-text-dark: var(--signal-orange-light); --signal-text-light: var(--signal-orange-deep); }
 [data-signal="amber"]  { --signal: var(--signal-amber-vivid);  --signal-rgb: 245 165 36;  --signal-ui: var(--signal-amber-vivid);  --signal-text-dark: var(--signal-amber-light);  --signal-text-light: var(--signal-amber-text); }
 [data-signal="yellow"] { --signal: var(--signal-yellow-vivid); --signal-rgb: 235 203 31;  --signal-ui: var(--signal-yellow-vivid); --signal-text-dark: var(--signal-yellow-light); --signal-text-light: var(--signal-yellow-text); }
+[data-signal="lime"]   { --signal: var(--signal-lime-vivid);   --signal-rgb: 155 209 46;  --signal-ui: var(--signal-lime-vivid);   --signal-text-dark: var(--signal-lime-light);   --signal-text-light: var(--signal-lime-text); }
 [data-signal="green"]  { --signal: var(--signal-green-vivid);  --signal-rgb: 34 197 94;   --signal-ui: var(--signal-green-vivid);  --signal-text-dark: var(--signal-green-light);  --signal-text-light: var(--signal-green-deep); }
 [data-signal="sky"]    { --signal: var(--signal-sky-vivid);    --signal-rgb: 56 182 255;  --signal-ui: var(--signal-sky-vivid);    --signal-text-dark: var(--signal-sky-light);    --signal-text-light: var(--signal-sky-deep); }
 [data-signal="violet"] { --signal: var(--signal-violet-vivid); --signal-rgb: 123 97 255;  --signal-ui: var(--signal-violet-ui-fill); --signal-text-dark: var(--signal-violet-light); --signal-text-light: var(--signal-violet-deep); }
@@ -52,7 +53,7 @@
 }
 
 html { background: var(--ground); color: var(--text); font: var(--type-body); -webkit-font-smoothing: antialiased; }
-body { margin: 0; min-height: 100vh; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; }
 
 /* One backlight per view: the root surface only. Edge line, bloom, wide rise (brand.json glow.backlight_css). */
 .vdw-glow-low { --k: var(--glow-low); }

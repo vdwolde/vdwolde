@@ -48,10 +48,25 @@ even though the importer's own file did not change. With the `LSP` tool, `findRe
 on the changed symbol is the exact version of that list (see `review-core.md`); use it when `dependents` is
 missing or too coarse.
 
+**Where grep stops.** An importer list misses readers that do not import. When the change touches what they read (an
+endpoint's JSON, a stored field or file read back later, an environment variable, route or flag named in a script,
+workflow or launcher, bytes that another language parses), find the reader and read it. When the change is safe only
+because of how a library behaves, read the installed version (`node_modules`, `site-packages`), not your memory of it.
+A reader you could not find is an `open:` line.
+
+## Claims the change makes
+
+Comments, docstrings and test names in the lines you review make claims: "same as", "keeps", "never", a required order,
+a sum. Open the function, callee or state each one names and try to make it false. A claim the code does not keep is a
+finding here, with the input that shows it, even when no test fails. A merely stale comment belongs to `conventions`.
+
 ## How to review
 
 Read the changed code, then its callers and the types it relies on. Trace each risky path with a concrete
 input. Prefer the failure you can reproduce on paper over the pattern you can name. Use the language
 checklist for your stack (sections for correctness, error handling and type safety).
+
+Before a `fix:` adds a guard, retry, fallback or clamp, ask whether the bad state may exist. If it may, handle it there.
+If it must not, the `fix:` goes where the state is produced: a guard would hide the bug.
 
 If you spot a security hole or a speed problem, write a `for <lens>:` line in the `checked:` block and move on.

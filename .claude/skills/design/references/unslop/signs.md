@@ -11,8 +11,9 @@ the screenshots. `audit:` names a check of `tools/ui-audit.js` (verify.md § 2 s
 never over `node_modules`, vendored `components/ui/*` or generated files. Inside the tables `\|` is the regex `|`,
 escaped for markdown: type `|` when you run it.
 
-**Brand** names where the vdWolde Brand Guide changes the fix; [conflicts.md](conflicts.md) has the reason. In a
-vdWolde project the brand's value always wins over the fix in this list.
+**Brand** names where the vdWolde Brand Guide changes the fix; [conflicts.md](conflicts.md) has the reason, and its
+Bold Agency table replaces these notes in a Bold Agency project. In a
+branded project the brand's value always wins over the fix in this list.
 
 **Order.** Group D comes first because users leave over it, not over a gradient ([../verify.md](../verify.md) § 4:
 task, then truth, then the look). Group Q is the look that replaced the purple one: calm, tasteful and just as
@@ -105,6 +106,8 @@ request failing (devtools offline, or a stopped backend).
 | K7 | Equal cards side by side, each with the same chart | eye; `grid-cols-[34]` | One main chart, compact stats, varied widths | |
 | K8 | Logo as a gradient tile with a sparkle and a gradient wordmark | C1, C2 in the logo component | Name as text plus a flat mark | The kit icon from `branding/icons/<slug>/`, never redrawn (X3) |
 | K9 | Logo mark as a glossy orb or glowing dot | eye | Flat glyph, one colour, or the wordmark | As K8 |
+| K10 | A coloured bar down the left edge of cards and callouts | `border-l-(2\|4\|8)\b\|border-left:\s*[2-8]px\|BorderThickness="[2-8],0,0,0"` | No bar; the words or one icon say what kind it is | |
+| K11 | Numbered markers (`01 / 02 / 03`) on content that is not a sequence | `>\s*0[1-9]\s*<\|["']0[1-9]["']` | Numbers only for real steps and timelines | |
 
 ## Landing pages and heroes (L)
 
@@ -144,8 +147,9 @@ request failing (devtools offline, or a stopped backend).
 | M2 | `transition-all` and `hover:scale` on cards and buttons | `transition-all\|transition:\s*all\|hover:scale-` | Colour or surface step on hover, tiny scale on press | |
 | M3 | Bouncy springs and overshoot on simple UI | `(?i)spring\|bounce\|cubic-bezier\([^)]*,\s*1\.[1-9]` | One ease-out curve | Brand enter/leave curves (X6) |
 | M4 | Everything flying in on load from different sides | eye; `motion\.\|initial=\{\{\|animate-(in\|slide)` | One short fade and rise, small stagger | |
-| M5 | Animating width, height, top or left | `transition(-property)?:[^;]*\b(width\|height\|top\|left\|margin)\|transition-\[(width\|height)` | Transform and opacity | |
+| M5 | Animating width, height, top or left | `transition(-property)?:[^;]*\b(width\|height\|top\|left\|margin)\|transition-\[(width\|height)` | Transform and opacity; the one exception is in [passes.md](passes.md) § 9 | |
 | M6 | Content hidden at rest: a reveal starts at `opacity: 0` and waits for a script, so the page is blank when the script fails or runs late | `opacity:\s*0\|opacity-0\|data-aos` next to a reveal class or an `IntersectionObserver` | Visible by default; hide only under a class the script sets first (`.js .reveal`), or animate from visible with `@starting-style` | |
+| M7 | Figures that count up from zero when the screen opens | `(?i)count-?up\|AnimatedNumber\|NumberTicker` | The number at rest | |
 
 ## Right to left (R)
 

@@ -28,7 +28,7 @@ Every project targets **Baseline Widely available** unless its own docs state an
 2. The standing stack: a React project uses shadcn/ui on Base UI for dialogs, popovers, menus, selects and
    tooltips (`web-ui-baseline`). Do not replace a Base UI primitive with a native element, and do not hand-roll one
    either. The overlay recipes below apply to vanilla projects and to anything Base UI does not ship.
-3. The brand: colours, type, radius and motion values come from the vdWolde Brand Guide (or the named style).
+3. The brand: colours, type, radius and motion values come from the project's brand guide (or the named style).
    The guides' example colours and sizes are placeholders; only their structure is taken.
 4. This file.
 
@@ -176,7 +176,9 @@ Layout (`css-layout`, `responsive-design`):
 - Flexbox for one axis, grid for two, subgrid to align card internals across siblings; `gap`, not child margins.
 - Container queries (`@container`, Widely) for a component's own layout; media queries for the page and for user
   preferences.
-- `dvh`/`svh` for full-height mobile layouts; never `100vw` for full width (it ignores the scrollbar).
+- Full-height mobile layout: `svh`, not `vh` (a phone's `vh` is measured with the browser toolbar hidden, so the
+  bottom is cut off); `dvh` only for a fixed surface that should follow the toolbar (app shell, sheet). Never `100vw`
+  for full width (it ignores the scrollbar).
 - `overflow: clip` to clip, `auto` to scroll; `hidden` is not a fix for a layout bug. `scrollbar-gutter: stable`
   where a scrollbar appearing would shift content.
 - Do not reorder interactive content with `order`, `*-reverse` or `grid-auto-flow: dense`: focus order follows
@@ -233,6 +235,10 @@ Text (`typography`, `improve-text-layout-and-legibility`):
 - Disclosure and accordion: `<details>` / `<summary>` (`accordion`, `search-hidden-content`); shared `name` for
   one-open-at-a-time (Newly 2024-09-03, degrades to several open). No headings or controls inside `<summary>`.
   Content that must stay findable by in-page search uses `<details>`, not `display: none` tabs.
+- Windows contrast themes (`forced-colors`) drop box shadows, so a `ring-*` focus style vanishes, and Tailwind
+  `outline-none` removes the outline too (`outline-hidden` keeps one). Add one rule outside every `@layer`:
+  `@media (forced-colors: active) { :focus-visible { outline: 2px solid Highlight; outline-offset: 2px } }`. Not a
+  finding where a real outline already shows there (the vdWolde and Bold Agency kits).
 - `inert` on anything visually off-stage; no positive `tabindex`; a visible `:focus-visible` style on every control.
 - Hide visually with the clip-path `.visually-hidden` recipe, not `display: none`.
 - Decorative image `alt=""`; icons recoloured by `currentColor` (inline SVG or a CSS mask), not filter chains

@@ -23,10 +23,9 @@ Docs-first). Only inline a fact that has no doc of its own yet.
 
 ## Raise the target first
 
-Before picking a size, run Step A of [delusional.md](delusional.md): today's ask, one lever on the same axis,
-the invariant, the referee, the floor and the first slice. Every size below carries the raised target. If the
-user said "tame", skip it and use the Stop Conditions from `Development Base/CLAUDE.md` § Stop and ask before in
-place of Authority.
+Before picking a size, run Step A of [delusional.md](delusional.md). Every size below carries the raised target.
+If the user said "tame", skip it and use the Stop Conditions from `Development Base/CLAUDE.md` § Stop and ask
+before in place of Authority.
 
 ## Claude Code: pick the brief's size
 
@@ -104,11 +103,11 @@ As the mission protocol § 3. Commit each kept slice locally on the current bran
 [.state/missions/<name>/, or the project's own run-output convention]
 ```
 
-The default authority, the team (orchestrator on Opus at high effort, scouts on Haiku at medium, workers,
-analysts and verifiers on Sonnet at medium) and the never-list live in the protocol; do not copy them in. The
-protocol's never-list keeps the lines of `Development Base/CLAUDE.md` § Stop and ask before that git cannot
-undo; the rest is pre-approved by the brief ([delusional.md](delusional.md) says why). For a cloud run, or a repo
-outside this base, change the first line as [delusional.md](delusional.md) § Cloud runs says.
+The default authority, the team (orchestrator on Opus at extra high effort, scouts on Haiku at medium,
+workers, analysts and verifiers on Sonnet at high), the stop rules and the never-list live in the protocol; do
+not copy them in. The protocol's never-list keeps the lines of `Development Base/CLAUDE.md` § Stop and ask before
+that git cannot undo; the rest is pre-approved by the brief ([delusional.md](delusional.md) says why). For a cloud
+run, or a repo outside this base, change the first line as [delusional.md](delusional.md) § Cloud runs says.
 
 **Optional: a Budget section** ("stop after 3 hours", "at most 10 slices"), only when the user named a bound. A run
 that reaches it reports `open`; it never claims a floor.
@@ -157,6 +156,23 @@ into the template. Do not escape braces in the value: Python does not parse it a
 **API specifics.** If the prompt sets a model, parameters, tools or caching, load the `claude-api` skill first.
 Never state a model id, a price or a limit from memory. For a system prompt, put the static content first and
 the variable content last, so the cacheable part stays stable.
+
+**Lines for current Claude models.** Add one only for a behaviour the user has seen, or when the task clearly has the
+risk. A prompt that already works stays as it is, and a Claude Code brief needs none of them: Claude Code builds its
+own.
+
+| When | Line |
+|---|---|
+| A hard word or character limit | Name about 70% of the real maximum as the aim, and the maximum as the limit |
+| The answer holds a calculated number | "Before you give a number, work the calculation out step by step, in your thinking or with a tool, even when the user asks for the number only." |
+| Quotes or code inside a list | "When a quote or code block belongs to a bullet, indent it under that bullet so the list stays one list." |
+| The user wants everything, not a summary | "Do not set yourself a word, page or item target. Keep each point tight, but never shorten the work by leaving points out." |
+| A time estimate | Say who does the work: the model, or people |
+| Text passed on in the middle of a conversation | Introduce it: "The user sent the following message while you were working." |
+
+Never ask the model to write out its thinking in the answer: the API can refuse that. Ask for the evidence, the steps of
+a calculation or the criteria instead (`templates.md`, Shown reasoning). Before you change this table, check the current
+prompting guide for the model through the `claude-api` skill.
 
 ## Other shapes
 

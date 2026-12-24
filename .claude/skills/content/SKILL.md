@@ -5,9 +5,7 @@ description: Edit prose in four modes — humanize (remove the signs of AI writi
 
 # /content
 
-Adapted from the third-party `humanizer` plugin (MIT, blader), whose taxonomy traces back to Wikipedia's
-"Signs of AI writing" guide (CC BY-SA, WikiProject AI Cleanup). This fork keeps the category structure and the
-before/after teaching method; every description and example is written fresh. See `LICENSE`.
+Adapted from the `humanizer` plugin (MIT) and Wikipedia's "Signs of AI writing" (CC BY-SA): see `LICENSE`.
 `/content help` prints the mode table below and stops.
 
 ## Step 1 — Pick the mode
@@ -41,8 +39,10 @@ voice. **If it is vague** ("fix this text", "improve this"), ask once with `AskU
 the options. Never run two modes on one request without saying so.
 
 **Other skills own other jobs.** Dutch business text and email in the house style: `tekst-herschrijven` and
-`email-rewriter`. LinkedIn posts: `linkedin-humanizer`. `/content` removes the tells of AI writing from any
-other text and checks that no fact moved. The patterns are English; Dutch text is not covered.
+`email-rewriter`. LinkedIn posts: `linkedin-content`. These are account skills: when `skillOverrides` in
+`~/.claude/settings.json` has one switched off, say so. `/update-config` switches it on; the next sync switches it off
+again while Development Base's `.claude/toolkit/user-settings.base.json` lists it. `/content` removes the
+tells of AI writing from any other text and checks that no fact moved. The patterns are English; Dutch text is not covered.
 
 ## Rules for every mode
 

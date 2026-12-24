@@ -1,12 +1,10 @@
 # quality — bugs, standards, formatting, architecture, dependency hygiene
 
 Lenses: `correctness`, `design`, `conventions` (all `review-reader`), plus **`change-safety`** when the scope
-line says it is triggered (migrations, schema, `.sql`, OpenAPI or schema files, a public API). With 300 or fewer
-changed lines, one `review-reader` carries the lens files in turn (the fast path; see `SKILL.md`).
+line says it is triggered (migrations, schema, `.sql`, OpenAPI or schema files, a public API).
 
 **Targets:** every bug found (`correctness`), the same behaviour with half the code or less (`design`), 0 rule violations
-and no rule a person still has to remember (`conventions`), a change that cannot get stuck (`change-safety`). Each lens file
-owns its own (`## The target`). On a small change the target covers the changed code and what it touches: "half" is half of the
+and no rule a person still has to remember (`conventions`), a change that cannot get stuck (`change-safety`). On a small change the target covers the changed code and what it touches: "half" is half of the
 change, not a reason to rewrite the module.
 
 ## Before the agents

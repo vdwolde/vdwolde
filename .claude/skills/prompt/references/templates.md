@@ -1,17 +1,7 @@
 # Prompt Templates Reference
 
-Supporting templates for `/prompt`. The primary shapes (the Claude Code Task Brief and the Claude chat/API
-XML prompt) live in `write.md`; breaking down, adapting and splitting a pasted prompt are the `fix`, `adapt`
-and `plan` modes. This file holds the less-frequent shapes. Read only the one the task needs.
-
-## Table of Contents
-
-| Template | Best for |
-|---|---|
-| [A — RTF](#template-a--rtf) | Simple one-shot chat requests |
-| [E — Shown reasoning](#template-e--shown-reasoning) | An analysis whose working the reader must be able to check |
-| [F — Few-Shot](#template-f--few-shot) | Format-sensitive or pattern-replication output |
-| [G — File-Scope](#template-g--file-scope) | A narrow single-file edit in Claude Code |
+Supporting templates for `/prompt`: the less-frequent shapes. The primary ones (the Claude Code Task Brief and
+the Claude chat/API XML prompt) live in `write.md`. Read only the one the task needs.
 
 ---
 

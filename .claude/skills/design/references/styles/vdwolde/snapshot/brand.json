@@ -1,9 +1,9 @@
 {
   "about": {
     "name": "vdWolde Brand Guide",
-    "version": "1.1",
-    "date": "2026-11-07",
-    "guide_pdf": "Brand Guide - V1.1.pdf",
+    "version": "1.2",
+    "date": "2026-12-23",
+    "guide_pdf": "Brand Guide - V1.2.pdf",
     "summary": "One visual language for every vdWolde app, tool and site: graphite surfaces, one signal colour per app and a soft light rising from a lit bottom edge. Every app comes in Dark Mode and Light Mode.",
     "for_agents": [
       "Use the values in this file; do not sample colours from images.",
@@ -13,7 +13,24 @@
       "Copy icons from icons/<slug>/; never redraw or crop them. Use the squircle or circle master for those shapes.",
       "Write UI text by the writing rules: Title Case for names and titles, sentence case for everything else."
     ],
-    "versioning": "Small edits raise the second number (1.0 to 1.1); bigger edits raise the first number (1.x to 2.0)."
+    "versioning": "Small edits raise the second number (1.0 to 1.1); bigger edits raise the first number (1.x to 2.0).",
+    "history": [
+      {
+        "version": "1.0",
+        "date": "2026-11-06",
+        "changes": "First edition."
+      },
+      {
+        "version": "1.1",
+        "date": "2026-11-07",
+        "changes": "Figures that must line up are set in Sora, because DM Sans has no tabular figures. Negative amounts are written -€ 3,00, with a hyphen directly before the euro sign."
+      },
+      {
+        "version": "1.2",
+        "date": "2026-12-23",
+        "changes": "Lime moves from the free colours to the signal colours, for Cyber Control. Like amber and yellow, it has a text shade for Light Mode."
+      }
+    ]
   },
   "principles": [
     {
@@ -554,6 +571,20 @@
         },
         "text": "#7F6E11"
       },
+      "lime": {
+        "vivid": "#9BD12E",
+        "light": "#C8E68C",
+        "deep": "#65881E",
+        "apps": [
+          "Cyber Control"
+        ],
+        "swatches": "colours/swatches/signal-lime-*.png",
+        "coloured_text": {
+          "dark_mode": "#C8E68C",
+          "light_mode": "#5A791B"
+        },
+        "text": "#5A791B"
+      },
       "green": {
         "vivid": "#22C55E",
         "light": "#85DFA6",
@@ -639,7 +670,6 @@
       }
     },
     "free": {
-      "lime": "#9BD12E",
       "teal": "#12A594",
       "blue": "#3E63DD",
       "purple": "#AB4ABA"
@@ -684,6 +714,15 @@
           "text_light_mode": 4.61,
           "text_light_colour": "#7F6E11",
           "focus_ring_on_white": 3.71
+        },
+        {
+          "signal": "Lime",
+          "label_on_fill": 9.86,
+          "label_fill": "#9BD12E",
+          "text_dark_mode": 12.94,
+          "text_light_mode": 4.56,
+          "text_light_colour": "#5A791B",
+          "focus_ring_on_white": 4.12
         },
         {
           "signal": "Green",
@@ -903,8 +942,8 @@
         "tracking": "0"
       }
     ],
-    "figures": "Set money, counts and times that must line up in Sora with font-variant-numeric: tabular-nums; DM Sans has no tabular figures. Right-align amounts so decimal commas line up.",
-    "dutch_number_format": "€ 1.240,50 — full stop for thousands, comma for decimals, a space after the euro sign. A negative amount starts with a hyphen directly before the euro sign: -€ 3,00 (positive amounts that need a sign: +€ 3.410,55).",
+    "figures": "Figures that must line up (money, counts, times in lists, forms, tables and running text) are set in Sora with font-variant-numeric: tabular-nums: Sora 700 for large figures, Sora 600 for figures in text. DM Sans has no tabular figures, so never use it for aligned numbers. Right-align amounts so decimal commas line up.",
+    "dutch_number_format": "€ 1.240,50 — full stop for thousands, comma for decimals, a space after the euro sign. Negative: -€ 3,00, a hyphen directly before the euro sign. Positive with sign: +€ 3.410,55.",
     "subsets": "Load latin and latin-ext."
   },
   "icons": {
@@ -1000,7 +1039,9 @@
     "states": {
       "stay_awake_tray": [
         "icons/states/stay-awake-tray-awake.svg",
-        "icons/states/stay-awake-tray-idle.svg"
+        "icons/states/stay-awake-tray-idle.svg",
+        "icons/states/stay-awake-tray-awake-light.svg",
+        "icons/states/stay-awake-tray-idle-light.svg"
       ],
       "chat_toasts": [
         "icons/states/toast-done.svg",

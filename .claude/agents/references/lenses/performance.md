@@ -83,6 +83,11 @@ the parent captured (Core Web Vitals from a production build, never the dev serv
 browser yourself, so without them a web finding is "likely". Never launch an elevated app. If you cannot
 measure, the finding is "likely" or "theoretical", and that is fine.
 
+Before you trust a number, check three things and say which you could not check:
+- **The work happened:** rows, requests or bytes. A lazy generator, a missing `await` or an early return skips it.
+- **Nothing failed:** count errors and non-success responses. A rejection is often the fastest path.
+- **The limit is known:** name what bounds the result (a query, a file read, one core), from a profile or a counter.
+
 ## Reject optimizations that cost more than they save
 
 Fragile build coupling, silent footguns, a dependency whose upkeep exceeds the win, a micro-optimization that

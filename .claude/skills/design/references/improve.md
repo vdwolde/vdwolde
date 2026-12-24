@@ -73,7 +73,7 @@ the nav on the left", "add a second brand colour"), stop and ask with three answ
 - **Overhaul** — the whole language changes: switch to `/design overhaul`.
 - **Stay inside** — drop that part of the request and carry on.
 - **Amend one line** — the user confirms that exactly one fingerprint line changes. Apply just that, update
-  the fingerprint, and add the changelog line `fingerprint amended: <line>, <old> → <new>`. Two lines at
+  the fingerprint, and add the changelog line `fingerprint amended: <line>, <old> → <new>` (SKILL.md, changelog rule). Two lines at
   once is an overhaul: say so.
 
 Do not silently widen the pass and do not silently refuse.
@@ -89,7 +89,7 @@ Do not silently widen the pass and do not silently refuse.
 - [ ] **The one-second test:** shrink before and after to a thumbnail and put them side by side. The named difference is plain at
   once. If you have to point at it, the dial has not moved far enough: go back to Phase 2.
 - [ ] List every token and value changed, old → new. This is the diff the user reviews.
-- [ ] The four locked fingerprint lines are unchanged (or amended, with the changelog line).
+- [ ] The four locked fingerprint lines are unchanged (or amended, with the line SKILL.md's changelog rule asks for).
 - [ ] Reduced-motion still collapses all motion. No new infinite loops.
 - [ ] `wiring --against` the Phase 0 record lists nothing missing ([verify.md](verify.md) § 2 step 13).
 - [ ] Project quality gate reported as `pass` / `fail` / `unavailable` / `blocked`.
@@ -99,6 +99,6 @@ Then offer **one more step**, **back off halfway** (using the recorded old value
 ## Phase 5 — Document
 
 Update the changed token values in `branding/DESIGN.md` (or link `.claude/instructions/styling.md` if it
-owns them), update the motion tier line if it moved, and add a one-line dated changelog entry. Add any
+owns them), update the motion tier line if it moved, and add a one-line dated changelog entry (SKILL.md, changelog rule). Add any
 remaining design gap to `.claude/PRODUCT.md`. If the result looks ready to ship, suggest `/design polish`.
 Suggest only.

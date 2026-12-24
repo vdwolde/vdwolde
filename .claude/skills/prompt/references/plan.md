@@ -29,14 +29,16 @@ of the job: a brief that failed or changed an assumption, and the rest of the pl
    interface; **medium** when it changes behaviour other code relies on; otherwise **low**. Put high-risk
    briefs as early as their dependencies allow, so a surprise arrives while the rest can still change, and
    write each of them in the **Full** size from [write.md](write.md) (plan first, checkpoints, rollback).
+   **Coverage check.** List each requirement and limit of the request. Put each requirement in a brief's Target and each
+   limit in the Invariant of every brief it binds, or list it as `left out` with the reason.
    **Checkpoint the skeleton.** Steps 1 to 5 are the expensive thinking (reading the owning docs, cutting by
    scope, the matrix, the waves, sizes and risks), and the briefs in step 6 are mostly a rewrite of it. So
    once step 5 is done, `start prompt "plan:<task in a few words>" --root <project>` and `save skeleton` the
-   table, the ownership matrix, the gate command and the paths of the docs you read (pointers, not copies)
-   (`node ~/.claude/tools/checkpoint.mjs`, state in the gitignored `.state/claude-checkpoints/` of
+   table, the ownership matrix, the coverage list, the gate command and the paths of the docs you read (pointers, not
+   copies) (`node ~/.claude/tools/checkpoint.mjs`, state in the gitignored `.state/claude-checkpoints/` of
    Development Base). If a usage limit cuts the briefs short, the same request, or `/prompt resume` (`list prompt`, latest `OPEN` job), loads the
    skeleton and goes straight to step 6. The briefs themselves are not saved: they would be written twice.
-   `finish prompt` after delivering. The other modes are one response each and need no checkpoint.
+   `finish prompt` after delivering.
 6. **Write each brief standalone**, in the Task Brief shape from [write.md](write.md): the protocol line, Objective, Context
    (pointers, plus what the earlier briefs produced and where), its track's Target, Invariant, Referee (Brief 0's,
    by path), Levers, Floor and First slice, then Scope, Authority, Gates and Mission folder. Every brief names the
@@ -82,6 +84,7 @@ Plan: <n> briefs in <w> waves. Gate between waves: <command>.
 | 1 | <contract, only if briefs share one> | 1 | S | low | 0 | <paths> | <paths> |
 
 Ownership matrix: <the matrix above>
+Coverage: <requirement or limit -> brief, or left out: why>
 
 Briefs, in run order:
 ### Brief 0: <name>
@@ -92,8 +95,8 @@ How to run it: <see below>
 
 ## How to run it (suggest, never start)
 
-Default: one orchestrator session (Opus at high effort) that runs the plan under the mission protocol and
-hands each brief to a worker subagent (Sonnet at medium effort), wave by wave, with the gate between waves.
+Default: one orchestrator session (Opus at extra high effort) that runs the plan under the mission protocol and
+hands each brief to a worker subagent (Sonnet at high effort), wave by wave, with the gate between waves.
 Briefs in the same wave touch disjoint files; parallel workers each get their own worktree in the mission
 folder (protocol § 2). One session per brief also works: the ledger carries the state. Use a Workflow script
 only if the user has asked for multi-agent orchestration in their own words. Never launch any of this: the

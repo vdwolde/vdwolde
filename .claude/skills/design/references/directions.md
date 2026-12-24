@@ -76,6 +76,8 @@ inputs, where the accent may sit); **motion** (speed, easing, what may move); **
 
 Rules that come with it:
 
+- **Inspiration, never a copy.** For recurring moves of strong product design systems read
+  [library/design-systems.md](library/design-systems.md) first (Development Base only, not in a vendored copy).
 - **Two directions differ in at least two of** `paper`, `display`, `accent` and `posture`, on top of § The rule.
   Hue alone is not a difference.
 - **The calibrated contradictions.** These are the generated look unless the material itself is the reason:

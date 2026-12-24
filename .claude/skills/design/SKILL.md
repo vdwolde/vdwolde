@@ -1,6 +1,6 @@
 ---
 name: design
-description: Frontend and UI design in four modes — create (new design, new screen, or a system extension such as dark mode), overhaul (three different design directions on a Claude canvas to choose from), improve (keep the look, make it bolder, quieter or richer), polish (consistency, audit, harden, optimize, document). Web, Windows desktop (WPF, WinUI, Avalonia) and tray utilities. Named house styles win over keyword matching: vdWolde (Brand Guide v1.1) is the DEFAULT for every project in this base and needs no name; Liquid Glass and its aliases glassmorphism 2.0, gel glass apply only when named. Use when: design a UI, new screen, add dark mode, redesign, different look, make it bolder, make it quieter, improve the design, polish, audit or review the design, pick a palette, choose fonts, vdWolde brand, Liquid Glass, in Liquid Glass, Liquid Glass look, named house style, unslop, looks AI-generated, vibecoded.
+description: Frontend/UI design: create, overhaul, improve, polish (consistency, harden, optimize, document). Web, Windows desktop (WPF, WinUI, Avalonia), tray. Default vdWolde brand, Bold Agency. Use when: design a UI, new design, new screen, add dark mode, redesign, different look, three design options, improve the design, make it bolder, make it quieter, richer, audit or review the design, pick a palette, choose fonts, unslop, looks AI-generated, vibecoded, named house style, Liquid Glass look, glassmorphism 2.0, gel glass.
 ---
 
 # /design
@@ -31,28 +31,22 @@ Resolve an alias first, then use only the English name for playbooks, helper com
 the options, each "use it when" line as its description. Never guess a mode for a vague request and never
 run several on one request; two modes run in sequence, each with its own Design Read.
 
-**The default house style is `vdwolde`** (Brand Guide v1.1, `references/styles/vdwolde/`): in any project under the Development Base (and any new vdWolde project, app, tool or site) it applies without being named, for `create`, `improve`, `polish` and `overhaul` alike. The spec points at `branding/brand.json`; follow it, do not re-derive a look from the catalog. It is skipped only for client sites, vdwolde.com, vendored third-party templates and frozen work projects, or when the user names another house style or an explicit departure.
-
-**A named house style takes precedence over catalog keyword matching** (today `vdwolde`, the default, and
-`liquid-glass`, which answers to "in Liquid Glass", "glassmorphism 2.0", "gel glass"). Load its spec before
-choosing anything and follow [discover.md](references/discover.md) § 2, which owns the rule: a house style is a
-brand book (`create` and `overhaul` skip their direction-picking), "apply it to this app" is an overhaul-class
-change, and a vague "make it glassy" is not a name.
+**The default house style is the project's brand.** The line under the title of its `branding/README.md` names it
+(`vdwolde` or `bold-agency`; no line means `vdwolde`, any other name is a client's own brand), and it applies without
+being named, for `create`, `improve`, `polish` and `overhaul` alike. **A named house style takes precedence over
+catalog keyword matching** (today `vdwolde`, `bold-agency` and `liquid-glass`, which answers to "in Liquid Glass",
+"glassmorphism 2.0", "gel glass"). Load its spec before choosing anything: [discover.md](references/discover.md) § 2
+owns the rule, including where it applies and where it is skipped, that "apply it to this app" is an overhaul-class
+change and that a vague "make it glassy" is not a name.
 
 Old verbs still work as shortcuts: `bolder`, `quieter`, `overdrive`, `distill`, `delight`, `clarify` mean
 `improve` with that dial answered; `audit` means `polish`, report only (edit nothing).
 
 ### What each mode goes for
 
-Every mode opens with a target far beyond "a bit better", meant literally. It drives the work and the look at the end; the
-limits below it do not move, and neither do the brand, the content, the wiring and accessibility.
-
-| Mode | Target |
-|---|---|
-| `create` | The main task in a tenth of the usual steps, every state designed, 0 signs of a generated UI |
-| `overhaul` | Three directions that each make the main task 10x shorter, with at most half the elements on screen |
-| `improve` | A change that a stranger names after one second with two thumbnails, inside the same design language |
-| `polish` | 0 defects on every screen, state, width and mode, and 10x faster to load and respond |
+Every mode opens with a target far beyond "a bit better", meant literally: the **Target** paragraph at the top of its
+playbook. It drives the work and the look at the end; the limits below it do not move, and neither do the brand, the
+content, the wiring and accessibility.
 
 How to use it: write today's count down first, design for the target, then count again in the running UI. **Below the
 target, say what holds it** (the element, step or request that cannot go, and what breaks without it); without
@@ -70,6 +64,8 @@ leaving a state out counts as zero. The user switches it off with **"tame"**.
 **Where DESIGN.md lives.** `branding/DESIGN.md`. A project outside the Development Base, or a generated build (Website
 Builder's `builds/`), may keep it at `.claude/DESIGN.md`: use the one that exists, never make a second.
 In a project with `branding/README.md`, update that overview when you add, move or remove a design file.
+**Changelog rule:** write the changelog line in DESIGN.md unless the project's docs forbid a changelog; then put it
+in the report instead.
 
 **The fingerprint** is five lines in `branding/DESIGN.md` under `## Design language`: style, type pairing,
 colour strategy, layout archetype, motion tier. `improve` may change the motion tier and every token value,
@@ -110,9 +106,7 @@ gitignored `.state/claude-checkpoints/` of Development Base; `--self-test`):
    what discover found: stack CSV, surface) right after Step 2; the playbook names the rest (findings, the
    direction matrix, the content brief, the canvas link, the chosen option).
 4. **On a resume:** `load read` instead of re-running discover, skip the done phases, and for a phase left
-   `doing` read `git status` and `git diff` first to see what landed, then finish it rather than redo it. The
-   phases are re-entrant: polish's inventory and normalise phases are driven by `inventory`, so re-running it
-   shows exactly what is left.
+   `doing` read `git status` and `git diff` first to see what landed, then finish it rather than redo it.
 5. **On a usage-limit error:** `fail`, stop, and report what is done and how to resume (repeat the request).
    A limit never means retrying in a loop. Where the mode ends by updating `branding/DESIGN.md` and it did not
    get that far, say "DESIGN.md not yet updated"; the resume writes it.
@@ -142,8 +136,8 @@ sign list, with a search pattern per sign and the order to fix them in, is [refe
 read a CSV whole** (`styles.csv` is 154 KB): `node ~/.claude/skills/design/tools/design-tools.mjs catalog <file>
 --q "<words>" [--where Column=regex] [--cols A,B] [--limit N]` prints only the matching rows (`--list` shows the names,
 `--full` stops the 240-character clipping). The same helper prints a long reference by heading: `toc <md file>` then
-`section <md file> "<heading regex>"` (paths relative to this skill folder; Liquid Glass `SPEC.md` is 95 KB and
-`anywhere.md` 72 KB, so read the section the Design Read needs, not the file). `stacks/<stack>.csv`
+`section <md file> "<heading regex>"` (paths relative to this skill folder; Liquid Glass `SPEC.md` and
+`anywhere.md` are very long, so read the section the Design Read needs, not the file). `stacks/<stack>.csv`
 (22; read the one matching the project; WPF/WinUI/Avalonia ones outrank web advice) · `products.csv` +
 `ui-reasoning.csv` (per product type: styles, pattern, palette focus, anti-patterns; a seed, not truth) ·
 `colors.csv` (192 palettes, one per *product type*) · `typography.csv` (74 pairings) · `styles.csv` (89; use
@@ -159,18 +153,13 @@ are oklch: convert with the helper. For charts also load `dataviz`; for a Claude
 Read **only** the chosen mode's file; its first phase reads [discover.md](references/discover.md).
 `create` and `overhaul` also read [directions.md](references/directions.md), unless a house style applies (the
 default here): its direction-picking steps are skipped then, so skip the file too. `create`, `improve` and
-`polish` end with [verify.md](references/verify.md). `create` (Phase 2) and `polish` (Phase 4) also read
-[ux-details.md](references/ux-details.md): twenty interaction details (skeletons, undo instead of confirm, optimistic updates,
-command menu, hit targets, safe area, idempotency and more) to check, report and build. `create` (Phases 2
-and 11) and `polish` (Phases 4 and 7) also read [craft-checks.md](references/craft-checks.md): the spacing,
-alignment, type, icon, colour and hierarchy details a careful designer sends back, with numbers and the audit
-check that finds each. `polish` (Phases 5 and 6) and `create` (Phase 7) read
-[motion-checks.md](references/motion-checks.md): the quality of motion that exists. `create`, `improve` and `polish`
-read [unslop/signs.md](references/unslop/signs.md) and [unslop/passes.md](references/unslop/passes.md) (plus
-`conflicts.md` in a vdWolde project): `create` builds against the sign list, `improve` keeps a dial from adding a sign,
-`polish` audits against it and fixes in its pass order ([craft-checks.md](references/craft-checks.md) § 7). `create` (Phase 11) and a
-whole-app `polish` (Phase 4) end with [review.md](references/review.md): a fresh-eye reviewer who sees only
-screenshots. Each playbook skips phases that do not apply and says so in one line.
+`polish` end with [verify.md](references/verify.md). The playbook names each other reference at the phase that reads it:
+[ux-details.md](references/ux-details.md), [craft-checks.md](references/craft-checks.md),
+[motion-checks.md](references/motion-checks.md) and [review.md](references/review.md) (a fresh-eye reviewer who sees
+only screenshots). `create`, `improve` and `polish` read [unslop/signs.md](references/unslop/signs.md) and
+[unslop/passes.md](references/unslop/passes.md) (plus `conflicts.md` in a vdWolde project): `create` builds against the
+sign list, `improve` keeps a dial from adding a sign, `polish` audits against it and fixes in its pass order
+([craft-checks.md](references/craft-checks.md) § 7). Each playbook skips phases that do not apply and says so in one line.
 
 **Helper:** `node ~/.claude/skills/design/tools/design-tools.mjs` (`contrast`, `oklch`, `hex`, `ramp`,
 `retint`, `inventory`, `wiring`) does the maths a model gets wrong. Use it, never an estimate. `wiring` records the
@@ -178,11 +167,10 @@ links, fields, handlers, test ids and files of the scope before an edit (`--save
 (`--against`); improve, polish and overhaul run it. It only reads and prints, except `wiring --save`, `snapshot` (a page as one HTML file plus a `.live.png`; before and after shots into the project's `.state/`)
 and `story` (the before-to-after video, [unslop/story.md](references/unslop/story.md)), which need Playwright.
 Three browser-side scripts run through chrome-devtools `evaluate_script` (`sourcePath`): `tools/ui-audit.js`
-(geometry: insets, clipping, uneven padding, rows, icons, targets, unnamed controls, card soup, nested cards;
-verify.md § 2 step 10),
-`tools/motion-probe.js` (animations, jumps, pops, anchor drift; step 11) and `tools/contrast-probe.js` (the text
-colour pairs a page renders, for `design-tools.mjs contrast`; step 6). They read the page and report
-candidates, never verdicts; `tools/fixtures/` holds the self-check pages of the first two.
+(geometry), `tools/motion-probe.js` (animations, jumps, pops, anchor drift) and `tools/contrast-probe.js` (the text
+colour pairs a page renders, for `design-tools.mjs contrast`); [verify.md](references/verify.md) § 2 steps 10, 11 and 6
+say how to run each. They read the page and report candidates, never verdicts; `tools/fixtures/` holds the self-check
+pages of the first two.
 
 ## Step 6 — Verify and document
 

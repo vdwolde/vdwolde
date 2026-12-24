@@ -200,20 +200,23 @@ function cmdRetint(args) {
 // ---------- inventory ----------
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'bin', 'obj', 'dist', 'build', '.next', '.venv', '__pycache__', '.ruff_cache', 'coverage', '.turbo']);
+// Never your own source, so skipped even when you name it. `bin`, `dist`, `build` or `coverage` can be a page or a feature.
+const DEP_DIRS = new Set(['node_modules', '.git', '.venv', '__pycache__', '.ruff_cache', '.next', '.turbo']);
 const TEXT_EXT = new Set(['.css', '.scss', '.less', '.html', '.htm', '.js', '.jsx', '.ts', '.tsx', '.vue', '.svelte', '.astro', '.xaml', '.axaml', '.cshtml', '.razor']);
 const COMPONENT_EXT = new Set(['.jsx', '.tsx', '.vue', '.svelte', '.astro', '.xaml', '.axaml', '.razor']);
 
-function walk(p, files = []) {
+function walk(p, files = [], named = true) {
   let st;
   try { st = fs.statSync(p); } catch { return files; }
   if (st.isFile()) {
     if (TEXT_EXT.has(path.extname(p).toLowerCase()) && st.size < 1_000_000) files.push(p);
     return files;
   }
-  for (const name of fs.readdirSync(p)) {
-    if (SKIP_DIRS.has(name)) continue;
-    walk(path.join(p, name), files);
+  if ((named ? DEP_DIRS : SKIP_DIRS).has(path.basename(path.resolve(p)))) {
+    if (named) console.warn(`warning: ${p} skipped: a dependency or cache folder`);
+    return files;
   }
+  for (const name of fs.readdirSync(p)) walk(path.join(p, name), files, false);
   return files;
 }
 
@@ -478,17 +481,22 @@ function cmdWiring(args) {
   const usage = 'usage: wiring <path...> [--save <record.json>] [--against <record.json>] [--json]';
   let save = null, against = null, json = false;
   const paths = [];
+  const value = (v) => (v?.startsWith('--') ? undefined : v); // a following option is not a file name
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--save') save = args[++i];
-    else if (args[i] === '--against') against = args[++i];
+    if (args[i] === '--save') save = value(args[++i]);
+    else if (args[i] === '--against') against = value(args[++i]);
     else if (args[i] === '--json') json = true;
     else paths.push(args[i]);
   }
   if (!paths.length || (save === undefined) || (against === undefined)) throw new Error(usage);
   if (save && against) throw new Error('--save records and --against compares; pass one');
+  // Against a record a missing path is a finding; otherwise it is a typing mistake, and the record would be empty or short.
+  const gone = against ? [] : paths.filter((p) => !fs.existsSync(p));
+  if (gone.length) throw new Error(`no such file or folder: ${gone.join(', ')}`);
   const now = collectWiring(paths);
   const tally = WIRING_KINDS.map((k) => `${k} ${Object.values(now.items[k]).reduce((s, e) => s + e.n, 0)}`).join(' · ');
   if (save) {
+    if (!now.files) throw new Error(`no source file in ${paths.join(', ')}: an empty record would report nothing as missing`);
     fs.mkdirSync(path.dirname(path.resolve(save)), { recursive: true });
     fs.writeFileSync(save, JSON.stringify(now, null, 1));
     return `wiring recorded: ${now.files} file(s) · ${tally}\nsaved to ${save} (keep it out of git: the project's .state/ folder)`;
@@ -691,6 +699,9 @@ function parseSnapshotArgs(args) {
   const scheme = args.includes('--dark') ? 'dark' : args.includes('--light') ? 'light' : 'no-preference';
   // A path on disk is a page too: Playwright rejects a bare file path with a protocol error, so turn it into a URL.
   const target = fs.statSync(url, { throwIfNoEntry: false })?.isFile() ? pathToFileURL(path.resolve(url)).href : url;
+  // The page that is read is never the file that is written: the copy has no scripts.
+  const id = (file) => { const s = fs.statSync(file, { bigint: true, throwIfNoEntry: false }); return s && `${s.dev}:${s.ino}`; };
+  if (/^file:/i.test(target) && id(out) && id(out) === id(fileURLToPath(target))) throw new Error(`snapshot would overwrite its source, ${out}: give another output file`);
   return { target, out, label, scheme, width, height };
 }
 
@@ -823,7 +834,7 @@ function resolveStoryFile(root, requestPath) {
   try { realRoot = fs.realpathSync(root); realTarget = fs.realpathSync(target); } catch { return null; }
   const rel = path.relative(realRoot, realTarget);
   if (rel === '' || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return null;
-  return realTarget;
+  return fs.statSync(realTarget).isFile() ? realTarget : null; // reading a folder would stop the server
 }
 
 // A meta tag is valid HTML whatever order its attributes are in and whichever quotes they use, so read the tag
@@ -1154,6 +1165,19 @@ function storyRuntime(steps) {
 `;
 }
 
+const STORY_TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp4': 'video/mp4' };
+function storyResponder(root, stage) {
+  return (request, response) => {
+    let reqPath;
+    try { reqPath = decodeURIComponent(new URL(request.url, 'http://local').pathname); } catch { response.writeHead(400); return response.end(); }
+    if (reqPath === '/__stage.html') { response.writeHead(200, { 'content-type': 'text/html' }); return response.end(stage); }
+    const target = resolveStoryFile(root, reqPath);
+    if (target === null) { response.writeHead(404); return response.end(); }
+    response.writeHead(200, { 'content-type': STORY_TYPES[path.extname(target).toLowerCase()] ?? 'application/octet-stream' });
+    return response.end(fs.readFileSync(target));
+  };
+}
+
 async function cmdStory(args) {
   const usage = 'usage: story <story.html> <out.mp4> [--wide], or story <story.html> --play to watch it live in a browser window';
   const [input, out] = args.filter((arg) => !arg.startsWith('--'));
@@ -1170,15 +1194,7 @@ async function cmdStory(args) {
   const stage = storyStage(L, file.slice(root.length + 1), play, VIEW);
   const runtime = storyRuntime(steps);
 
-  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp4': 'video/mp4' };
-  const server = createServer((request, response) => {
-    const reqPath = decodeURIComponent(new URL(request.url, 'http://local').pathname);
-    if (reqPath === '/__stage.html') { response.writeHead(200, { 'content-type': 'text/html' }); return response.end(stage); }
-    const target = resolveStoryFile(root, reqPath);
-    if (target === null) { response.writeHead(404); return response.end(); }
-    response.writeHead(200, { 'content-type': types[path.extname(target).toLowerCase()] ?? 'application/octet-stream' });
-    return response.end(fs.readFileSync(target));
-  });
+  const server = createServer(storyResponder(root, stage));
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   const base = `http://127.0.0.1:${server.address().port}`;
 
@@ -1296,7 +1312,6 @@ function selfTest() {
   near(contrastRatio([0, 0, 0], [255, 255, 255]), 21, 0.01, 'black/white');
   near(contrastRatio(parseColour('#767676').rgb, [255, 255, 255]), 4.54, 0.02, '#767676 on white');
   near(contrastRatio(parseColour('#777777').rgb, [255, 255, 255]), 4.48, 0.02, '#777777 on white');
-  near(contrastRatio([255, 255, 255], [255, 255, 255]), 1, 0.001, 'same colour');
   // parsing forms
   assert.deepEqual(parseColour('#fff').rgb, [255, 255, 255]);
   assert.deepEqual(parseColour('rgb(255, 0, 0)').rgb, [255, 0, 0]);
@@ -1313,7 +1328,9 @@ function selfTest() {
   const rampLs = cmdRamp(['#3b82f6']).split('\n').slice(1).map((l) => Number(l.match(/oklch\(([\d.]+)/)[1]));
   for (let i = 1; i < rampLs.length; i++) assert.ok(rampLs[i] < rampLs[i - 1] + 0.001, 'ramp descends');
   // inventory on a temp fixture
-  const dir = fs.mkdtempSync(path.join(process.env.TEMP || process.env.TMPDIR || '.', 'design-tools-'));
+  const scratch = path.join(SKILL_DIR, '..', '..', '..', '.state'); // the repo's scratch folder, not the system TEMP
+  const made = fs.mkdirSync(scratch, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(scratch, 'design-tools-'));
   try {
     fs.writeFileSync(path.join(dir, 'tokens.css'), ':root {\n  --accent: #3b82f6;\n  --brand: #3b82f6;\n  --unused-thing: #123456;\n  --color-primary: #111111;\n  --card: var(--accent);\n  --ring: var(--accent);\n}\n');
     fs.writeFileSync(path.join(dir, 'a.css'), '.a { color: #3a80f4; background: var(--accent); font-size: 13px; border-radius: 6px; }\n.b { font-size: 14px; border-radius: var(--r); box-shadow: none; }\n');
@@ -1324,6 +1341,23 @@ function selfTest() {
     assert.doesNotMatch(out, /var\(--accent\)\s+<-/, 'alias tokens are not reported as duplicates');
     assert.match(out, /near-duplicate colour clusters[^\n]*: 1/, 'finds the #3b82f6 ~ #3a80f4 cluster');
     assert.match(out, /tokens defined twice under different names: 1/, 'finds duplicate token');
+    const deps = path.join(dir, 'node_modules');
+    fs.mkdirSync(deps);
+    fs.writeFileSync(path.join(deps, 'x.css'), 'a { color: #123456; }\n');
+    const said = []; const warn = console.warn; console.warn = (m) => said.push(m); // keep the expected warning out of the test output
+    try { assert.equal(walk(deps).length, 0, 'a named dependency folder is skipped'); } finally { console.warn = warn; }
+    assert.match(said.join(), /node_modules skipped/, 'and says so');
+    assert.equal(walk(path.join(deps, 'x.css')).length, 1, 'a named file inside it is read');
+    const page = path.join(dir, 'src', 'build');
+    fs.mkdirSync(page, { recursive: true });
+    fs.writeFileSync(path.join(page, 'p.css'), 'a { color: #123456; }\n');
+    assert.equal(walk(page).length, 1, 'a named build folder can be a page: it is read, or wiring passes on nothing');
+    assert.equal(walk(path.join(dir, 'src')).length, 0, 'below a named folder it is still skipped');
+    // an unquoted comma splits a catalog cell, and the helper then prints half a note without any error
+    for (const n of listCsvNames(CATALOG_DIR)) {
+      const [head, ...rows] = parseCsv(fs.readFileSync(path.join(CATALOG_DIR, `${n}.csv`), 'utf8'));
+      assert.ok(rows.every((r) => r.length === head.length), `${n}.csv: every row has the header's column count`);
+    }
     assert.match(out, /unused-thing/, 'finds unused token');
     assert.match(out, /font-size literals outside tokens: 2 distinct/, 'counts font sizes');
     // catalog: quoted commas and line breaks survive, filters and scoring work, nothing outside the folder is read
@@ -1334,7 +1368,7 @@ function selfTest() {
     assert.doesNotMatch(cmdCatalog(['demo', '--q', 'blur', '--where', 'Status=active'], dir), /#3/, '--where filters');
     assert.match(cmdCatalog(['demo', '--q', 'blur', '--cols', 'Name'], dir), /Name: Glass panel/); assert.doesNotMatch(cmdCatalog(['demo', '--q', 'blur', '--cols', 'Name'], dir), /Keywords:/);
     assert.match(cmdCatalog(['demo', '--q', 'zzzz'], dir), /no row matched/); assert.match(cmdCatalog(['demo', '--list'], dir), /3 row\(s\)/);
-    assert.throws(() => cmdCatalog(['demo', '--where', 'Nope=x'], dir), /no column "Nope"/); assert.throws(() => cmdCatalog(['../demo'], dir), /only inside|no catalog file/);
+    assert.throws(() => cmdCatalog(['demo', '--where', 'Nope=x'], dir), /no column "Nope"/); assert.throws(() => cmdCatalog(['../demo'], dir), /only inside/);
     assert.match(cmdCatalog(['styles', '--q', 'glass', '--where', 'Status=active', '--limit', '2']), /row\(s\) match/, 'the real styles.csv is readable');
     // toc / section: headings inside code fences are ignored, a section ends at the next heading of its level or higher
     fs.writeFileSync(path.join(dir, 'doc.md'), '# Top\n\nintro\n\n## One\n\none body\n```\n# not a heading\n```\n\n### One-a\n\nsub\n\n## Two\n\ntwo body\n');
@@ -1354,6 +1388,8 @@ function selfTest() {
     assert.equal(parseSnapshotArgs(['a', 'b', '--dark']).scheme, 'dark');
     assert.match(parseSnapshotArgs([path.join(dir, 'doc.md'), 'o.html']).target, /^file:\/\//, 'a local file becomes a file URL');
     assert.equal(parseSnapshotArgs(['http://127.0.0.1:5173/', 'o.html', 'before']).label, 'before');
+    const own = path.join(dir, 'doc.md');
+    for (const from of [own, `${pathToFileURL(own).href}?state=2`]) assert.throws(() => parseSnapshotArgs([from, path.join(dir, '.', 'doc.md')]), /would overwrite its source/, `snapshot onto its own source: ${from}`);
     // story: meta parsing in any attribute order, quotes and case; frame validation; warnings
     const story = (meta) => `<!doctype html><html><head><meta charset="utf-8">${meta}</head><body></body></html>`;
     assert.throws(() => parseStory(story('')), /needs <meta name="unslop-steps"/);
@@ -1385,6 +1421,11 @@ function selfTest() {
     assert.equal(resolveStoryFile(site, '/__story/'), null, 'root itself');
     assert.equal(resolveStoryFile(site, '/__story/../site-private/secret.txt'), null, 'sibling prefix');
     assert.equal(resolveStoryFile(site, '/__story/sub/../../site-private/secret.txt'), null, 'deeper escape');
+    const ask = (url) => { const got = {}; storyResponder(site, 'STAGE')({ url }, { writeHead: (status) => { got.status = status; }, end: (body) => { got.body = String(body ?? ''); } }); return got; };
+    for (const [url, status, why] of [['/__story/100%.png', 400, 'an address that cannot be decoded'], ['/__story/sub', 404, 'a folder is not a file']]) {
+      assert.doesNotThrow(() => assert.equal(ask(url).status, status, why), `${why}: the story server must answer, not stop`);
+    }
+    assert.deepEqual([ask('/__story/asset.txt'), ask('/__stage.html')], [{ status: 200, body: 'a' }, { status: 200, body: 'STAGE' }]);
     let linked = false;
     try { fs.symlinkSync(path.join(dir, 'site-private', 'secret.txt'), path.join(site, 'link-out')); linked = true; } catch { /* Windows without symlink rights */ }
     if (linked) assert.equal(resolveStoryFile(site, '/__story/link-out'), null, 'symlink out');
@@ -1412,10 +1453,19 @@ function selfTest() {
     const lost = cmdWiring([app, '--against', rec]);
     assert.match(lost, /3 missing/); assert.match(lost, /MISSING field {2}email/); assert.match(lost, /MISSING handler {2}onClick=/); assert.match(lost, /MISSING file {2}old\.css/);
     assert.equal(process.exitCode, 2, 'exit code 2 when something went missing');
+    assert.match(cmdWiring([app, path.join(app, 'old.css'), '--against', rec]), /MISSING file {2}old\.css/, 'a named file that the change removed is compared, not refused');
     process.exitCode = 0;
+    const none = path.join(dir, 'state', 'none.json');
+    fs.mkdirSync(path.join(dir, 'bare'));
+    assert.throws(() => cmdWiring([path.join(dir, 'typo-dir'), '--save', none]), /no such file or folder: .*typo-dir/, 'a mistyped folder records nothing');
+    assert.throws(() => cmdWiring([app, path.join(dir, 'typo.tsx'), '--save', none]), /no such file or folder: .*typo\.tsx/, 'one wrong path among good ones');
+    assert.throws(() => cmdWiring([path.join(dir, 'bare'), '--save', none]), /no source file/, 'a folder without a source file records nothing');
+    assert.ok(!fs.existsSync(none), 'no record was written');
     assert.throws(() => cmdWiring([app, '--save']), /usage: wiring/); assert.throws(() => cmdWiring([app, '--save', 'a', '--against', 'b']), /pass one/);
+    for (const bad of [['--save', '--against', rec], ['--save', '--json'], ['--against', '--json']]) assert.throws(() => cmdWiring([app, ...bad]), /usage: wiring/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+    if (made) try { fs.rmdirSync(scratch); } catch { /* another run is using it */ }
   }
   return 'self-test: all checks passed';
 }

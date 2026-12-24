@@ -23,7 +23,7 @@ relying on it.
 12. Simplicity never removes trust-boundary validation, data-loss handling, security, or requested behavior → § Coding principles
 13. A React web project's UI runs on Tailwind v4 + shadcn/ui on Base UI, provisioned via `npx shadcn` → § Web UI baseline (details in the `web-ui-baseline` skill)
 14. Everything a project generates (dependency stores, caches, state, scratch and trial output) lives inside its own project folder, gitignored — never in `%LOCALAPPDATA%`, `%APPDATA%` or `%TEMP%`; machine-wide tool caches live in this base's `.state/` → § Windows dev-machine hygiene
-15. Every vdWolde project, app, tool and site follows the Brand Guide v1.1 (`branding/brand.json`): its own icon copied from `branding/icons/`, one signal colour, Dark Mode and Light Mode, Sora + DM Sans, the copy rules; client sites and vdwolde.com excepted → § Brand
+15. Every project follows its brand guide: **vdWolde** (personal; v1.2, `branding/`: own icon from `branding/icons/`, one signal colour, Sora + DM Sans) or **Bold Agency** (business; v1.1, `branding/bold-agency/`); Dark and Light Mode and the copy rules; client sites, vdwolde.com, vendored templates and frozen work projects excepted → § Brand
 
 ## Reply style
 

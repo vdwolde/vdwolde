@@ -2,8 +2,8 @@
 
 Lens: `docs` (1 agent per shard, `review-reader`).
 
-**Target: 0 false sentences, and the same facts in half the words.** The lens file owns the text
-([docs.md](../../../agents/references/lenses/docs.md) § The target).
+**Target: 0 false sentences, and the same facts in half the words**
+([lens](../../../agents/references/lenses/docs.md)).
 
 ## Before the agent
 

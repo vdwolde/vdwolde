@@ -8,7 +8,8 @@ security reviewers will read, from the source alone.
 ## Do
 
 Read the entry points, authentication and session code, data access and configuration named in your brief. Use no
-network and run nothing. Return **at most 600 words** as these six headed lists, every item with `path:line`:
+network and run nothing. Return these six headed lists, one tight line per item with its `path:line`. Every later
+security brief carries this map, so leave out explanation, never a principal, a resource or a boundary:
 
 1. **Principals**: who can reach the app (anonymous, signed-in user, admin, another service, a local process) and
    what each can do by design.

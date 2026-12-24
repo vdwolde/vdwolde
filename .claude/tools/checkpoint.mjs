@@ -29,7 +29,6 @@
 // the latest for this skill and project). Run with `node`, never as a compiled binary.
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -192,7 +191,10 @@ function cmdList([skill, ...rest]) {
 }
 
 function selfTest() {
-  const st = fs.mkdtempSync(path.join(os.tmpdir(), 'ckpt-')); const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'ckpt-proj-'));
+  // Scratch folders in .state/tmp/ of the repo that holds this file (hard rule 14: nothing in %TEMP%).
+  const tmpRoot = path.join(path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))), '..', '..', '.state', 'tmp');
+  fs.mkdirSync(tmpRoot, { recursive: true }); fs.writeFileSync(path.join(tmpRoot, '.gitignore'), '*\n');
+  const st = fs.mkdtempSync(path.join(tmpRoot, 'ckpt-')); const proj = fs.mkdtempSync(path.join(tmpRoot, 'ckpt-proj-'));
   process.env.CHECKPOINT_STATE = st; const real = readStdin; const feed = (t) => { readStdin = () => t; };
   const R = ['--root', proj];
   try {
@@ -216,7 +218,7 @@ function selfTest() {
     assert.match(cmdNext(['design', ...R]), /^phase-2 +\(was in progress/, 'a cut-off item comes first and is flagged');
     assert.equal(cmdLoad(['design', 'read', ...R]), 'Design Read: dashboard for analysts');
     assert.match(cmdResults(['design', ...R]), /12 literals merged/);
-    assert.throws(() => cmdSave(['design', '../x', ...R]), /artifact name/);
+    assert.throws(() => cmdSave(['design', '../x', ...R]), /artifact name/); assert.throws(() => cmdStart(['../design', 'x', ...R]), /skill must be/);
     assert.match(cmdStatus(['design', ...R]), /1 done, 1 doing, 2 pending/);
     // groups
     cmdAdd(['design', 'a-home', 'b-home', '--group', 'boards', ...R]);
@@ -230,6 +232,7 @@ function selfTest() {
     const { dir, job } = current('design', R); job.updated = new Date(Date.now() - 9 * 864e5).toISOString();
     fs.writeFileSync(path.join(dir, 'job.json'), JSON.stringify(job));
     assert.match(cmdStart(['design', 'polish:app', ...R]), /9 days old/);
+    assert.equal(fs.readdirSync(path.join(projDir('design', proj), 'archive')).length, 3, 'a job set aside is kept, each under its own name');
   } finally {
     readStdin = real; delete process.env.CHECKPOINT_STATE;
     fs.rmSync(st, { recursive: true, force: true }); fs.rmSync(proj, { recursive: true, force: true });
