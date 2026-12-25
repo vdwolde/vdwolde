@@ -5,7 +5,7 @@ the profile page). **Everything in it is public.**
 
 ## Hard rules
 
-1. Nothing private: no private repository names or links, no work (Sopra Steria, Vattenfall) content, no client names,
+1. Nothing private: no private repository names or links, no content from work, no employer or client names,
    no personal data. The profile's bio, company and location are set on github.com, not changed from here.
 2. Never invent content. The README holds the banner, the guide's tagline, the link to https://vdwolde.com/ and one card
    per public app that the owner named: Song Snitch (2026-12-25). Anything else, a new card included, only when the owner
@@ -19,8 +19,8 @@ the profile page). **Everything in it is public.**
 
 ## Brand
 
-Brand Guide v1.3 (`branding/` in the Development Base). `assets/profile-banner*.png` are copies of
-`branding/github/profile/`: wide and narrow, dark and light. Never edit them by hand; `scripts/SyncBranding.ps1 -Fix` in the
+Brand Guide v1.3 (`branding/vdwolde/` in the Development Base). `assets/profile-banner*.png` are copies of
+`branding/vdwolde/github/profile/`: wide and narrow, dark and light. Never edit them by hand; `scripts/SyncBranding.ps1 -Fix` in the
 Development Base copies them when the picture differs, also in every sync. Open `preview.html` in that folder before a push: it
 shows the README on GitHub's light, dark and dimmed background.
 

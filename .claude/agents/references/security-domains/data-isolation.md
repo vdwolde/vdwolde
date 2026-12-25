@@ -8,7 +8,7 @@ brief's `## security` section names `data-isolation`.
 **Load when:** the project stores data that more than one user, tenant, role or owner must not see across (tenant,
 org, workspace or owner columns, row-level policy), derives copies of it (search or vector index, cache, thumbnails,
 analytics, exports, backups), issues links to it, or promises deletion, revocation or retention. A single-user
-local tool has no cross-principal boundary: skip it. Where the data is personal (AIRA), the base's "never log PII"
+local tool has no cross-principal boundary: skip it. Where the data is personal, the base's "never log PII"
 and "never write back to a source system" rules (root `CLAUDE.md` § Data handling, § Security defaults) are hard checks.
 
 ## Discipline

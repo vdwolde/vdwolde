@@ -7,7 +7,9 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'PATH="/c/Program Files/nodejs:$PATH" node "$HOME/.claude/skills/code/tools/code-tools.mjs" run hook || true'
+          # With args there is no shell: Git Bash does not start on every PC, and then a shell command stores nothing.
+          command: node
+          args: ['-e', "const { spawnSync } = require('child_process'); spawnSync(process.execPath, [require('path').join(require('os').homedir(), '.claude/skills/code/tools/code-tools.mjs'), 'run', 'hook'], { stdio: 'inherit' })"]
 ---
 
 You review one lens of a given scope and return findings. You may run read-only commands; you never edit,

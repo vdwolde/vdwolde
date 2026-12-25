@@ -104,7 +104,7 @@ request failing (devtools offline, or a stopped backend).
 | K5 | Every chart in several shades of the accent, so nothing leads | eye | Neutral steps; the accent on the one thing that matters | |
 | K6 | Sparklines, tallies or mini bars in every stat card | eye; `Sparkline\|<Area\|<Line` inside a stat card | Label, figure, change | |
 | K7 | Equal cards side by side, each with the same chart | eye; `grid-cols-[34]` | One main chart, compact stats, varied widths | |
-| K8 | Logo as a gradient tile with a sparkle and a gradient wordmark | C1, C2 in the logo component | Name as text plus a flat mark | The kit icon from `branding/icons/<slug>/`, never redrawn (X3) |
+| K8 | Logo as a gradient tile with a sparkle and a gradient wordmark | C1, C2 in the logo component | Name as text plus a flat mark | The kit icon from `branding/vdwolde/icons/<slug>/`, never redrawn (X3) |
 | K9 | Logo mark as a glossy orb or glowing dot | eye | Flat glyph, one colour, or the wordmark | As K8 |
 | K10 | A coloured bar down the left edge of cards and callouts | `border-l-(2\|4\|8)\b\|border-left:\s*[2-8]px\|BorderThickness="[2-8],0,0,0"` | No bar; the words or one icon say what kind it is | |
 | K11 | Numbered markers (`01 / 02 / 03`) on content that is not a sequence | `>\s*0[1-9]\s*<\|["']0[1-9]["']` | Numbers only for real steps and timelines | |

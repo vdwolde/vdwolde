@@ -59,7 +59,7 @@ import net from 'node:net';
 import tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 
 // ---------- helpers ----------
 
@@ -2961,6 +2961,26 @@ function selfTest() {
             assert.ok(!fs.existsSync(path.join(first.dir, 'inbox')), 'never in another project that has the same run id');
           } finally { for (const r of own) fs.rmSync(r.dir, { recursive: true, force: true }); }
         } finally { try { fs.unlinkSync(transcript); } catch { /* gone */ } }
+      });
+      ok('stop hook: the two agent files start it without a shell, and it stores the reply', () => {
+        cmdRun(tmp, ['init', ...base, '--fresh']);
+        const { dir } = loadRun(tmp, []);
+        const unit = cmdRun(tmp, ['next', '--fill', '1']).split('\n').find((l) => /^s\d+-/.test(l)).split('\t')[0];
+        const transcript = path.join(stateTmp, 'agent-file.jsonl'); const home = path.join(stateTmp, 'home');
+        fs.writeFileSync(transcript, `${JSON.stringify({ type: 'user', message: { content: `Read your brief at ${path.join(dir, 'briefs', `${unit}.md`)} and follow it exactly.` } })}\n`);
+        fs.mkdirSync(path.join(home, '.claude', 'skills'), { recursive: true });
+        fs.symlinkSync(fileURLToPath(new URL('../', import.meta.url)), path.join(home, '.claude', 'skills', 'code'), 'junction');
+        try {
+          for (const name of ['review-reader', 'review-runner']) {
+            const text = fs.readFileSync(fileURLToPath(new URL(`../../../agents/${name}.md`, import.meta.url)), 'utf8');
+            const js = /^\s+command: node\r?\n\s+args: \['-e', "([^"]+)"\]\r?$/m.exec(text)?.[1];
+            assert.ok(js, `${name}.md starts the hook as node with args, without a shell`);
+            const r = spawnSync(process.execPath, ['-e', js], { input: JSON.stringify({ agent_transcript_path: transcript, last_assistant_message: 'nothing found' }), env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: 'utf8' });
+            assert.equal(r.status, 0, r.stderr); assert.equal(r.stdout, '', 'the hook prints nothing');
+            const stored = path.join(dir, 'inbox', `${unit}.md`);
+            assert.ok(fs.existsSync(stored), `${name}: the reply is in the inbox`); fs.rmSync(stored);
+          }
+        } finally { fs.rmSync(path.join(home, '.claude', 'skills', 'code')); fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(transcript, { force: true }); }
       });
       ok('stop hook: a transcript that cannot be read yet is read again', () => {
         cmdRun(tmp, ['init', ...base, '--fresh']);

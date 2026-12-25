@@ -8,7 +8,7 @@ the project's `branding/README.md` is `Brand: Bold Agency (Brand Guide v1.2)`. N
 sample colours from images). The guide itself is the Claude artifact https://claude.ai/artifact/BiKRRNda6oyie5nihaH3fP;
 if it and a copy differ, the guide wins. Never fall back silently: if you need the guide and cannot read it, ask the owner.
 `snapshot/brand.json` and `snapshot/tokens.css` here are copies for projects and cloud sessions that cannot see
-`branding/`; when both exist, `branding/` wins. This file holds no value the guide owns: it says how to apply it.
+`branding/bold-agency/`; when both exist, `branding/bold-agency/` wins. This file holds no value the guide owns: it says how to apply it.
 
 ## Identity
 
