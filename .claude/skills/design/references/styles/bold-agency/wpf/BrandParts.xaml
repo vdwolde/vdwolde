@@ -1,4 +1,4 @@
-<!-- Bold Agency WPF parts that do not depend on the mode: type, square corners, motion, buttons, focus. Brand Guide v1.1.
+<!-- Bold Agency WPF parts that do not depend on the mode: type, square corners, motion, buttons, focus, scroll bar, the window. Brand Guide v1.2.
      Fonts: copy branding\bold-agency\fonts\*\static\*.ttf into the project as <Resource Include="Assets\Fonts\*.ttf" /> (WPF cannot read
      variable fonts). Family names "Plus Jakarta Sans" and "Inter". The code font is used only when it is installed.
      Merge order in App.xaml: Brand.<Mode>.xaml, then this file. -->
@@ -26,7 +26,7 @@
     <Duration x:Key="Brand.DurationBase">0:0:0.2</Duration>
     <Duration x:Key="Brand.DurationSlow">0:0:0.3</Duration>
     <KeySpline x:Key="Brand.EaseEnter">0.2,0.8,0.2,1</KeySpline>
-    <KeySpline x:Key="Brand.EaseLeave">0.42,0,1,1</KeySpline>
+    <KeySpline x:Key="Brand.EaseLeave">0.4,0,1,1</KeySpline>
 
     <!-- Ion carries the one main action of a view. Ion UI passes a white label; plain Ion is for rims and frames. -->
     <LinearGradientBrush x:Key="Brand.Ion" StartPoint="0,0" EndPoint="1,1">
@@ -35,6 +35,9 @@
     <LinearGradientBrush x:Key="Brand.IonUi" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#5B3FF0" Offset="0"/><GradientStop Color="#4C48EC" Offset="0.17"/><GradientStop Color="#3A4FE7" Offset="0.33"/><GradientStop Color="#2456E0" Offset="0.5"/><GradientStop Color="#0067C7" Offset="0.67"/><GradientStop Color="#0071AB" Offset="0.83"/><GradientStop Color="#0E7490" Offset="1"/>
     </LinearGradientBrush>
+
+    <!-- The label on Ion. A brush with a key, so that a Windows contrast theme can replace it. -->
+    <SolidColorBrush x:Key="Brand.OnIon" Color="#FFFFFF"/>
 
     <!-- Type. Numbers: Figures uses tabular figures. -->
     <Style x:Key="Brand.Text.Heading1" TargetType="TextBlock">
@@ -86,6 +89,36 @@
     </Style>
 
     <!-- Buttons: Primary (one per view) and Secondary. Sizes 54 / 44 / 36; 44 is the default. A 36 px button keeps a 44 px hit area. -->
+    <!-- States: a layer that fades in over 120 ms, never a new size. Ion gets darker (a lighter Ion drops the white label under
+         4.5:1). A neutral button fills with Raised and takes the text colour as edge; pressed fills with the edge colour. -->
+    <ControlTemplate x:Key="Brand.Template.PrimaryButton" TargetType="ButtonBase">
+        <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Face" Background="{TemplateBinding Background}"/>
+            <Border x:Name="HoverLayer" Opacity="0" Background="#1A000000"/>
+            <Border x:Name="PressedLayer" Opacity="0" Background="#1F000000"/>
+            <Border x:Name="Edge" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Face" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="HoverLayer" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="PressedLayer" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="Edge" Property="Background" Value="{DynamicResource Brand.Raised}"/>
+                <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Brand.Edge}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Brand.TextSubtle}"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
     <Style x:Key="Brand.Button" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource Brand.FontDisplay}"/>
         <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="15"/>
@@ -97,14 +130,29 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                    </Border>
+                    <Grid SnapsToDevicePixels="True">
+                        <Border Background="{TemplateBinding Background}"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Brand.Raised}"/>
+                        <Border x:Name="PressedLayer" Opacity="0" Background="{DynamicResource Brand.Edge}"/>
+                        <Border x:Name="Edge" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.9"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Brand.Text}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Brand.Raised}"/>
-                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Brand.Edge}"/>
+                            <Setter TargetName="HoverLayer" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PressedLayer" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Edge" Property="Background" Value="{DynamicResource Brand.Raised}"/>
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Brand.Edge}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Brand.TextSubtle}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -113,10 +161,92 @@
         </Setter>
     </Style>
     <Style x:Key="Brand.Button.Primary" TargetType="Button" BasedOn="{StaticResource Brand.Button}">
-        <Setter Property="Background" Value="{StaticResource Brand.IonUi}"/>
-        <Setter Property="Foreground" Value="#FFFFFF"/>
-        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="{DynamicResource Brand.IonUi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.OnIon}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Template" Value="{StaticResource Brand.Template.PrimaryButton}"/>
     </Style>
+    <Style x:Key="Brand.Button.Secondary" TargetType="Button" BasedOn="{StaticResource Brand.Button}"/>
+    <!-- Link: the text colour and a line on hover. Also the style of the credit link. -->
+    <Style x:Key="Brand.Link" TargetType="Hyperlink">
+        <Setter Property="Foreground" Value="{DynamicResource Brand.TextMuted}"/>
+        <Setter Property="TextDecorations" Value="{x:Null}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Brand.FocusVisual}"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+                <Setter Property="TextDecorations" Value="Underline"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Window: the guide has no title bar of its own, so Windows draws it (dark or light: AppTheme in the template). -->
+    <Style x:Key="Brand.Window" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource Brand.Ground}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Brand.FontBody}"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+    </Style>
+    <Style x:Key="Brand.Window.Dialog" TargetType="Window" BasedOn="{StaticResource Brand.Window}">
+        <Setter Property="Background" Value="{DynamicResource Brand.Surface}"/>
+    </Style>
+    <!-- Scroll bar: a square 4 px bar in a 12 px target, without arrows. The standard bar stays light grey in Dark Mode. -->
+    <Style x:Key="Brand.ScrollBar.Page" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Brand.ScrollBar.Thumb" TargetType="Thumb">
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="Transparent"><Border x:Name="Bar" Margin="4" Background="{DynamicResource Brand.ControlEdge}"/></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bar" Property="Background" Value="{DynamicResource Brand.TextMuted}"/></Trigger>
+                        <Trigger Property="IsDragging" Value="True"><Setter TargetName="Bar" Property="Background" Value="{DynamicResource Brand.Text}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Brand.ScrollBar" TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Width" Value="12"/><Setter Property="MinWidth" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Border Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource Brand.ScrollBar.Page}"/></Track.DecreaseRepeatButton>
+                            <Track.Thumb><Thumb Style="{StaticResource Brand.ScrollBar.Thumb}"/></Track.Thumb>
+                            <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource Brand.ScrollBar.Page}"/></Track.IncreaseRepeatButton>
+                        </Track>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto"/><Setter Property="MinWidth" Value="0"/>
+                <Setter Property="Height" Value="12"/><Setter Property="MinHeight" Value="12"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Border Background="{TemplateBinding Background}">
+                                <Track x:Name="PART_Track">
+                                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource Brand.ScrollBar.Page}"/></Track.DecreaseRepeatButton>
+                                    <Track.Thumb><Thumb Style="{StaticResource Brand.ScrollBar.Thumb}"/></Track.Thumb>
+                                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource Brand.ScrollBar.Page}"/></Track.IncreaseRepeatButton>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="ScrollBar" BasedOn="{StaticResource Brand.ScrollBar}"/>
     <!-- Without this a link is the system blue, which fails 4.5:1 on the dark ground. -->
     <Style TargetType="Hyperlink">
         <Setter Property="Foreground" Value="{DynamicResource Brand.TextMuted}" />

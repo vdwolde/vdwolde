@@ -1,4 +1,4 @@
-<!-- vdWolde WPF parts that do not depend on mode or signal: type, radii, motion, focus. Brand Guide v1.2.
+<!-- vdWolde WPF parts that do not depend on mode or signal: type, radii, motion, focus, controls and the window. Brand Guide v1.3.
      Fonts: copy branding\fonts\sora\static\*.ttf and branding\fonts\dm-sans\static\*.ttf into the project as <Resource Include="Assets\Fonts\*.ttf" />.
      WPF cannot read variable fonts, so always use the static files. Family names "Sora" and "DM Sans" were checked in a WPF probe
      (weights 400, 500, 600, 700 resolve).
@@ -13,7 +13,7 @@
     <FontFamily x:Key="VdW.FontBody">pack://application:,,,/Assets/Fonts/#DM Sans</FontFamily>
     <FontFamily x:Key="VdW.FontCode">Cascadia Mono, Consolas</FontFamily>
 
-    <!-- Radii: controls 8, windows 12, cards and tiles 14, chips pill -->
+    <!-- Radii: controls 8, windows 12, cards and tiles 14. RadiusPill draws an ellipse on a Border: write half the height there. -->
     <CornerRadius x:Key="VdW.RadiusControl">8</CornerRadius>
     <CornerRadius x:Key="VdW.RadiusWindow">12</CornerRadius>
     <CornerRadius x:Key="VdW.RadiusCard">14</CornerRadius>
@@ -77,14 +77,563 @@
         <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
     </Style>
 
-    <!-- Focus: 2 px signal ring with a gap, 8 px radius. Use as FocusVisualStyle on every interactive control. -->
+    <!-- Focus: a 2 px ring with a 2 px gap around an 8 px corner: vivid in Dark Mode, the deep shade in Light Mode.
+         Use as FocusVisualStyle on every interactive control. -->
     <Style x:Key="VdW.FocusVisual">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Margin="-3" BorderThickness="2" CornerRadius="10" BorderBrush="{DynamicResource VdW.Signal}" SnapsToDevicePixels="True" IsHitTestVisible="False"/>
+                    <Border Margin="-4" BorderThickness="2" CornerRadius="12" BorderBrush="{DynamicResource VdW.SignalRing}" SnapsToDevicePixels="True" IsHitTestVisible="False"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+    <!-- The same ring inside the control, where a ring outside it would be cut off (window edge, list). -->
+    <Style x:Key="VdW.FocusVisual.Inset">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="2" BorderThickness="2" CornerRadius="4" BorderBrush="{DynamicResource VdW.SignalRing}" SnapsToDevicePixels="True" IsHitTestVisible="False"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Link: muted and without a line at rest; the text colour and a line on hover. Also the style of the credit link. -->
+    <Style x:Key="VdW.Link" TargetType="Hyperlink">
+        <Setter Property="Foreground" Value="{DynamicResource VdW.TextMuted}"/>
+        <Setter Property="TextDecorations" Value="{x:Null}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource VdW.FocusVisual}"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+                <Setter Property="TextDecorations" Value="Underline"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The label above a field: it brings the 6 px between them. -->
+    <Style x:Key="VdW.Text.FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource VdW.Text.Muted}">
+        <Setter Property="FontWeight" Value="Medium"/><Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+
+    <!-- Card: 18 px padding for a card with text; set 16 on a small one. -->
+    <Style x:Key="VdW.Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource VdW.Surface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource VdW.Edge}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource VdW.RadiusCard}"/>
+        <Setter Property="Padding" Value="18"/>
+    </Style>
+
+    <!-- Buttons. Primary: the one main action of a view. Secondary: the others. Ghost: the least important one.
+         40 px high; .Large is 54 and .Small is 32. A state is a layer that fades in over 120 ms, never a new size. -->
+    <ControlTemplate x:Key="VdW.Template.SignalButton" TargetType="ButtonBase">
+        <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Fill" Background="{TemplateBinding Background}" CornerRadius="{StaticResource VdW.RadiusControl}"/>
+            <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource VdW.SignalHover}" CornerRadius="{StaticResource VdW.RadiusControl}"/>
+            <Border x:Name="PressedLayer" Opacity="0" Background="{DynamicResource VdW.SignalPressed}" CornerRadius="{StaticResource VdW.RadiusControl}"/>
+            <Border x:Name="Edge" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource VdW.RadiusControl}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+            </Border>
+        </Grid>
+        <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource VdW.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                    <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource VdW.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource VdW.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                    <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource VdW.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Fill" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="HoverLayer" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="PressedLayer" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="Edge" Property="Background" Value="{DynamicResource VdW.Raised}"/>
+                <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.Edge}"/>
+                <Setter Property="Foreground" Value="{DynamicResource VdW.TextSubtle}"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <ControlTemplate x:Key="VdW.Template.NeutralButton" TargetType="ButtonBase">
+        <Grid SnapsToDevicePixels="True">
+            <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource VdW.RadiusControl}"/>
+            <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource VdW.Hover}" CornerRadius="{StaticResource VdW.RadiusControl}"/>
+            <Border x:Name="PressedLayer" Opacity="0" Background="{DynamicResource VdW.Pressed}" CornerRadius="{StaticResource VdW.RadiusControl}"/>
+            <Border x:Name="Edge" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource VdW.RadiusControl}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+            </Border>
+        </Grid>
+        <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource VdW.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                    <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource VdW.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource VdW.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                    <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource VdW.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                </Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="HoverLayer" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="PressedLayer" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="Edge" Property="Background" Value="{DynamicResource VdW.Raised}"/>
+                <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.Edge}"/>
+                <Setter Property="Foreground" Value="{DynamicResource VdW.TextSubtle}"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style x:Key="VdW.Button.Secondary" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource VdW.FontBody}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="18,0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Background" Value="{DynamicResource VdW.Raised}"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource VdW.ControlEdge}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource VdW.FocusVisual}"/>
+        <Setter Property="Template" Value="{StaticResource VdW.Template.NeutralButton}"/>
+    </Style>
+    <Style x:Key="VdW.Button.Primary" TargetType="Button" BasedOn="{StaticResource VdW.Button.Secondary}">
+        <Setter Property="Background" Value="{DynamicResource VdW.SignalFill}"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.OnSignal}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Template" Value="{StaticResource VdW.Template.SignalButton}"/>
+    </Style>
+    <Style x:Key="VdW.Button.Ghost" TargetType="Button" BasedOn="{StaticResource VdW.Button.Secondary}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.TextMuted}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style x:Key="VdW.Button.Primary.Large" TargetType="Button" BasedOn="{StaticResource VdW.Button.Primary}">
+        <Setter Property="MinHeight" Value="54"/><Setter Property="Padding" Value="24,0"/><Setter Property="FontSize" Value="16"/>
+    </Style>
+    <Style x:Key="VdW.Button.Primary.Small" TargetType="Button" BasedOn="{StaticResource VdW.Button.Primary}">
+        <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="14,0"/><Setter Property="FontSize" Value="12.5"/>
+    </Style>
+    <Style x:Key="VdW.Button.Secondary.Small" TargetType="Button" BasedOn="{StaticResource VdW.Button.Secondary}">
+        <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="14,0"/><Setter Property="FontSize" Value="12.5"/>
+    </Style>
+    <Style x:Key="VdW.Button.Ghost.Small" TargetType="Button" BasedOn="{StaticResource VdW.Button.Ghost}">
+        <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="14,0"/><Setter Property="FontSize" Value="12.5"/>
+    </Style>
+
+    <!-- Text field. Focus is a 2 px edge with a 4 px halo; a binding error makes the edge the danger colour. Put a sentence
+         under the field too: a colour alone does not say what is wrong. For more lines: AcceptsReturn, a Height,
+         VerticalContentAlignment="Stretch" and Padding="13,10". -->
+    <Style x:Key="VdW.TextBox" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource VdW.FontBody}"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="13,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Background" Value="{DynamicResource VdW.Raised}"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource VdW.Signal}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource VdW.ControlEdge}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Halo" Visibility="Hidden" Margin="-4" CornerRadius="12" BorderThickness="4" BorderBrush="{DynamicResource VdW.SignalSelected}" IsHitTestVisible="False"/>
+                        <Border x:Name="Edge" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource VdW.RadiusControl}"/>
+                        <!-- Beside the edge, not in it: a thicker edge then never moves the text. WPF gives this part the Padding itself. -->
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.TextMuted}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Halo" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.SignalRing}"/>
+                        </Trigger>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.DangerText}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.Edge}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VdW.TextSubtle}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Checkbox, radio button and switch (a CheckBox with another face). The whole row is the target, 32 px high. -->
+    <Style x:Key="VdW.CheckBox" TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{StaticResource VdW.FontBody}"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="10,0,0,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource VdW.FocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <DockPanel Background="Transparent" SnapsToDevicePixels="True">
+                        <Border x:Name="Box" DockPanel.Dock="Left" Width="18" Height="18" VerticalAlignment="Center" CornerRadius="5" BorderThickness="1"
+                                Background="{DynamicResource VdW.Raised}" BorderBrush="{DynamicResource VdW.ControlEdge}">
+                            <Grid>
+                                <Path x:Name="Check" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M0,3.5 L3,6.5 L9,0"
+                                      Stroke="{DynamicResource VdW.OnSignal}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                <Path x:Name="Dash" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M0,1 L8,1"
+                                      Stroke="{DynamicResource VdW.OnSignal}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Grid>
+                        </Border>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource VdW.TextMuted}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource VdW.SignalFill}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource VdW.SignalFill}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="{x:Null}">
+                            <Setter TargetName="Dash" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource VdW.SignalFill}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource VdW.SignalFill}"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="IsChecked" Value="True"/></MultiTrigger.Conditions>
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource VdW.SignalHover}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource VdW.SignalHover}"/>
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource VdW.Raised}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource VdW.Edge}"/>
+                            <Setter TargetName="Check" Property="Stroke" Value="{DynamicResource VdW.TextSubtle}"/>
+                            <Setter TargetName="Dash" Property="Stroke" Value="{DynamicResource VdW.TextSubtle}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VdW.TextSubtle}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="VdW.RadioButton" TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource VdW.FontBody}"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="10,0,0,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource VdW.FocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <DockPanel Background="Transparent">
+                        <Border x:Name="Ring" DockPanel.Dock="Left" Width="18" Height="18" VerticalAlignment="Center" CornerRadius="9" BorderThickness="1"
+                                Background="{DynamicResource VdW.Raised}" BorderBrush="{DynamicResource VdW.ControlEdge}">
+                            <Ellipse x:Name="Dot" Visibility="Collapsed" Width="7" Height="7" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource VdW.OnSignal}"/>
+                        </Border>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource VdW.TextMuted}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Ring" Property="Background" Value="{DynamicResource VdW.SignalFill}"/>
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource VdW.SignalFill}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Ring" Property="Background" Value="{DynamicResource VdW.Raised}"/>
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource VdW.Edge}"/>
+                            <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource VdW.TextSubtle}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VdW.TextSubtle}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="VdW.Switch" TargetType="CheckBox" BasedOn="{StaticResource VdW.CheckBox}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <DockPanel Background="Transparent">
+                        <Border x:Name="Rail" DockPanel.Dock="Left" Width="40" Height="24" VerticalAlignment="Center" CornerRadius="12" BorderThickness="1"
+                                Background="{DynamicResource VdW.Raised}" BorderBrush="{DynamicResource VdW.ControlEdge}">
+                            <Ellipse x:Name="Knob" Width="16" Height="16" Margin="3,0" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{DynamicResource VdW.TextMuted}"/>
+                        </Border>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rail" Property="BorderBrush" Value="{DynamicResource VdW.TextMuted}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource VdW.OnSignal}"/>
+                            <Setter TargetName="Rail" Property="Background" Value="{DynamicResource VdW.SignalFill}"/>
+                            <Setter TargetName="Rail" Property="BorderBrush" Value="{DynamicResource VdW.SignalFill}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Rail" Property="Background" Value="{DynamicResource VdW.Raised}"/>
+                            <Setter TargetName="Rail" Property="BorderBrush" Value="{DynamicResource VdW.Edge}"/>
+                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource VdW.TextSubtle}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VdW.TextSubtle}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Drop-down list, for choosing only (IsEditable is not drawn). The chosen item has a tint and a check. -->
+    <Style x:Key="VdW.ComboBoxItem" TargetType="ComboBoxItem">
+        <Setter Property="FontFamily" Value="{StaticResource VdW.FontBody}"/><Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="MinHeight" Value="34"/><Setter Property="Padding" Value="12,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource VdW.FocusVisual.Inset}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Row" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <DockPanel>
+                            <Path x:Name="Check" DockPanel.Dock="Right" Visibility="Hidden" Margin="12,0,0,0" VerticalAlignment="Center" Data="M0,3.5 L3,6.5 L9,0"
+                                  Stroke="{DynamicResource VdW.SignalRing}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource VdW.SignalSelected}"/>
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource VdW.Hover}"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource VdW.TextSubtle}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="VdW.ComboBox" TargetType="ComboBox">
+        <Setter Property="FontFamily" Value="{StaticResource VdW.FontBody}"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="13,0"/>
+        <Setter Property="MaxDropDownHeight" Value="320"/>
+        <Setter Property="Background" Value="{DynamicResource VdW.Raised}"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource VdW.ControlEdge}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource VdW.ComboBoxItem}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Halo" Visibility="Hidden" Margin="-4" CornerRadius="12" BorderThickness="4" BorderBrush="{DynamicResource VdW.SignalSelected}" IsHitTestVisible="False"/>
+                        <Border x:Name="Edge" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource VdW.RadiusControl}"/>
+                        <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
+                        </ToggleButton>
+                        <DockPanel Margin="{TemplateBinding Padding}" IsHitTestVisible="False">
+                            <Path x:Name="Chevron" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Data="M0,0 L4,4 L8,0"
+                                  Stroke="{DynamicResource VdW.TextMuted}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+                        </DockPanel>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" Focusable="False"
+                               IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
+                            <Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Padding="5" CornerRadius="10"
+                                    Background="{DynamicResource VdW.Surface}" BorderBrush="{DynamicResource VdW.Edge}" BorderThickness="1">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.TextMuted}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Halo" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.SignalRing}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.Edge}"/>
+                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource VdW.TextSubtle}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VdW.TextSubtle}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Scroll bar: a quiet bar without arrows. The guide gives no size, so this uses its spacing steps: a 12 px target
+         with a 4 px bar in it. App.xaml makes this the default, because a ScrollViewer takes no key for it. -->
+    <Style x:Key="VdW.ScrollBar.Page" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="VdW.ScrollBar.Thumb" TargetType="Thumb">
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="Transparent"><Border x:Name="Bar" Margin="4" CornerRadius="2" Background="{DynamicResource VdW.ControlEdge}"/></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bar" Property="Background" Value="{DynamicResource VdW.TextMuted}"/></Trigger>
+                        <Trigger Property="IsDragging" Value="True"><Setter TargetName="Bar" Property="Background" Value="{DynamicResource VdW.Text}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="VdW.ScrollBar" TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Width" Value="12"/><Setter Property="MinWidth" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Border Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource VdW.ScrollBar.Page}"/></Track.DecreaseRepeatButton>
+                            <Track.Thumb><Thumb Style="{StaticResource VdW.ScrollBar.Thumb}"/></Track.Thumb>
+                            <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource VdW.ScrollBar.Page}"/></Track.IncreaseRepeatButton>
+                        </Track>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto"/><Setter Property="MinWidth" Value="0"/>
+                <Setter Property="Height" Value="12"/><Setter Property="MinHeight" Value="12"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Border Background="{TemplateBinding Background}">
+                                <Track x:Name="PART_Track">
+                                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource VdW.ScrollBar.Page}"/></Track.DecreaseRepeatButton>
+                                    <Track.Thumb><Thumb Style="{StaticResource VdW.ScrollBar.Thumb}"/></Track.Thumb>
+                                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource VdW.ScrollBar.Page}"/></Track.IncreaseRepeatButton>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Tooltip. App.xaml makes this the default, so a plain ToolTip="..." gets it too. -->
+    <Style x:Key="VdW.ToolTip" TargetType="ToolTip">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="HasDropShadow" Value="False"/>
+        <Setter Property="FontFamily" Value="{StaticResource VdW.FontBody}"/><Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Padding="11,7" CornerRadius="6" Background="{DynamicResource VdW.Surface}" BorderBrush="{DynamicResource VdW.Edge}" BorderThickness="1" SnapsToDevicePixels="True">
+                        <ContentPresenter/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Window: a 36 px title bar in the surface colour, and the backlight with its lit bottom edge on the ground behind the
+         content. Background carries the glow and BorderBrush the edge light: VdW.Window.Low and .High change the strength,
+         and .Dialog has no glow. The title bar buttons use SystemCommands: the app must bind those once for every window
+         (AppTheme.Start in the template), or the buttons do nothing. -->
+    <Style x:Key="VdW.Button.Caption" TargetType="Button">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.TextMuted}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource VdW.FocusVisual.Inset}"/>
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="{TemplateBinding Background}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource VdW.Hover}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource VdW.Pressed}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="VdW.Glyph" TargetType="Path">
+        <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="Width" Value="10"/><Setter Property="Height" Value="10"/>
+    </Style>
+    <Style x:Key="VdW.Window" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource VdW.BacklightMiddle}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource VdW.EdgeLightMiddle}"/>
+        <Setter Property="Foreground" Value="{DynamicResource VdW.Text}"/>
+        <Setter Property="FontFamily" Value="{StaticResource VdW.FontBody}"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value><WindowChrome CaptionHeight="36" CornerRadius="0" GlassFrameThickness="0" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/></Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <Border x:Name="Root" Background="{DynamicResource VdW.Ground}">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}" IsHitTestVisible="False"/>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Height="36" Background="{DynamicResource VdW.Surface}" BorderBrush="{DynamicResource VdW.Edge}" BorderThickness="0,0,0,1">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button x:Name="Minimise" Style="{StaticResource VdW.Button.Caption}" Command="{x:Static SystemCommands.MinimizeWindowCommand}" ToolTip="Minimise" AutomationProperties.Name="Minimise">
+                                                <Path Style="{StaticResource VdW.Glyph}" Data="M0,5.5 L10,5.5"/>
+                                            </Button>
+                                            <Button x:Name="Maximise" Style="{StaticResource VdW.Button.Caption}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" ToolTip="Maximise" AutomationProperties.Name="Maximise">
+                                                <Path Style="{StaticResource VdW.Glyph}" Data="M0.5,0.5 H9.5 V9.5 H0.5 Z"/>
+                                            </Button>
+                                            <Button x:Name="Restore" Visibility="Collapsed" Style="{StaticResource VdW.Button.Caption}" Command="{x:Static SystemCommands.RestoreWindowCommand}" ToolTip="Restore" AutomationProperties.Name="Restore">
+                                                <Path Style="{StaticResource VdW.Glyph}" Data="M0.5,2.5 H7.5 V9.5 H0.5 Z M2.5,2.5 V0.5 H9.5 V7.5 H7.5"/>
+                                            </Button>
+                                            <Button Style="{StaticResource VdW.Button.Caption}" Command="{x:Static SystemCommands.CloseWindowCommand}" ToolTip="Close" AutomationProperties.Name="Close">
+                                                <Path Style="{StaticResource VdW.Glyph}" Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5"/>
+                                            </Button>
+                                        </StackPanel>
+                                        <Image x:Name="TitleIcon" DockPanel.Dock="Left" Width="18" Height="18" Margin="12,0,-3,0" VerticalAlignment="Center" Source="{TemplateBinding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{TemplateBinding Title}" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource VdW.FontBody}" FontWeight="Medium" FontSize="12" Foreground="{DynamicResource VdW.TextMuted}"/>
+                                    </DockPanel>
+                                </Border>
+                                <AdornerDecorator><ContentPresenter/></AdornerDecorator>
+                            </DockPanel>
+                            <Border Height="3" VerticalAlignment="Bottom" Background="{TemplateBinding BorderBrush}" IsHitTestVisible="False"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="{x:Null}"><Setter TargetName="TitleIcon" Property="Visibility" Value="Collapsed"/></Trigger>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <!-- Windows places a maximised window a few pixels outside the screen: this brings the content back in. -->
+                            <Setter TargetName="Root" Property="Padding" Value="7"/>
+                            <Setter TargetName="Maximise" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Restore" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="CanMinimize">
+                            <Setter TargetName="Maximise" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Restore" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="Minimise" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Maximise" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Restore" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="VdW.Window.Low" TargetType="Window" BasedOn="{StaticResource VdW.Window}">
+        <Setter Property="Background" Value="{DynamicResource VdW.BacklightLow}"/><Setter Property="BorderBrush" Value="{DynamicResource VdW.EdgeLightLow}"/>
+    </Style>
+    <Style x:Key="VdW.Window.High" TargetType="Window" BasedOn="{StaticResource VdW.Window}">
+        <Setter Property="Background" Value="{DynamicResource VdW.BacklightHigh}"/><Setter Property="BorderBrush" Value="{DynamicResource VdW.EdgeLightHigh}"/>
+    </Style>
+    <Style x:Key="VdW.Window.Dialog" TargetType="Window" BasedOn="{StaticResource VdW.Window}">
+        <Setter Property="Background" Value="{DynamicResource VdW.Surface}"/><Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
 </ResourceDictionary>

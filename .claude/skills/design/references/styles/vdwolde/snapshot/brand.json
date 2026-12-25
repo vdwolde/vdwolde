@@ -1,9 +1,9 @@
 {
   "about": {
     "name": "vdWolde Brand Guide",
-    "version": "1.2",
-    "date": "2026-12-23",
-    "guide_pdf": "Brand Guide - V1.2.pdf",
+    "version": "1.3",
+    "date": "2026-12-25",
+    "guide_pdf": "Brand Guide - V1.3.pdf",
     "summary": "One visual language for every vdWolde app, tool and site: graphite surfaces, one signal colour per app and a soft light rising from a lit bottom edge. Every app comes in Dark Mode and Light Mode.",
     "for_agents": [
       "Use the values in this file; do not sample colours from images.",
@@ -29,6 +29,11 @@
         "version": "1.2",
         "date": "2026-12-23",
         "changes": "Lime moves from the free colours to the signal colours, for Cyber Control. Like amber and yellow, it has a text shade for Light Mode."
+      },
+      {
+        "version": "1.3",
+        "date": "2026-12-25",
+        "changes": "Hover, pressed, disabled and selected have fixed values. The free colours teal, blue and purple have a light and a deep shade; blue and purple also have a UI fill. The focus ring in Light Mode is the deep shade. Labels are in sentence case, without tracking. The badge fill in Light Mode is 12%, as in Dark Mode."
       }
     ]
   },
@@ -55,7 +60,7 @@
     },
     {
       "title": "Font Type",
-      "rule": "Sora for names and numbers, DM Sans for everything else, on every platform. Labels are small DM Sans capitals. Code uses the system monospace."
+      "rule": "Sora for names and numbers, DM Sans for everything else, on every platform. Labels are small DM Sans in sentence case. Code uses the system monospace."
     }
   ],
   "apps": [
@@ -353,7 +358,7 @@
     {
       "name": "Copilot 365 Agent Builder",
       "slug": "copilot-365-agent-builder",
-      "repository": "https://github.com/vdwolde/Copilot-365-Agent-Builder",
+      "repository": "https://github.com/vdwolde/Agent-Builder",
       "signal": "Sky",
       "glyph": "Agent head",
       "glow_intensity": null,
@@ -528,6 +533,10 @@
         "coloured_text": {
           "dark_mode": "#F797C0",
           "light_mode": "#9C2B5B"
+        },
+        "focus_ring": {
+          "dark_mode": "#F0428C",
+          "light_mode": "#9C2B5B"
         }
       },
       "orange": {
@@ -540,6 +549,10 @@
         "swatches": "colours/swatches/signal-orange-*.png",
         "coloured_text": {
           "dark_mode": "#FFB68D",
+          "light_mode": "#A64F1F"
+        },
+        "focus_ring": {
+          "dark_mode": "#FF7A2F",
           "light_mode": "#A64F1F"
         }
       },
@@ -555,7 +568,11 @@
           "dark_mode": "#FACE87",
           "light_mode": "#956416"
         },
-        "text": "#956416"
+        "text": "#956416",
+        "focus_ring": {
+          "dark_mode": "#F5A524",
+          "light_mode": "#9F6B17"
+        }
       },
       "yellow": {
         "vivid": "#EBCB1F",
@@ -569,7 +586,11 @@
           "dark_mode": "#F4E284",
           "light_mode": "#7F6E11"
         },
-        "text": "#7F6E11"
+        "text": "#7F6E11",
+        "focus_ring": {
+          "dark_mode": "#EBCB1F",
+          "light_mode": "#998414"
+        }
       },
       "lime": {
         "vivid": "#9BD12E",
@@ -583,7 +604,11 @@
           "dark_mode": "#C8E68C",
           "light_mode": "#5A791B"
         },
-        "text": "#5A791B"
+        "text": "#5A791B",
+        "focus_ring": {
+          "dark_mode": "#9BD12E",
+          "light_mode": "#65881E"
+        }
       },
       "green": {
         "vivid": "#22C55E",
@@ -595,6 +620,10 @@
         "swatches": "colours/swatches/signal-green-*.png",
         "coloured_text": {
           "dark_mode": "#85DFA6",
+          "light_mode": "#16803D"
+        },
+        "focus_ring": {
+          "dark_mode": "#22C55E",
           "light_mode": "#16803D"
         }
       },
@@ -609,6 +638,10 @@
         "swatches": "colours/swatches/signal-sky-*.png",
         "coloured_text": {
           "dark_mode": "#92D7FF",
+          "light_mode": "#2476A6"
+        },
+        "focus_ring": {
+          "dark_mode": "#38B6FF",
           "light_mode": "#2476A6"
         }
       },
@@ -625,7 +658,11 @@
           "dark_mode": "#B6A8FF",
           "light_mode": "#503FA6"
         },
-        "ui_fill": "#8269FF"
+        "ui_fill": "#8269FF",
+        "focus_ring": {
+          "dark_mode": "#7B61FF",
+          "light_mode": "#503FA6"
+        }
       }
     },
     "rainbow": {
@@ -670,9 +707,50 @@
       }
     },
     "free": {
-      "teal": "#12A594",
-      "blue": "#3E63DD",
-      "purple": "#AB4ABA"
+      "teal": {
+        "vivid": "#12A594",
+        "light": "#7DCEC4",
+        "deep": "#0C6B60",
+        "swatches": "colours/swatches/free-teal*.png",
+        "coloured_text": {
+          "dark_mode": "#7DCEC4",
+          "light_mode": "#0C6B60"
+        },
+        "focus_ring": {
+          "dark_mode": "#12A594",
+          "light_mode": "#0C6B60"
+        }
+      },
+      "blue": {
+        "vivid": "#3E63DD",
+        "light": "#95A9EC",
+        "deep": "#284090",
+        "swatches": "colours/swatches/free-blue*.png",
+        "coloured_text": {
+          "dark_mode": "#95A9EC",
+          "light_mode": "#284090"
+        },
+        "ui_fill": "#5B7AE2",
+        "focus_ring": {
+          "dark_mode": "#3E63DD",
+          "light_mode": "#284090"
+        }
+      },
+      "purple": {
+        "vivid": "#AB4ABA",
+        "light": "#D19BD9",
+        "deep": "#6F3079",
+        "swatches": "colours/swatches/free-purple*.png",
+        "coloured_text": {
+          "dark_mode": "#D19BD9",
+          "light_mode": "#6F3079"
+        },
+        "ui_fill": "#B45EC2",
+        "focus_ring": {
+          "dark_mode": "#AB4ABA",
+          "light_mode": "#6F3079"
+        }
+      }
     },
     "red_is_reserved": "Red is kept for danger and is never an app colour.",
     "contrast": {
@@ -686,7 +764,9 @@
           "text_dark_mode": 8.66,
           "text_light_mode": 6.56,
           "text_light_colour": "#9C2B5B",
-          "focus_ring_on_white": 7.22
+          "focus_ring_on_white": 7.22,
+          "focus_ring_on_light_ground": 6.56,
+          "focus_ring_dark_mode": 4.6
         },
         {
           "signal": "Orange",
@@ -695,7 +775,9 @@
           "text_dark_mode": 10.53,
           "text_light_mode": 5.08,
           "text_light_colour": "#A64F1F",
-          "focus_ring_on_white": 5.59
+          "focus_ring_on_white": 5.59,
+          "focus_ring_on_light_ground": 5.08,
+          "focus_ring_dark_mode": 6.34
         },
         {
           "signal": "Amber",
@@ -704,7 +786,9 @@
           "text_dark_mode": 12.16,
           "text_light_mode": 4.64,
           "text_light_colour": "#956416",
-          "focus_ring_on_white": 4.58
+          "focus_ring_on_white": 4.58,
+          "focus_ring_on_light_ground": 4.16,
+          "focus_ring_dark_mode": 8.08
         },
         {
           "signal": "Yellow",
@@ -713,7 +797,9 @@
           "text_dark_mode": 13.71,
           "text_light_mode": 4.61,
           "text_light_colour": "#7F6E11",
-          "focus_ring_on_white": 3.71
+          "focus_ring_on_white": 3.71,
+          "focus_ring_on_light_ground": 3.37,
+          "focus_ring_dark_mode": 10.28
         },
         {
           "signal": "Lime",
@@ -722,7 +808,9 @@
           "text_dark_mode": 12.94,
           "text_light_mode": 4.56,
           "text_light_colour": "#5A791B",
-          "focus_ring_on_white": 4.12
+          "focus_ring_on_white": 4.12,
+          "focus_ring_on_light_ground": 3.75,
+          "focus_ring_dark_mode": 9.07
         },
         {
           "signal": "Green",
@@ -731,7 +819,9 @@
           "text_dark_mode": 11.19,
           "text_light_mode": 4.56,
           "text_light_colour": "#16803D",
-          "focus_ring_on_white": 5.01
+          "focus_ring_on_white": 5.01,
+          "focus_ring_on_light_ground": 4.56,
+          "focus_ring_dark_mode": 7.24
         },
         {
           "signal": "Sky",
@@ -740,7 +830,9 @@
           "text_dark_mode": 11.43,
           "text_light_mode": 4.52,
           "text_light_colour": "#2476A6",
-          "focus_ring_on_white": 4.98
+          "focus_ring_on_white": 4.98,
+          "focus_ring_on_light_ground": 4.52,
+          "focus_ring_dark_mode": 7.31
         },
         {
           "signal": "Violet",
@@ -749,7 +841,42 @@
           "text_dark_mode": 8.57,
           "text_light_mode": 7.33,
           "text_light_colour": "#503FA6",
-          "focus_ring_on_white": 8.07
+          "focus_ring_on_white": 8.07,
+          "focus_ring_on_light_ground": 7.33,
+          "focus_ring_dark_mode": 3.92
+        },
+        {
+          "signal": "Teal",
+          "label_on_fill": 5.84,
+          "label_fill": "#12A594",
+          "text_dark_mode": 9.82,
+          "text_light_mode": 5.8,
+          "text_light_colour": "#0C6B60",
+          "focus_ring_on_white": 6.39,
+          "focus_ring_on_light_ground": 5.8,
+          "focus_ring_dark_mode": 5.37
+        },
+        {
+          "signal": "Blue",
+          "label_on_fill": 4.55,
+          "label_fill": "#5B7AE2",
+          "text_dark_mode": 7.82,
+          "text_light_mode": 8.57,
+          "text_light_colour": "#284090",
+          "focus_ring_on_white": 9.43,
+          "focus_ring_on_light_ground": 8.57,
+          "focus_ring_dark_mode": 3.17
+        },
+        {
+          "signal": "Purple",
+          "label_on_fill": 4.54,
+          "label_fill": "#B45EC2",
+          "text_dark_mode": 8.03,
+          "text_light_mode": 8.04,
+          "text_light_colour": "#6F3079",
+          "focus_ring_on_white": 8.84,
+          "focus_ring_on_light_ground": 8.04,
+          "focus_ring_dark_mode": 3.47
         },
         {
           "status": "Ok",
@@ -771,7 +898,8 @@
           "text_dark_mode": 7.82,
           "text_light_mode": 8.57
         }
-      ]
+      ],
+      "focus_ring_rule": "Dark Mode: the vivid shade, lowest score on ground, surface and raised. Light Mode: the deep shade, on white and on the ground."
     },
     "files": {
       "css": "tokens/tokens.css",
@@ -782,7 +910,8 @@
         "colours/vdwolde-palette.gpl",
         "colours/colours.csv"
       ]
-    }
+    },
+    "free_note": "A new project starts violet until a colour is chosen. An app that gets a colour of its own takes teal first, then purple. Blue is taken last, because it doubles as the info colour."
   },
   "glow": {
     "intensities": {
@@ -929,9 +1058,9 @@
         "role": "Label",
         "family": "DM Sans",
         "weight": 600,
-        "size_px": "11 to 13 (uppercase)",
+        "size_px": "11 to 13",
         "line_height": "1",
-        "tracking": "+10%"
+        "tracking": "0"
       },
       {
         "role": "Code",
@@ -1043,6 +1172,10 @@
         "icons/states/stay-awake-tray-awake-light.svg",
         "icons/states/stay-awake-tray-idle-light.svg"
       ],
+      "thinktwice_tray": [
+        "icons/states/thinktwice-tray-off.svg",
+        "icons/states/thinktwice-tray-attention.svg"
+      ],
       "chat_toasts": [
         "icons/states/toast-done.svg",
         "icons/states/toast-needs-you.svg",
@@ -1084,7 +1217,8 @@
       "Forms",
       "Cards, Lists and Status",
       "Empty and Loading",
-      "Overlays and Window Chrome"
+      "Overlays and Window Chrome",
+      "States"
     ],
     "references": {
       "Surfaces and Spacing": [
@@ -1114,15 +1248,298 @@
       "Overlays and Window Chrome": [
         "components/overlays-and-window-chrome-dark.png",
         "components/overlays-and-window-chrome-light.png"
+      ],
+      "States": [
+        "components/states-dark.png",
+        "components/states-light.png"
       ]
     },
-    "focus": "2 px signal outline with a gap in the surface colour",
-    "status_badge": "status colour, always an icon and a word"
+    "focus": "2 px outline with a 2 px gap in the surface colour: the vivid shade in Dark Mode, the deep shade in Light Mode",
+    "status_badge": "status colour, always an icon and a word",
+    "measures": {
+      "button": {
+        "heights_px": [
+          54,
+          40,
+          32
+        ],
+        "padding_x_px": [
+          24,
+          18,
+          14
+        ],
+        "font_px": [
+          16,
+          14,
+          12.5
+        ],
+        "icon_px": [
+          19,
+          17,
+          null
+        ],
+        "weight": 600,
+        "gap_px": 8,
+        "radius_px": 8,
+        "primary": "signal fill, ink label",
+        "secondary": "raised fill, 1 px control edge, text label",
+        "ghost": "no fill, no edge, muted label"
+      },
+      "field": {
+        "height_px": 40,
+        "padding_x_px": 12,
+        "font_px": 14,
+        "radius_px": 8,
+        "edge_px": 1,
+        "fill": "raised",
+        "edge": "control-edge",
+        "label": "DM Sans 500, 12.5 px, muted, 6 px above the field",
+        "message": "DM Sans 500, 12.5 px, 14 px icon, 6 px gap"
+      },
+      "switch": {
+        "width_px": 40,
+        "height_px": 24,
+        "knob_px": 16
+      },
+      "checkbox_and_radio": {
+        "size_px": 18,
+        "checkbox_radius_px": 5,
+        "radio_dot_px": 7,
+        "gap_px": 10
+      },
+      "chip": {
+        "height_px": 32,
+        "padding_x_px": 13,
+        "font_px": 12.5
+      },
+      "card": {
+        "padding_px": [
+          16,
+          18
+        ],
+        "radius_px": 14,
+        "gap_px": 14,
+        "edge_px": 1,
+        "fill": "surface"
+      },
+      "list_row": {
+        "padding_px": [
+          12,
+          16
+        ],
+        "gap_px": 14
+      },
+      "badge": {
+        "height_px": 24,
+        "padding_px": "0 9px 0 7px",
+        "gap_px": 5,
+        "font_px": 12,
+        "weight": 600,
+        "icon_px": 13,
+        "radius": "pill",
+        "edge": "the status colour at 50%",
+        "fill": "the status colour at 12% over the surface",
+        "label": "the status text colour"
+      },
+      "empty": {
+        "padding_px": 18,
+        "gap_px": 10,
+        "radius_px": 12,
+        "edge": "1 px dashed control-edge",
+        "icon_tile_px": 44,
+        "icon_px": 22,
+        "icon_tile_fill": {
+          "dark_mode": "#1C1F26",
+          "light_mode": "#EDEEF1"
+        },
+        "title": "DM Sans 600, 15 px",
+        "text": "DM Sans 400, 13 px, line height 1.45, muted"
+      },
+      "skeleton": {
+        "fill": {
+          "dark_mode": "#262A33",
+          "light_mode": "#E2E4E8"
+        },
+        "line_heights_px": [
+          10,
+          8
+        ],
+        "line_radius_px": 5,
+        "tile_px": 32,
+        "tile_radius_px": 8,
+        "motion": "none"
+      },
+      "menu": {
+        "padding_px": 5,
+        "radius_px": 10,
+        "item_height_px": 34,
+        "item_radius_px": 6,
+        "item_font_px": 13.5
+      }
+    }
+  },
+  "states": {
+    "rule": "A state changes the fill or the edge, never the size or the position. Hover and pressed get lighter on a signal fill, so the ink label always keeps 4.5:1. Every change takes 120 ms.",
+    "on_signal": "#15171C",
+    "signal_fill": {
+      "hover": "the fill mixed with 12% white",
+      "pressed": "the fill mixed with 24% white",
+      "modes": "the same in Dark Mode and Light Mode",
+      "colours": {
+        "pink": {
+          "fill": "#F0428C",
+          "hover": "#F2599A",
+          "pressed": "#F46FA8",
+          "label_on_hover": 5.7,
+          "label_on_pressed": 6.56
+        },
+        "orange": {
+          "fill": "#FF7A2F",
+          "hover": "#FF8A48",
+          "pressed": "#FF9A61",
+          "label_on_hover": 7.67,
+          "label_on_pressed": 8.58
+        },
+        "amber": {
+          "fill": "#F5A524",
+          "hover": "#F6B03E",
+          "pressed": "#F7BB59",
+          "label_on_hover": 9.56,
+          "label_on_pressed": 10.42
+        },
+        "yellow": {
+          "fill": "#EBCB1F",
+          "hover": "#EDD13A",
+          "pressed": "#F0D755",
+          "label_on_hover": 11.77,
+          "label_on_pressed": 12.43
+        },
+        "lime": {
+          "fill": "#9BD12E",
+          "hover": "#A7D747",
+          "pressed": "#B3DC60",
+          "label_on_hover": 10.63,
+          "label_on_pressed": 11.38
+        },
+        "green": {
+          "fill": "#22C55E",
+          "hover": "#3DCC71",
+          "pressed": "#57D385",
+          "label_on_hover": 8.6,
+          "label_on_pressed": 9.44
+        },
+        "sky": {
+          "fill": "#38B6FF",
+          "hover": "#50BFFF",
+          "pressed": "#68C8FF",
+          "label_on_hover": 8.74,
+          "label_on_pressed": 9.64
+        },
+        "violet": {
+          "fill": "#8269FF",
+          "hover": "#917BFF",
+          "pressed": "#A08DFF",
+          "label_on_hover": 5.53,
+          "label_on_pressed": 6.62
+        },
+        "teal": {
+          "fill": "#12A594",
+          "hover": "#2EB0A1",
+          "pressed": "#4BBBAE",
+          "label_on_hover": 6.69,
+          "label_on_pressed": 7.7
+        },
+        "blue": {
+          "fill": "#5B7AE2",
+          "hover": "#6F8AE5",
+          "pressed": "#829AE9",
+          "label_on_hover": 5.5,
+          "label_on_pressed": 6.62
+        },
+        "purple": {
+          "fill": "#B45EC2",
+          "hover": "#BD71C9",
+          "pressed": "#C685D1",
+          "label_on_hover": 5.44,
+          "label_on_pressed": 6.55
+        }
+      }
+    },
+    "neutral": {
+      "use": "secondary and ghost buttons, menu items, list rows",
+      "dark_mode": {
+        "hover": "#262A33",
+        "pressed": "#2C3039"
+      },
+      "light_mode": {
+        "hover": "#EDEEF1",
+        "pressed": "#E2E4E8"
+      },
+      "label": "the text colour; a muted label becomes the text colour on hover",
+      "contrast": {
+        "text_dark_mode": 11.9,
+        "text_light_mode": 14.08,
+        "text_muted_dark_mode": 5.6,
+        "text_muted_light_mode": 5.44
+      }
+    },
+    "disabled": {
+      "rule": "Neutral, without the signal and without opacity: a raised fill, a hairline edge and a subtle label. No hover, no pressed state.",
+      "dark_mode": {
+        "fill": "#1C1F26",
+        "edge": "#2C3039",
+        "label": "#8A919E"
+      },
+      "light_mode": {
+        "fill": "#F8F9FA",
+        "edge": "#DDE0E5",
+        "label": "#6A6E75"
+      },
+      "contrast": {
+        "label_dark_mode": 5.2,
+        "label_light_mode": 4.86
+      }
+    },
+    "selected": {
+      "rule": "A signal tint behind the normal text colour, with a 1 px edge in the focus ring colour. A second mark (a check, a weight, an underline) goes with it.",
+      "dark_mode": {
+        "tint": "the vivid shade at 16% over the surface",
+        "edge": "the vivid shade"
+      },
+      "light_mode": {
+        "tint": "the vivid shade at 18% over the surface",
+        "edge": "the deep shade"
+      },
+      "tint_alpha": {
+        "dark_mode": 0.16,
+        "light_mode": 0.18
+      },
+      "contrast": {
+        "lowest_text_dark_mode": 11.32,
+        "lowest_text_light_mode": 14
+      }
+    },
+    "field": {
+      "hover_edge": {
+        "dark_mode": "#A3A9B4",
+        "light_mode": "#545A66"
+      },
+      "focus": "a 2 px edge in the focus ring colour and a 4 px halo in the selected tint",
+      "error": "a 2 px edge in the danger text colour, with an icon and a sentence under the field"
+    },
+    "credit_link": {
+      "rest": "text-muted, no underline",
+      "hover": "text, underlined",
+      "pressed": "as hover",
+      "focus": "the focus ring"
+    }
   },
   "github": {
     "profile_banner": [
       "github/profile/profile-banner-dark.png",
-      "github/profile/profile-banner-light.png"
+      "github/profile/profile-banner-light.png",
+      "github/profile/profile-banner-narrow-dark.png",
+      "github/profile/profile-banner-narrow-light.png"
     ],
     "avatar": "github/profile/avatar-460.png",
     "social_preview_layouts": {
@@ -1131,6 +1548,22 @@
       "Interface Peek": "github/social-preview/layouts/interface-peek.png"
     },
     "social_preview_template": "github/social-preview/new-app-template.png",
+    "social_preview_measures": {
+      "layout": "Icon Left",
+      "width": 1280,
+      "height": 640,
+      "side_padding": 88,
+      "bottom_padding": 30,
+      "icon": 300,
+      "icon_gap": 72,
+      "title_size": 90,
+      "title_gap": 22,
+      "tagline_size": 38,
+      "tagline_width": 660,
+      "footer_size": 24,
+      "footer_bottom": 37,
+      "edge_line": 7
+    },
     "readme_banners": {
       "computer-cleaner": [
         "github/readme/computer-cleaner-banner-dark.png",
@@ -1223,7 +1656,7 @@
     },
     {
       "check": "Visible Focus",
-      "rule": "A 2 px ring in the signal colour with a small gap, on everything you can click or type in."
+      "rule": "A 2 px ring in the signal colour (its deep shade in Light Mode) with a small gap, on everything you can click or type in."
     },
     {
       "check": "Keyboard",
@@ -1289,7 +1722,7 @@
     },
     {
       "kind": "Do",
-      "text": "DM Sans, uppercase, tracked"
+      "text": "DM Sans in sentence case"
     },
     {
       "kind": "Don't",

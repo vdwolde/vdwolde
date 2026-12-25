@@ -1,0 +1,40 @@
+<!-- vdWolde colours for a Windows contrast theme.
+     On top of the mode dictionaries while a Windows contrast theme is on: the app adds it as the last merged dictionary.
+     The colours are those of the user's own contrast theme. Keep a key for every brush a view uses. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="VdW.Ground" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.Surface" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.Raised" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>
+    <!-- A tint: the label on it keeps its own colour, and that is unreadable on solid Highlight. -->
+    <SolidColorBrush x:Key="VdW.Hover" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" Opacity="0.15"/>
+    <!-- A tint: the label on it keeps its own colour, and that is unreadable on solid Highlight. -->
+    <SolidColorBrush x:Key="VdW.Pressed" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" Opacity="0.15"/>
+    <SolidColorBrush x:Key="VdW.Edge" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.ControlEdge" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.Text" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.TextMuted" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.TextSubtle" Color="{DynamicResource {x:Static SystemColors.GrayTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.Ok" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.OkText" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.Warn" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.WarnText" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.Danger" Color="{DynamicResource {x:Static SystemColors.HotTrackColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.DangerText" Color="{DynamicResource {x:Static SystemColors.HotTrackColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.Info" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.InfoText" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.Signal" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.SignalFill" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.SignalText" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.OnSignal" Color="{DynamicResource {x:Static SystemColors.HighlightTextColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.SignalRing" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.SignalHover" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.SignalPressed" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <!-- A tint: the label on it keeps its own colour, and that is unreadable on solid Highlight. -->
+    <SolidColorBrush x:Key="VdW.SignalSelected" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" Opacity="0.15"/>
+    <SolidColorBrush x:Key="VdW.BacklightLow" Color="Transparent"/>
+    <SolidColorBrush x:Key="VdW.EdgeLightLow" Color="Transparent"/>
+    <SolidColorBrush x:Key="VdW.BacklightMiddle" Color="Transparent"/>
+    <SolidColorBrush x:Key="VdW.EdgeLightMiddle" Color="Transparent"/>
+    <SolidColorBrush x:Key="VdW.BacklightHigh" Color="Transparent"/>
+    <SolidColorBrush x:Key="VdW.EdgeLightHigh" Color="Transparent"/>
+</ResourceDictionary>

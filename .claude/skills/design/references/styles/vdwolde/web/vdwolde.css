@@ -1,7 +1,8 @@
-/* vdWolde, web recipe. Brand Guide v1.2.
+/* vdWolde, web recipe. Brand Guide v1.3.
  * Load order: fonts/sora/sora.css, fonts/dm-sans/dm-sans.css, tokens/tokens.css (all from branding/), then this file.
- * Set <html data-signal="pink"> for the app's signal colour (pink, orange, amber, yellow, lime, green, sky, violet) and, when
- * the app lets the person choose, <html data-mode="dark|light"> (without it the system colour scheme decides; Dark Mode is the default).
+ * Set <html data-signal="pink"> for the app's signal colour (pink, orange, amber, yellow, lime, green, sky, violet;
+ * a new app: teal, then purple, blue last) and, when the app lets the person choose, <html data-mode="dark|light"> (without it the system colour scheme decides; Dark Mode is the default).
+ * Components for plain HTML are at the end: .vdw-button, .vdw-field, .vdw-card, .vdw-badge, .vdw-empty, .vdw-skeleton.
  * Glow: add .vdw-glow-low | .vdw-glow-middle | .vdw-glow-high to the element that carries .vdw-backlight (default Middle).
  * Rules this file cannot enforce: one signal per app, one backlight per view (root surface only, never on cards,
  * never animated), status always icon plus word, 14 px body text minimum, targets 32 px (40 px for the main action).
@@ -14,34 +15,55 @@
   --signal-text-dark: var(--signal-violet-light);
   --signal-text-light: var(--signal-violet-deep);
   --signal-text: var(--signal-text-dark);
+  --signal-hover: var(--signal-violet-hover);
+  --signal-pressed: var(--signal-violet-pressed);
+  --signal-ring-light: var(--signal-violet-deep);
+  --signal-ring: var(--signal); /* vivid in Dark Mode, deep in Light Mode: a vivid ring is under 3:1 on white */
   --glow-mode: 1;
   --k: var(--glow-middle);
   color-scheme: dark light;
 }
-[data-signal="pink"]   { --signal: var(--signal-pink-vivid);   --signal-rgb: 240 66 140;  --signal-ui: var(--signal-pink-vivid);   --signal-text-dark: var(--signal-pink-light);   --signal-text-light: var(--signal-pink-deep); }
-[data-signal="orange"] { --signal: var(--signal-orange-vivid); --signal-rgb: 255 122 47;  --signal-ui: var(--signal-orange-vivid); --signal-text-dark: var(--signal-orange-light); --signal-text-light: var(--signal-orange-deep); }
-[data-signal="amber"]  { --signal: var(--signal-amber-vivid);  --signal-rgb: 245 165 36;  --signal-ui: var(--signal-amber-vivid);  --signal-text-dark: var(--signal-amber-light);  --signal-text-light: var(--signal-amber-text); }
-[data-signal="yellow"] { --signal: var(--signal-yellow-vivid); --signal-rgb: 235 203 31;  --signal-ui: var(--signal-yellow-vivid); --signal-text-dark: var(--signal-yellow-light); --signal-text-light: var(--signal-yellow-text); }
-[data-signal="lime"]   { --signal: var(--signal-lime-vivid);   --signal-rgb: 155 209 46;  --signal-ui: var(--signal-lime-vivid);   --signal-text-dark: var(--signal-lime-light);   --signal-text-light: var(--signal-lime-text); }
-[data-signal="green"]  { --signal: var(--signal-green-vivid);  --signal-rgb: 34 197 94;   --signal-ui: var(--signal-green-vivid);  --signal-text-dark: var(--signal-green-light);  --signal-text-light: var(--signal-green-deep); }
-[data-signal="sky"]    { --signal: var(--signal-sky-vivid);    --signal-rgb: 56 182 255;  --signal-ui: var(--signal-sky-vivid);    --signal-text-dark: var(--signal-sky-light);    --signal-text-light: var(--signal-sky-deep); }
-[data-signal="violet"] { --signal: var(--signal-violet-vivid); --signal-rgb: 123 97 255;  --signal-ui: var(--signal-violet-ui-fill); --signal-text-dark: var(--signal-violet-light); --signal-text-light: var(--signal-violet-deep); }
+[data-signal="pink"]   { --signal: var(--signal-pink-vivid);   --signal-rgb: 240 66 140;  --signal-ui: var(--signal-pink-vivid);   --signal-text-dark: var(--signal-pink-light);   --signal-text-light: var(--signal-pink-deep);
+  --signal-hover: var(--signal-pink-hover); --signal-pressed: var(--signal-pink-pressed); --signal-ring-light: var(--signal-pink-deep); }
+[data-signal="orange"] { --signal: var(--signal-orange-vivid); --signal-rgb: 255 122 47;  --signal-ui: var(--signal-orange-vivid); --signal-text-dark: var(--signal-orange-light); --signal-text-light: var(--signal-orange-deep);
+  --signal-hover: var(--signal-orange-hover); --signal-pressed: var(--signal-orange-pressed); --signal-ring-light: var(--signal-orange-deep); }
+[data-signal="amber"]  { --signal: var(--signal-amber-vivid);  --signal-rgb: 245 165 36;  --signal-ui: var(--signal-amber-vivid);  --signal-text-dark: var(--signal-amber-light);  --signal-text-light: var(--signal-amber-text);
+  --signal-hover: var(--signal-amber-hover); --signal-pressed: var(--signal-amber-pressed); --signal-ring-light: var(--signal-amber-deep); }
+[data-signal="yellow"] { --signal: var(--signal-yellow-vivid); --signal-rgb: 235 203 31;  --signal-ui: var(--signal-yellow-vivid); --signal-text-dark: var(--signal-yellow-light); --signal-text-light: var(--signal-yellow-text);
+  --signal-hover: var(--signal-yellow-hover); --signal-pressed: var(--signal-yellow-pressed); --signal-ring-light: var(--signal-yellow-deep); }
+[data-signal="lime"]   { --signal: var(--signal-lime-vivid);   --signal-rgb: 155 209 46;  --signal-ui: var(--signal-lime-vivid);   --signal-text-dark: var(--signal-lime-light);   --signal-text-light: var(--signal-lime-text);
+  --signal-hover: var(--signal-lime-hover); --signal-pressed: var(--signal-lime-pressed); --signal-ring-light: var(--signal-lime-deep); }
+[data-signal="green"]  { --signal: var(--signal-green-vivid);  --signal-rgb: 34 197 94;   --signal-ui: var(--signal-green-vivid);  --signal-text-dark: var(--signal-green-light);  --signal-text-light: var(--signal-green-deep);
+  --signal-hover: var(--signal-green-hover); --signal-pressed: var(--signal-green-pressed); --signal-ring-light: var(--signal-green-deep); }
+[data-signal="sky"]    { --signal: var(--signal-sky-vivid);    --signal-rgb: 56 182 255;  --signal-ui: var(--signal-sky-vivid);    --signal-text-dark: var(--signal-sky-light);    --signal-text-light: var(--signal-sky-deep);
+  --signal-hover: var(--signal-sky-hover); --signal-pressed: var(--signal-sky-pressed); --signal-ring-light: var(--signal-sky-deep); }
+[data-signal="violet"] { --signal: var(--signal-violet-vivid); --signal-rgb: 123 97 255;  --signal-ui: var(--signal-violet-ui-fill); --signal-text-dark: var(--signal-violet-light); --signal-text-light: var(--signal-violet-deep);
+  --signal-hover: var(--signal-violet-hover); --signal-pressed: var(--signal-violet-pressed); --signal-ring-light: var(--signal-violet-deep); }
+/* Free colours, for an app that has no colour of its own yet. */
+[data-signal="teal"]   { --signal: var(--free-teal); --signal-rgb: 18 165 148; --signal-ui: var(--free-teal); --signal-text-dark: var(--free-teal-light); --signal-text-light: var(--free-teal-deep);
+  --signal-hover: var(--free-teal-hover); --signal-pressed: var(--free-teal-pressed); --signal-ring-light: var(--free-teal-deep); }
+[data-signal="purple"] { --signal: var(--free-purple); --signal-rgb: 171 74 186; --signal-ui: var(--free-purple-ui-fill); --signal-text-dark: var(--free-purple-light); --signal-text-light: var(--free-purple-deep);
+  --signal-hover: var(--free-purple-hover); --signal-pressed: var(--free-purple-pressed); --signal-ring-light: var(--free-purple-deep); }
+[data-signal="blue"]   { --signal: var(--free-blue); --signal-rgb: 62 99 221; --signal-ui: var(--free-blue-ui-fill); --signal-text-dark: var(--free-blue-light); --signal-text-light: var(--free-blue-deep);
+  --signal-hover: var(--free-blue-hover); --signal-pressed: var(--free-blue-pressed); --signal-ring-light: var(--free-blue-deep); }
 
 /* Explicit mode switch (tokens.css only follows the system). */
 [data-mode="dark"] {
   --ground: var(--neutral-dark-ground); --surface: var(--neutral-dark-surface); --raised: var(--neutral-dark-raised);
   --edge: var(--neutral-dark-edge); --control-edge: var(--neutral-dark-control-edge);
   --text: var(--neutral-dark-text); --text-muted: var(--neutral-dark-text-muted); --text-subtle: var(--neutral-dark-text-subtle);
-  --signal-text: var(--signal-text-dark); --glow-mode: 1; color-scheme: dark;
+  --state-hover: var(--neutral-dark-hover); --state-pressed: var(--neutral-dark-pressed); --skeleton: var(--neutral-dark-skeleton); --selected-tint: var(--selected-tint-dark);
+  --signal-text: var(--signal-text-dark); --signal-ring: var(--signal); --glow-mode: 1; color-scheme: dark;
 }
 [data-mode="light"] {
   --ground: var(--neutral-light-ground); --surface: var(--neutral-light-surface); --raised: var(--neutral-light-raised);
   --edge: var(--neutral-light-edge); --control-edge: var(--neutral-light-control-edge);
   --text: var(--neutral-light-text); --text-muted: var(--neutral-light-text-muted); --text-subtle: var(--neutral-light-text-subtle);
-  --signal-text: var(--signal-text-light); --glow-mode: 0.55; color-scheme: light;
+  --state-hover: var(--neutral-light-hover); --state-pressed: var(--neutral-light-pressed); --skeleton: var(--neutral-light-skeleton); --selected-tint: var(--selected-tint-light);
+  --signal-text: var(--signal-text-light); --signal-ring: var(--signal-ring-light); --glow-mode: 0.55; color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-mode]) { --signal-text: var(--signal-text-light); --glow-mode: 0.55; }
+  :root:not([data-mode]) { --signal-text: var(--signal-text-light); --signal-ring: var(--signal-ring-light); --glow-mode: 0.55; }
 }
 
 /* Status: always an icon and a word, never colour alone. Use *-text for text, the plain token for fills and icons. */
@@ -78,14 +100,104 @@ h3, .vdw-h3 { font: var(--type-heading-3); }
 h1, h2, h3, .vdw-h1, .vdw-h2, .vdw-h3, .vdw-display, .vdw-display-s { text-wrap: balance; } /* headlines break evenly */
 p { text-wrap: pretty; } /* no lone last word */
 .vdw-figures { font: var(--type-figures); letter-spacing: -0.01em; }
-.vdw-label { font: var(--type-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.vdw-label { font: var(--type-label); color: var(--text-muted); }
 code, kbd, pre, .vdw-code { font: var(--type-code); }
 .vdw-figures, .vdw-tabular, td.num, [data-numeric] { font-variant-numeric: tabular-nums; }
 
-/* Focus: 2 px signal ring with a gap, on every interactive element. Never remove it. */
-:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: var(--radius-control); }
+/* Focus: 2 px signal ring with a gap (deep shade in Light Mode), on every interactive element. Never remove it. */
+:focus-visible { outline: 2px solid var(--signal-ring); outline-offset: 2px; border-radius: var(--radius-control); }
 
 /* Motion: 120 / 200 / 300 ms. Reduced motion keeps a 120 ms fade and nothing else. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-property: opacity !important; transition-duration: var(--duration-fast) !important; }
 }
+
+/* Components for plain HTML. Every size comes from brand.json components.measures, every state from brand.json states.
+ * A React project uses shadcn/ui instead. The CSS cannot enforce this: one primary button per screen; a badge holds an icon and a word;
+ * an empty state says how to fill it; a skeleton is aria-hidden, with the loading text next to it. */
+
+/* <button class="vdw-button vdw-button-primary">Save 3 changes</button>. Sizes: 40 px, -lg 54, -sm 32. Without a kind it is secondary. */
+.vdw-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+  min-height: 40px; padding: 0 18px; border: 1px solid var(--control-edge); border-radius: var(--radius-control);
+  background: var(--raised); color: var(--text); font: 600 14px/1 var(--font-body); text-decoration: none; cursor: pointer;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+}
+.vdw-button > svg { flex: none; width: 17px; height: 17px; }
+.vdw-button-lg { min-height: 54px; padding: 0 24px; font-size: 16px; }
+.vdw-button-lg > svg { width: 19px; height: 19px; }
+.vdw-button-sm { min-height: 32px; padding: 0 14px; font-size: 12.5px; }
+.vdw-button-ghost { border-color: transparent; background: transparent; color: var(--text-muted); }
+.vdw-button-primary { border-color: var(--signal-ui); background: var(--signal-ui); color: var(--on-signal); }
+@media (hover: hover) {
+  .vdw-button:hover { background: var(--state-hover); color: var(--text); }
+  .vdw-button-primary:hover { border-color: var(--signal-hover); background: var(--signal-hover); color: var(--on-signal); }
+}
+.vdw-button:active { background: var(--state-pressed); color: var(--text); }
+.vdw-button-primary:active { border-color: var(--signal-pressed); background: var(--signal-pressed); color: var(--on-signal); }
+/* A toggle or filter that is on: <button aria-pressed="true">. */
+.vdw-button[aria-pressed="true"] { border-color: var(--signal-ring); background: color-mix(in srgb, var(--signal) var(--selected-tint), var(--surface)); color: var(--text); }
+.vdw-button:is(:disabled, [aria-disabled="true"]) { border-color: var(--edge); background: var(--raised); color: var(--text-subtle); cursor: not-allowed; }
+
+/* <div class="vdw-field"><label for="a">Name</label><input id="a"><p class="vdw-field-message" id="a-error"><svg/>What to do</p></div>
+ * For text controls, a select and a textarea. An error: aria-invalid="true" and aria-describedby="a-error" on the control. */
+.vdw-field { display: flex; flex-direction: column; gap: 6px; }
+.vdw-field > label { color: var(--text-muted); font: 500 12.5px/1 var(--font-body); }
+.vdw-field > :is(input, select, textarea) {
+  box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--control-edge); border-radius: var(--radius-control);
+  background: var(--raised); color: var(--text); font: 400 14px/1.5 var(--font-body);
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+.vdw-field > textarea { padding-block: 8px; resize: vertical; }
+.vdw-field > :is(input, textarea)::placeholder { color: var(--text-subtle); opacity: 1; }
+@media (hover: hover) {
+  .vdw-field > :is(input, select, textarea):hover { border-color: var(--text-muted); }
+}
+/* The transparent outline shows in a Windows contrast theme, where box shadows are gone. */
+.vdw-field > :is(input, select, textarea):focus-visible {
+  border-color: var(--signal-ring); outline: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px var(--signal-ring), 0 0 0 4px color-mix(in srgb, var(--signal) var(--selected-tint), transparent);
+}
+.vdw-field > [aria-invalid="true"], .vdw-field > [aria-invalid="true"]:hover { border-color: var(--danger-text); box-shadow: inset 0 0 0 1px var(--danger-text); }
+.vdw-field > [aria-invalid="true"]:focus-visible { border-color: var(--danger-text); box-shadow: inset 0 0 0 1px var(--danger-text), 0 0 0 4px color-mix(in srgb, var(--danger) var(--selected-tint), transparent); }
+.vdw-field > :is(input, select, textarea):disabled { border-color: var(--edge); background: var(--raised); color: var(--text-subtle); cursor: not-allowed; }
+.vdw-field-message { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text-muted); font: 500 12.5px/1.3 var(--font-body); }
+.vdw-field > [aria-invalid="true"] ~ .vdw-field-message { color: var(--danger-text); }
+.vdw-field-message > svg { flex: none; width: 14px; height: 14px; }
+
+/* A surface with a hairline edge: no shadow, no glow. */
+.vdw-card { box-sizing: border-box; padding: 18px; border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--surface); color: var(--text); }
+
+/* <span class="vdw-badge vdw-badge-ok"><svg aria-hidden="true"/>Low risk</span>. The tint lies on the surface colour, so the text keeps 4.5:1 on any ground. */
+.vdw-badge {
+  --status: var(--control-edge); --status-text: var(--text-muted);
+  display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box; height: 24px; padding: 0 9px 0 7px; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--status) 50%, var(--surface)); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--status) 12%, var(--surface)); color: var(--status-text); font: 600 12px/1 var(--font-body);
+}
+.vdw-badge > svg { flex: none; width: 13px; height: 13px; }
+.vdw-badge-ok { --status: var(--ok); --status-text: var(--ok-text); }
+.vdw-badge-warn { --status: var(--warn); --status-text: var(--warn-text); }
+.vdw-badge-danger { --status: var(--danger); --status-text: var(--danger-text); }
+.vdw-badge-info { --status: var(--info); --status-text: var(--info-text); }
+
+/* <div class="vdw-empty"><span class="vdw-empty-icon"><svg aria-hidden="true"/></span><h2>No pictures yet</h2><p>How to fill it.</p><button .../></div> */
+.vdw-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; box-sizing: border-box; padding: 18px;
+  border: 1px dashed var(--control-edge); border-radius: var(--radius-window); text-align: center;
+}
+.vdw-empty-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: light-dark(var(--neutral-light-hover), var(--neutral-dark-raised)); color: var(--text-muted); }
+.vdw-empty-icon > svg { width: 22px; height: 22px; }
+.vdw-empty :is(h2, h3) { margin: 0; color: var(--text); font: 600 15px/1.2 var(--font-body); letter-spacing: 0; }
+.vdw-empty p { margin: 0; color: var(--text-muted); font: 400 13px/1.45 var(--font-body); }
+
+/* The shape of what is coming; it never moves. Set the width per line. */
+.vdw-skeleton { display: block; height: 10px; border-radius: 5px; background: var(--skeleton); }
+.vdw-skeleton-sm { height: 8px; }
+.vdw-skeleton-tile { flex: none; width: 32px; height: 32px; border-radius: 8px; }
+@media (forced-colors: active) { .vdw-skeleton { background: GrayText; } }
+
+/* The credit line "By vdWolde" looks and reacts the same in every app. */
+.vdw-credit { color: var(--text-muted); text-decoration: none; transition: color var(--duration-fast); }
+.vdw-credit:is(:hover, :active) { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }

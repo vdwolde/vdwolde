@@ -1,7 +1,7 @@
-# Bold Agency: canonical spec (Brand Guide v1.1)
+# Bold Agency: canonical spec (Brand Guide v1.2)
 
 The house style of **every business project**. It applies, without being named, when the line directly under the title of
-the project's `branding/README.md` is `Brand: Bold Agency (Brand Guide v1.1)`. No `Brand:` line means vdWolde
+the project's `branding/README.md` is `Brand: Bold Agency (Brand Guide v1.2)`. No `Brand:` line means vdWolde
 (`../vdwolde/`). Liquid Glass (`../liquid-glass/`) stays opt-in and wins only when the user names it.
 
 **Source of truth: the Development Base's `branding/bold-agency/brand.json`** (every colour, size, rule and file path; never
@@ -33,10 +33,13 @@ if it and a copy differ, the guide wins. Never fall back silently: if you need t
 7. Status always shows an icon and a word. Family colours never stand in for status colours.
 8. Every control shows the focus corners; keyboard, both modes and reduced motion all work, at the minimum sizes of
    `brand.json › accessibility`. A 36 px button keeps its look inside a 44 px hit area.
-9. Writing: `brand.json › writing` (Title Case for names, sentence case for buttons, buttons start with a verb, no hype,
+9. States: Ion gets darker on hover and when pressed (a lighter Ion drops the label under 4.5:1). A neutral button fills with
+   Raised and its edge gets stronger; pressed takes the edge colour as fill. Disabled is neutral, never faded. The active
+   page and the active row of a menu carry the 2 px corners.
+10. Writing: `brand.json › writing` (Title Case for names, sentence case for buttons, buttons start with a verb, no hype,
    no exclamation marks). A client's site or app is signed `Design by Bold Agency`, linked to https://boldagency.nl/; an
    internal project's README has that line once.
-10. Company details come from `brand.json › contact`. Only `[IBAN]` is unknown: keep the placeholder.
+11. Company details come from `brand.json › contact`. Only `[IBAN]` is unknown: keep the placeholder.
 
 The Instrument Serif exception (one word in a large headline) needs `branding/bold-agency/fonts/instrument-serif/`:
 new projects do not ship it, copy the folder when a headline uses it.

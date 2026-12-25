@@ -1,4 +1,4 @@
-/* Bold Agency, web recipe. Brand Guide v1.1.
+/* Bold Agency, web recipe. Brand Guide v1.2.
  * Load order: fonts/<family>/<family>.css and tokens/tokens.css (both from branding/bold-agency/), then this file.
  * tokens.css follows the system (Dark Mode is the default); data-theme="light" or "dark" on <html> overrides it.
  * Rules this file cannot enforce: Ion only on the one main action, one frame per view, status always an icon plus a word.
@@ -11,6 +11,8 @@
   --focus: var(--label);
   --ion-ui-from: #5B3FF0; /* the first stop of --ion-ui */
   --on-ion-ui: #FFFFFF;
+  --ion-hover: brightness(.9);
+  --ion-pressed: brightness(.8);
   --type-body-s: var(--type-small);
   --radius-control: var(--radius);
   --control-md: 44px;
@@ -48,8 +50,12 @@
 .ba-glow { background: var(--bg-glow); }
 .ba-surface { background: var(--bg-surface); border: 1px solid var(--edge); }
 
-/* The one main action: Ion UI with a white label. */
-.ba-primary { background: var(--ion-ui); color: var(--on-ion-ui); border: 1px solid transparent; }
+/* The one main action: Ion UI with a white label. Hover and pressed are darker: a lighter Ion drops the label under 4.5:1.
+   Disabled is neutral, never faded. */
+.ba-primary { background: var(--ion-ui) border-box; color: var(--on-ion-ui); border: 1px solid transparent; font-family: var(--font-display); font-weight: 600; transition: filter var(--duration-fast); }
+@media (hover: hover) { .ba-primary:hover { filter: var(--ion-hover); } }
+.ba-primary:active { filter: var(--ion-pressed); }
+.ba-primary:is(:disabled, [aria-disabled="true"]) { background: var(--raised); color: var(--subtle); border-color: var(--edge); filter: none; cursor: not-allowed; }
 
 /* One frame per view, flush against the element, the inside never tinted. .ba-frame = corners (FR2), .ba-frame-full = full (FR1).
    Set --frame to the thickness: a card 4px (default), a button 3px, a headline word 0.11em, an image max(6px, 1.5%). */

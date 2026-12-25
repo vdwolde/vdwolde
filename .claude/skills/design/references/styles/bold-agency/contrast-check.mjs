@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bold Agency contrast gate (Brand Guide v1.1). Zero dependencies.
+// Bold Agency contrast gate (Brand Guide v1.2). Zero dependencies.
 // Run: node contrast-check.mjs [--tokens <tokens.css>] [--brand <brand.json>] [--self-test]
 // Reads the colours from tokens.css (:root is Dark Mode, [data-theme=light] is Light Mode) and checks the pairs of guide
 // section 2: 4.5:1 for text, 3:1 for rings, strokes and icons. The lowest score of the listed grounds counts.

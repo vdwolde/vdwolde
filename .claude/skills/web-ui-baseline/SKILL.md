@@ -56,6 +56,13 @@ sentence" rule by this section existing.
   and `~/.claude/skills/design/references/styles/<vdwolde|bold-agency>/anywhere.md`. Only a
   project that both guides except (a client site) keeps `mist` as its start, and `/design` then re-themes it from its
   own 192-palette catalog.
+- **Shapes: the brand guide wins over the preset** (owner, 2026-12-25). Radius, border, control height and focus come from
+  the guide, not from `luma` (pills, a borderless field, a soft halo as focus). They live in one file,
+  `brand/shadcn.css`, that `brand/theme.css` imports; the generated `components/ui/` files stay as shadcn ships them. Both
+  React archetypes have it for vdWolde (8 px controls, 40 px high, a 1 px control edge, a 2 px ring with a 2 px gap); the
+  Bold Agency one is `~/.claude/skills/design/references/styles/bold-agency/web/shadcn.css`. The rules select on
+  `data-slot` plus the preset class they replace: after `shadcn add` or a preset update, check that the class is still
+  there, and add a rule for a new component that has a shape of its own.
 - **A Vite (non-Next) project needs a `@/*` path alias** (the `node-ts-tool` archetype has it; another scaffold may
   not): in the root `tsconfig.json`, and where the root only references `tsconfig.app.json` (the standard Vite
   project-references shape), in **both**. The shadcn CLI's alias detection only reads the root file — if the alias
@@ -90,10 +97,10 @@ file names). The same file applies unchanged to a non-React web project, where i
       philosophy).
 - [ ] No import of `@radix-ui/*`, `react-aria*`, `next-themes`, `clsx` or `tailwind-merge` in the project's own source.
 - [ ] No literal `@\` folder next to `src/`, and the `@/*` alias is in the root `tsconfig.json`.
-- [ ] Both modes were looked at: the brand's colours and fonts apply, not the preset's (`mist`; Bold Agency sets its
+- [ ] Both modes were looked at: the brand's colours, fonts and shapes apply, not the preset's (`mist`; Bold Agency sets its
       body text in Inter itself), the saved choice survives a reload, and the first paint does not flash the other mode.
 - [ ] The stylesheet has the preset's `:root` and `.dark` blocks and at most one brand override file or block after them,
-      as in the `nextjs-web` archetype (`brand/theme.css`); no variable is defined twice in one block.
+      as in the `nextjs-web` archetype (`brand/theme.css` with its imports); no variable is defined twice in one block.
 
 **Rejected:** keeping the `nextjs-web` archetype's three-tier token grammar and layering shadcn's
 roles on top of it as Tier 2 (rejected — two token systems doing the same job is the opposite of

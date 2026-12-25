@@ -1,4 +1,4 @@
-<!-- Bold Agency Light Mode colours. Brand Guide v1.1; values from branding/bold-agency/brand.json. Edit the guide, not this file.
+<!-- Bold Agency Light Mode colours. Brand Guide v1.2; values from branding/bold-agency/brand.json. Edit the guide, not this file.
      Merge order in App.xaml: this file, then BrandParts.xaml. Views use {DynamicResource Brand.*}, never a hard-coded colour. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Color x:Key="Brand.Ground.Color">#F4F6FF</Color>

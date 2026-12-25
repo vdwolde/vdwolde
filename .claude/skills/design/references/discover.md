@@ -28,7 +28,7 @@ surfaces (a site and an app): read each one's stack.
 
 ## 2. The fingerprint: read it, or infer it with evidence
 
-**The default house style is the project's brand.** The line under the title of `branding/README.md` names it: `Brand: Bold Agency (Brand Guide v1.1)` is `bold-agency`; `Brand: vdWolde (Brand Guide v1.2)`, or no line, is `vdwolde`; any other name is a client's own brand (no house style). In a project under the Development Base (or any new project of either brand) load `references/styles/<style>/SPEC.md` (whole) and the matching section of `anywhere.md` (`section references/styles/<style>/anywhere.md "<stack>"`) without waiting for a name, and write the Style line of `branding/DESIGN.md` as `<brand> Brand Guide <version> (house style, references/styles/<style>/)`. The spec points at its kit's `brand.json`: follow it, do not re-derive a look from the catalog. Treat it like a brand book (skip create Phase 3 and overhaul's three-directions step unless asked). It is skipped only for client sites, vdwolde.com, vendored third-party templates or frozen work projects (AIRA, Sales Intelligence Dashboard), or when the user asks for an explicit departure; say so when you skip it. Another named house style below still wins when the user names it.
+**The default house style is the project's brand.** The line under the title of `branding/README.md` names it: `Brand: Bold Agency (Brand Guide v1.2)` is `bold-agency`; `Brand: vdWolde (Brand Guide v1.3)`, or no line, is `vdwolde`; any other name is a client's own brand (no house style). In a project under the Development Base (or any new project of either brand) load `references/styles/<style>/SPEC.md` (whole) and the matching section of `anywhere.md` (`section references/styles/<style>/anywhere.md "<stack>"`) without waiting for a name, and write the Style line of `branding/DESIGN.md` as `<brand> Brand Guide <version> (house style, references/styles/<style>/)`. The spec points at its kit's `brand.json`: follow it, do not re-derive a look from the catalog. Treat it like a brand book (skip create Phase 3 and overhaul's three-directions step unless asked). It is skipped only for client sites, vdwolde.com, vendored third-party templates or frozen work projects (AIRA, Sales Intelligence Dashboard), or when the user asks for an explicit departure; say so when you skip it. Another named house style below still wins when the user names it.
 
 **House styles first.** A named house style (a folder under `references/styles/<id>/` with a `SPEC.md`) takes
 precedence over catalog keyword matching. When the user's words contain a house style's name or alias
@@ -68,7 +68,7 @@ Read: <what this is, for whom, with what vibe, leaning toward the project's bran
 
 | Part | Value |
 | --- | --- |
-| Style | vdWolde Brand Guide v1.2 or Bold Agency Brand Guide v1.1 (house style, references/styles/<style>/); Liquid Glass (house style, references/styles/liquid-glass/) when named |
+| Style | vdWolde Brand Guide v1.3 or Bold Agency Brand Guide v1.2 (house style, references/styles/<style>/); Liquid Glass (house style, references/styles/liquid-glass/) when named |
 | Type pairing | <from the spec: Sora + DM Sans for vdWolde; Plus Jakarta Sans + Inter for Bold Agency; Urbanist + Inter + Doto for Liquid Glass> |
 | Colour strategy | <e.g. neutral + one hue per tile> |
 | Layout archetype | <e.g. top-nav one-page site> |

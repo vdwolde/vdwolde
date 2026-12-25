@@ -26,15 +26,20 @@ give every other button the `outline`, `secondary` or `ghost` variant. In the gu
 
 ## WPF
 
-1. Copy `wpf/Brand.Dark.xaml`, `wpf/Brand.Light.xaml` and `wpf/BrandParts.xaml` into `Themes/`, and the kit's
+1. Copy `wpf/Brand.Dark.xaml`, `wpf/Brand.Light.xaml`, `wpf/HighContrast.xaml` and `wpf/BrandParts.xaml` into `Themes/`, and the kit's
    `fonts/*/static/*.ttf` into `Assets/Fonts/` as `<Resource>`, each family's `OFL.txt` as `OFL-<family>.txt`.
-2. Merge `Brand.Dark.xaml`, then `BrandParts.xaml`, in `App.xaml`; swap the first one for Light Mode at startup.
+2. Merge `Brand.Dark.xaml`, then `BrandParts.xaml`, in `App.xaml`; `Infrastructure/AppTheme.cs` of the WPF template swaps the first one while the app runs and adds `HighContrast.xaml` last for a contrast theme.
 3. Use `{DynamicResource Brand.*}`, `Brand.Button.Primary` for the one main action, `Brand.Button` for the rest, and
    `FocusVisualStyle="{StaticResource Brand.FocusVisual}"` on every other control you can focus.
 4. A frame is two `Border` elements at top right and bottom left, painted with `Brand.Ion`, flush against the element.
+5. The kit has no pill token. A round part (switch rail, status dot) gets half its height as `CornerRadius`: a value such as 999 draws an ellipse on a WPF `Border`.
 
 ## README
 
-The header is the WM1 wordmark, not a banner: a `<picture>` with `bold-agency-wm1-white.svg` for dark and
-`bold-agency-wm1-ink.svg` for light, both copied from `logo/wordmark/` into `branding/readme/`. The footer is one line:
-`Design by Bold Agency`, linked to https://boldagency.nl/.
+The header is the WM1 wordmark: a `<picture>` with `bold-agency-wm1-white.svg` for dark and `bold-agency-wm1-ink.svg` for
+light, both copied from `logo/wordmark/` into `branding/readme/`. The footer is one line: `Design by Bold Agency`, linked to
+https://boldagency.nl/. A new project starts with this.
+
+An app that is listed in the Development Base's `scripts/BrandApps.json` gets pictures instead: `scripts/SyncBranding.ps1`
+renders a banner (WM1, the app name and its tagline on Ground), a divider and a footer with the credit into
+`branding/readme/`. Use those five files as they are; do not draw a banner yourself.

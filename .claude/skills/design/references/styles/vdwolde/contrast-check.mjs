@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// vdWolde contrast gate (Brand Guide v1.1). Zero dependencies.
+// vdWolde contrast gate (Brand Guide v1.3). Zero dependencies.
 // Run: node contrast-check.mjs [--tokens <tokens.css>] [--self-test]
 // Reads the colour tokens from tokens.css (default: ./snapshot/tokens.css, a copy of branding/tokens/tokens.css) and checks
 // the pairs the guide promises: 4.5:1 for text, 3:1 for rings, strokes and icons, in Dark Mode and Light Mode.
 // Light Mode is measured on white and #F3F4F6; the lower score counts. Exit code 1 on any failure.
-import { readFileSync } from 'node:fs';
+// The free colours and the state values exist since v1.3: an older tokens.css gets no rows for them.
+// --self-test also reads web/vdwolde.css: every signal colour must draw its Light Mode ring in the deep shade.
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
@@ -19,6 +21,10 @@ export const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return 
 // Listed so it is never reported as a new failure; remove it from this set if the guide ever changes the token.
 export const KNOWN_GAPS = new Set(['control edge on light ground']);
 
+const mix = (a, b, share) => '#' + rgb(a).map((v, i) => Math.round(v * share + rgb(b)[i] * (1 - share)).toString(16).padStart(2, '0')).join('');
+const SIGNALS = ['pink', 'orange', 'amber', 'yellow', 'lime', 'green', 'sky', 'violet'];
+const FREE = ['teal', 'purple', 'blue'];
+
 export function loadTokens(file) {
   const css = readFileSync(file, 'utf8');
   return Object.fromEntries([...css.matchAll(/--([a-z0-9-]+):\s*(#[0-9A-Fa-f]{6});/g)].map((m) => [m[1], m[2].toUpperCase()]));
@@ -29,18 +35,34 @@ export function checks(t) {
   const add = (name, fg, bgs, min) => { for (const [bn, bg] of bgs) out.push({ name: `${name} on ${bn}`, r: ratio(fg, bg), min }); };
   const dark = [['dark ground', t['neutral-dark-ground']], ['dark surface', t['neutral-dark-surface']], ['dark raised', t['neutral-dark-raised']]];
   const light = [['white', '#FFFFFF'], ['light ground', t['neutral-light-ground']]];
+  const ink = t['neutral-dark-surface']; // the guide's label on a signal fill; the ground is darker, so it passes too
   add('text', t['neutral-dark-text'], dark, 4.5); add('text muted', t['neutral-dark-text-muted'], dark, 4.5); add('text subtle', t['neutral-dark-text-subtle'], dark, 4.5);
   add('text', t['neutral-light-text'], light, 4.5); add('text muted', t['neutral-light-text-muted'], light, 4.5); add('text subtle', t['neutral-light-text-subtle'], light, 4.5);
   add('control edge', t['neutral-dark-control-edge'], dark.slice(0, 2), 3); add('control edge', t['neutral-light-control-edge'], light, 3);
-  for (const s of ['pink', 'orange', 'amber', 'yellow', 'lime', 'green', 'sky', 'violet']) {
-    add(`${s} text (Dark Mode: light shade)`, t[`signal-${s}-light`], dark.slice(0, 2), 4.5);
-    add(`${s} text (Light Mode: ${t[`signal-${s}-text`] ? 'text' : 'deep'} shade)`, t[`signal-${s}-text`] ?? t[`signal-${s}-deep`], light, 4.5);
-    add(`${s} focus ring`, t[`signal-${s}-vivid`], dark.slice(0, 2), 3);
-    add(`${s} label on fill`, '#0F1115', [[`${s} fill`, t[`signal-${s}-ui-fill`] ?? t[`signal-${s}-vivid`]]], 4.5);
+  const colours = [...SIGNALS.map((s) => [s, `signal-${s}`, t[`signal-${s}-vivid`]]), ...FREE.filter((s) => t[`free-${s}-deep`]).map((s) => [s, `free-${s}`, t[`free-${s}`]])];
+  for (const [s, key, vivid] of colours) {
+    add(`${s} text (Dark Mode: light shade)`, t[`${key}-light`], dark.slice(0, 2), 4.5);
+    add(`${s} text (Light Mode: ${t[`${key}-text`] ? 'text' : 'deep'} shade)`, t[`${key}-text`] ?? t[`${key}-deep`], light, 4.5);
+    add(`${s} focus ring (Dark Mode: vivid shade)`, vivid, dark, 3);
+    add(`${s} focus ring (Light Mode: deep shade)`, t[`${key}-deep`], light, 3);
+    add(`${s} label`, ink, [[`${s} fill`, t[`${key}-ui-fill`] ?? vivid]], 4.5);
+    if (t[`${key}-hover`]) add(`${s} label`, ink, [[`${s} hover`, t[`${key}-hover`]], [`${s} pressed`, t[`${key}-pressed`]]], 4.5);
+    add('text', t['neutral-dark-text'], [[`${s} selected (dark)`, mix(vivid, t['neutral-dark-surface'], 0.16)]], 4.5);
+    add('text', t['neutral-light-text'], [[`${s} selected (light)`, mix(vivid, '#FFFFFF', 0.18)]], 4.5);
+  }
+  for (const m of ['dark', 'light']) {
+    if (!t[`neutral-${m}-hover`]) continue;
+    const states = [[`${m} hover`, t[`neutral-${m}-hover`]], [`${m} pressed`, t[`neutral-${m}-pressed`]]];
+    add('text', t[`neutral-${m}-text`], states, 4.5); add('text muted', t[`neutral-${m}-text-muted`], states, 4.5);
+    add('disabled label', t[`neutral-${m}-text-subtle`], [[`${m} raised`, t[`neutral-${m}-raised`]]], 4.5);
   }
   for (const s of ['ok', 'warn', 'danger']) {
     add(`status ${s} text`, t[`status-${s}-text-dark`], dark.slice(0, 2), 4.5);
     add(`status ${s} text`, t[`status-${s}-text-light`], light, 4.5);
+  }
+  for (const s of ['ok', 'warn', 'danger', 'info']) {
+    add(`${s} badge text`, t[`status-${s}-text-dark`], [['its dark fill', mix(t[`status-${s}`], t['neutral-dark-surface'], 0.12)]], 4.5);
+    add(`${s} badge text`, t[`status-${s}-text-light`], [['its light fill', mix(t[`status-${s}`], '#FFFFFF', 0.12)]], 4.5);
   }
   add('status info text', t['status-info-text-dark'], dark.slice(0, 2), 4.5); add('status info text', t['status-info-text-light'], light, 4.5);
   return out;
@@ -52,7 +74,25 @@ function selfTest() {
   t(Math.abs(ratio('#000000', '#FFFFFF') - 21) < 0.01, 'black on white is 21:1');
   const tok = loadTokens(join(HERE, 'snapshot', 'tokens.css'));
   t(tok['signal-pink-vivid'] === '#F0428C', 'tokens parse');
-  const bad = checks(tok).filter((c) => c.r < c.min && !KNOWN_GAPS.has(c.name));
+  const rows = checks(tok);
+  for (const s of FREE) t(rows.some((c) => c.name.startsWith(`${s} focus ring (Light Mode`)), `the free colour ${s} is measured`);
+  const measured = new Set(rows.map((c) => c.name));
+  for (const s of [...SIGNALS, ...FREE]) for (const state of ['hover', 'pressed']) t(measured.has(`${s} label on ${s} ${state}`), `${s}: the label on ${state} is measured`);
+  for (const m of ['dark', 'light']) for (const state of ['hover', 'pressed']) t(measured.has(`text on ${m} ${state}`), `the text on ${m} ${state} is measured`);
+  const css = readFileSync(join(HERE, 'web', 'vdwolde.css'), 'utf8');
+  for (const s of [...SIGNALS, ...FREE]) {
+    const rule = css.match(new RegExp(`\\[data-signal="${s}"\\][^}]*}`))?.[0] ?? '';
+    t(rule.includes(`--signal-ring-light: var(--${FREE.includes(s) ? 'free' : 'signal'}-${s}-deep)`), `${s}: the Light Mode ring is the deep shade`);
+  }
+  t(/:focus-visible \{ outline: 2px solid var\(--signal-ring\)/.test(css), 'the focus outline uses --signal-ring');
+  t((css.match(/--signal-ring: var\(--signal-ring-light\)/g) ?? []).length === 2, 'Light Mode sets the ring for data-mode and for the system setting');
+  // The field focus of the guide: a 2 px edge and a 4 px halo in the selected tint, in the kit and in the shadcn file of the
+  // two React starters. The copy of this skill in ~/.claude has no starters next to it.
+  const starters = join(HERE, '../../../../../../../templates/archetypes');
+  const sheets = [css, ...(existsSync(starters) ? ['nextjs-web/src/app/brand/shadcn.css', 'node-ts-tool/src/brand/shadcn.css'].map((f) => readFileSync(join(starters, f), 'utf8')) : [])];
+  for (const [i, sheet] of sheets.entries()) for (const colour of ['signal', '(status-)?danger'])
+    t(new RegExp(`:focus-visible \\{[^}]*box-shadow: inset 0 0 0 1px [^}]*, 0 0 0 4px color-mix\\(in srgb, var\\(--${colour}\\) var\\(--selected-tint\\)`).test(sheet), `sheet ${i}: a focused field has the ${colour} halo`);
+  const bad = rows.filter((c) => c.r < c.min && !KNOWN_GAPS.has(c.name));
   t(bad.length === 0, `kit tokens pass the gate (${bad.map((b) => b.name + ' ' + b.r.toFixed(2)).join('; ')})`);
   console.log(fail ? `self-test: ${fail} failed` : 'self-test: passed');
   return !fail;

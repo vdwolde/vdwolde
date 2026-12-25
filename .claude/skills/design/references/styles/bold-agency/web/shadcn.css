@@ -1,4 +1,4 @@
-/* Bold Agency on Tailwind v4 + shadcn/ui on Base UI. Brand Guide v1.1.
+/* Bold Agency on Tailwind v4 + shadcn/ui on Base UI. Brand Guide v1.2.
  * Load after the preset stylesheet and after bold-agency.css: the tokens of the preset are mapped onto the guide's tokens (tokens.css). */
 
 :root,
@@ -46,6 +46,7 @@ body { --muted: var(--raised); }
 [data-slot="button"] { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.005em; }
 /* At least 44 px high; the xs and sm sizes stay compact for dense rows. */
 [data-slot="button"]:not(.h-6, .h-8, .size-6, .size-8), [data-slot="input"] { min-height: var(--control-md); }
+[data-slot="button"].h-10 { height: 54px; padding-inline: 30px; }
 [data-slot="button"].size-9 { min-width: var(--control-md); }
 /* The small button: 36 px to see, 44 px to hit. */
 [data-slot="button"]:is(.h-8, .size-8) { height: 36px; }
@@ -53,10 +54,36 @@ body { --muted: var(--raised); }
 [data-slot="button"]:is(.h-8, .size-8):not(:focus-visible)::after { content: ""; position: absolute; inset: -5px; }
 /* The default variant is the main action: Ion UI. Use it once per view. */
 [data-slot="button"].bg-primary { background-image: var(--ion-ui); }
-[data-slot="button"].bg-primary:hover { filter: brightness(1.12); }
 [data-slot="button"]:focus-visible { border-color: transparent; }
-[data-slot="button"].border-border:focus-visible { border-color: var(--control); }
+/* The outline button has the control edge of the guide (3:1 or more); --border is the hairline of a surface. */
+[data-slot="button"].border-border, [data-slot="button"].border-border:focus-visible { border-color: var(--control); }
+/* States. Ion gets darker. A neutral button fills with Raised, which alone is 1.03:1 on the light ground, so its edge
+ * changes too; pressed fills with the edge colour. Disabled is neutral instead of faded; a link has no box. */
+@media (hover: hover) {
+  [data-slot="button"].bg-primary:hover { filter: var(--ion-hover); }
+  [data-slot="button"]:is(.bg-secondary, .hover\:bg-muted):hover { background-color: var(--raised); border-color: var(--control); }
+  [data-slot="button"].border-border:hover { border-color: var(--text); }
+}
+[data-slot="button"].bg-primary:active { filter: var(--ion-pressed); }
+[data-slot="button"]:is(.bg-secondary, .hover\:bg-muted):active { background-color: var(--edge); }
+[data-slot="button"]:is(:disabled, [data-disabled]) { background: var(--raised); border-color: var(--edge); color: var(--subtle); filter: none; opacity: 1; }
+[data-slot="button"].underline-offset-4:is(:disabled, [data-disabled]) { background: none; border-color: transparent; }
 [data-slot="input"] { background-color: var(--surface); border-color: var(--control); }
+[data-slot="input"]:disabled { background-color: var(--raised); border-color: var(--edge); color: var(--subtle); opacity: 1; }
+/* An error has the red 1 px edge of the guide, without the halo of the preset. */
+[data-slot="input"][aria-invalid="true"] { box-shadow: none; }
+[data-slot="input"][aria-invalid="true"]:not(:focus-visible) { border-color: var(--destructive); }
+/* The active row of a menu, a list or the sidebar: Raised with the 2 px corners of the active page. The fill alone is 1.04:1
+ * (light) and 1.10:1 (dark). The corners are painted inside the row, because a popup cuts off what is outside it. */
+:is([data-slot$="-item"], [data-slot$="-sub-trigger"])[data-highlighted],
+[data-slot="command-item"][data-selected="true"],
+[data-slot="sidebar-menu-button"][data-active]:not([data-active="false"]) {
+  background: linear-gradient(var(--focus) 0 0) right top / 8px 2px, linear-gradient(var(--focus) 0 0) right top / 2px 8px,
+    linear-gradient(var(--focus) 0 0) left bottom / 8px 2px, linear-gradient(var(--focus) 0 0) left bottom / 2px 8px, var(--raised);
+  background-repeat: no-repeat;
+}
+:is([data-slot$="-item"], [data-slot$="-sub-trigger"])[data-highlighted]:focus-visible::before,
+:is([data-slot$="-item"], [data-slot$="-sub-trigger"])[data-highlighted]:focus-visible::after { content: none; }
 /* Flat: a 1 px edge instead of a shadow; only overlays float. */
 [data-slot="card"] { box-shadow: 0 0 0 1px var(--edge); }
 [data-slot="dialog-content"] { border: 1px solid var(--edge); box-shadow: var(--shadow-overlay); }

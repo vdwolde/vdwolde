@@ -5,8 +5,8 @@ this page points to them. Keep it up to date when such a file is added, moved or
 
 ## Instructions
 
-- Brand Guide v1.2: `branding/` in the Development Base owns every colour, size and rule
+- Brand Guide v1.3: `branding/` in the Development Base owns every colour, size and rule
 
 ## Images
 
-- [assets/](../assets/): banners of the GitHub profile page
+- [assets/](../assets/): banners of the GitHub profile page (wide and narrow, dark and light) and the screenshots of the app card

@@ -1,10 +1,10 @@
 {
   "$schema_note": "Every value in the Bold Agency Brand Guide. The guide PDF shows them; this file is the source for code and AI agents.",
   "brand": "Bold Agency",
-  "version": "1.1",
-  "date": "22-12-2026",
-  "guide": "Bold Agency Brand Guide - V1.0.pdf",
-  "guide_note": "The PDF shows version 1.0. The live guide artifact is version 1.1 and wins.",
+  "version": "1.2",
+  "date": "25-12-2026",
+  "guide": "Bold Agency Brand Guide - V1.2.pdf",
+  "guide_note": "The PDF and the live guide artifact are both version 1.2. After a later change the artifact wins.",
   "contact": {
     "name": "Bold Agency",
     "address": "Dordtselaan 198-D, 3073 GR Rotterdam",
@@ -653,7 +653,7 @@
       },
       {
         "where": "Email signature",
-        "version": "WM1, solid",
+        "version": "WM1, solid, ink on its own white ground",
         "size": "20 px type"
       },
       {
@@ -793,7 +793,7 @@
       36
     ],
     "button_label": "Plus Jakarta Sans 600",
-    "primary": "Ion UI fill, white label, one per view",
+    "primary": "Ion UI fill, white label, one per view; the button in the menu is secondary when the page has its own main action",
     "focus": "FR2 corners, 2 px, Lilac or Violet, flush",
     "glass_card": "55% ink or 62% white fill behind text, blur 20 px",
     "min_target_px": 44,
@@ -922,7 +922,7 @@
     }
   ],
   "files": {
-    "guide": "Bold Agency Brand Guide - V1.0.pdf",
+    "guide": "Bold Agency Brand Guide - V1.2.pdf",
     "tokens": [
       "tokens/tokens.css",
       "tokens/tokens.json"

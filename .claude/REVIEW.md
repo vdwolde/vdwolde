@@ -2,8 +2,7 @@
 
 ## Quality gate
 
-None: this repository holds a README and two images. Before calling a change done, check that every path in `README.md`
-resolves and that nothing private (repositories, work, clients, personal data) is named.
+None: this repository holds a README and its images. The manual check before a change is done is in `CLAUDE.md` § Quality gate.
 
 ## Excluded items
 
