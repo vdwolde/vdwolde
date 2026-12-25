@@ -1,7 +1,7 @@
 {
   "notice": "Generated copy from Development-Base (scripts/SyncToolkit.ps1). Do not edit these files here: change them in Development-Base and sync. A file edited here is skipped, never overwritten.",
   "source": "Development-Base",
-  "sourceCommit": "54b14c4",
+  "sourceCommit": "4776b81",
   "files": {
     "agents/references/languages/cpp.md": "BF00C7E0695C21C612698F0845CB74030C11EEE1F4F25EBFB392B70A7D838C85",
     "agents/references/languages/csharp.md": "63AC9B2A88EC496F5F75226735292B10F47CEDD661A0E715753715ECBFB5D4D1",
@@ -104,7 +104,7 @@
     "skills/design/references/styles/vdwolde/anywhere.md": "9A70A50C186F3C300100E07265D9370D37DEA1E8FED1CD159624430A43565B4A",
     "skills/design/references/styles/vdwolde/contrast-check.mjs": "1523ED054575262A6E8A4A18C5CD08B56940D1C7F2AFCA63C681B60E15FE3520",
     "skills/design/references/styles/vdwolde/gradio.md": "5BD04DA9F3897745214C96DD6E354AD2A94B93405B39B607773FB6AA7D4037F3",
-    "skills/design/references/styles/vdwolde/snapshot/brand.json": "675297BA55EF6D378A8EFA6F9D015357859A4DDBFA9DBE1EFCFC6B4ECD5D52CD",
+    "skills/design/references/styles/vdwolde/snapshot/brand.json": "C6012D82F2AE4AD03EADC083C7C953C1FE59D1721BBEFBB3AC66E92270F03DF4",
     "skills/design/references/styles/vdwolde/snapshot/tokens.css": "84D2A3F096DD42CFA4F920A0DC74C31FAA69E60FD3BC5A2CF19F5D3BD50CAE98",
     "skills/design/references/styles/vdwolde/SPEC.md": "77D837205A0F377545628F9FAF3598E2375C5207490E271F40BA51F6FD69CBBE",
     "skills/design/references/styles/vdwolde/web/vdwolde.css": "CAE793B8E8BDB39B776754A59ACC8774BC811F40FC7B351F9CAF8E2DC54300F5",
