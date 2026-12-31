@@ -37,7 +37,7 @@ never sample colours from images). The guide itself is the Claude artifact https
 
 States (`brand.json › states`): hover adds light, so a signal fill gets brighter (26% white over the energy fill, flat colour `--signal-hover`) and glows; pressed takes the
 light away, so the fill goes flat (`--signal-pressed`) and the button sinks in. A neutral
-control takes `--state-hover` (with a lighter edge) and `--state-pressed`, selected is `--selected-tint` of the signal plus a 1 px ring-colour edge, disabled is neutral
+control takes `--state-hover` (with a lighter edge) and `--state-pressed`, a field takes `--field-hover` with the same lighter edge, selected is `--selected-tint` of the signal plus a 1 px ring-colour edge, disabled is neutral
 and never an opacity. The credit link: muted text, on hover the text colour with an underline.
 
 Motion tokens: 120 / 200 / 300 ms, enter `cubic-bezier(0.2, 0.8, 0.2, 1)`, leave `cubic-bezier(0.4, 0, 1, 1)`.

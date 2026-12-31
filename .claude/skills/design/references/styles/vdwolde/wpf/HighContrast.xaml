@@ -37,6 +37,7 @@
     <SolidColorBrush x:Key="VdW.SignalSelected" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" Opacity="0.15"/>
     <SolidColorBrush x:Key="VdW.SignalSelectedEdge" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
     <SolidColorBrush x:Key="VdW.HoverEdge" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="VdW.FieldHover" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>
     <SolidColorBrush x:Key="VdW.Skeleton" Color="{DynamicResource {x:Static SystemColors.GrayTextColorKey}}"/>
     <!-- Light, depth and gradients go away: the energy fill and the Rim Light are the flat highlight colour. -->
     <SolidColorBrush x:Key="VdW.EnergyDeep" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>

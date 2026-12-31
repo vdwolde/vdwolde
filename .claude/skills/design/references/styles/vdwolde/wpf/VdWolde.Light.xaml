@@ -16,6 +16,9 @@
     <!-- The edge of a neutral control and of a field under the pointer. -->
     <Color x:Key="VdW.HoverEdge.Color">#545A66</Color>
     <SolidColorBrush x:Key="VdW.HoverEdge" Color="{StaticResource VdW.HoverEdge.Color}"/>
+    <!-- The fill of a field under the pointer: hover adds light. -->
+    <Color x:Key="VdW.FieldHover.Color">#FFFFFF</Color>
+    <SolidColorBrush x:Key="VdW.FieldHover" Color="{StaticResource VdW.FieldHover.Color}"/>
     <!-- The shape of content that is coming; it never moves. -->
     <Color x:Key="VdW.Skeleton.Color">#E2E4E8</Color>
     <SolidColorBrush x:Key="VdW.Skeleton" Color="{StaticResource VdW.Skeleton.Color}"/>

@@ -11,6 +11,7 @@
 
 :root {
   --signal: var(--signal-violet-vivid);
+  --field-hover: var(--neutral-dark-skeleton); /* a field under the pointer: hover adds light (components/states-*.png) */
   --signal-rgb: 123 97 255;
   --signal-ui: var(--signal-violet-ui-fill);
   --signal-text-dark: var(--signal-violet-light);
@@ -63,7 +64,7 @@
   --ground: var(--neutral-dark-ground); --surface: var(--neutral-dark-surface); --raised: var(--neutral-dark-raised);
   --edge: var(--neutral-dark-edge); --control-edge: var(--neutral-dark-control-edge);
   --text: var(--neutral-dark-text); --text-muted: var(--neutral-dark-text-muted); --text-subtle: var(--neutral-dark-text-subtle);
-  --state-hover: var(--neutral-dark-hover); --state-pressed: var(--neutral-dark-pressed); --skeleton: var(--neutral-dark-skeleton); --selected-tint: var(--selected-tint-dark);
+  --state-hover: var(--neutral-dark-hover); --field-hover: var(--neutral-dark-skeleton); --state-pressed: var(--neutral-dark-pressed); --skeleton: var(--neutral-dark-skeleton); --selected-tint: var(--selected-tint-dark);
   --signal-text: var(--signal-text-dark); --signal-ring: var(--signal-text-dark); color-scheme: dark;
   --glow-rest: inset 0 -1px 0 0 color-mix(in srgb, var(--energy-luminous) 44%, transparent), inset 0 -3px 5px -3px color-mix(in srgb, var(--energy-core) 36%, transparent), inset 0 -15px 20px -12px color-mix(in srgb, var(--energy-deep) 40%, transparent), inset 0 -41px 48px -33px color-mix(in srgb, var(--energy-deep) 22%, transparent); --glow-ready: inset 0 -1.5px 0 0 color-mix(in srgb, var(--energy-hot) 42%, transparent), inset 0 -4px 7px -4px color-mix(in srgb, var(--energy-luminous) 40%, transparent), inset 0 -18px 24px -13px color-mix(in srgb, var(--energy-core) 36%, transparent), inset 0 -51px 58px -35px color-mix(in srgb, var(--energy-deep) 30%, transparent), inset 0 -8px 20px -8px color-mix(in srgb, var(--energy-core) 10%, transparent); --glow-working: inset 0 -2px 0 0 color-mix(in srgb, var(--energy-hot) 62%, transparent), inset 0 -6px 10px -4px color-mix(in srgb, var(--energy-luminous) 52%, transparent), inset 0 -23px 30px -14px color-mix(in srgb, var(--energy-core) 46%, transparent), inset 0 -68px 75px -44px color-mix(in srgb, var(--energy-deep) 40%, transparent), inset 0 -11px 31px -9px color-mix(in srgb, var(--energy-core) 16%, transparent); --rim-peak: var(--energy-hot);
 }
@@ -71,12 +72,12 @@
   --ground: var(--neutral-light-ground); --surface: var(--neutral-light-surface); --raised: var(--neutral-light-raised);
   --edge: var(--neutral-light-edge); --control-edge: var(--neutral-light-control-edge);
   --text: var(--neutral-light-text); --text-muted: var(--neutral-light-text-muted); --text-subtle: var(--neutral-light-text-subtle);
-  --state-hover: var(--neutral-light-hover); --state-pressed: var(--neutral-light-pressed); --skeleton: var(--neutral-light-skeleton); --selected-tint: var(--selected-tint-light);
+  --state-hover: var(--neutral-light-hover); --field-hover: var(--neutral-light-surface); --state-pressed: var(--neutral-light-pressed); --skeleton: var(--neutral-light-skeleton); --selected-tint: var(--selected-tint-light);
   --signal-text: var(--signal-text-light); --signal-ring: var(--signal-ring-light); color-scheme: light;
   --glow-rest: inset 0 -1px 0 0 color-mix(in srgb, var(--energy-deep) 70%, transparent), inset 0 -3px 5px -3px color-mix(in srgb, var(--energy-core) 20%, transparent), inset 0 -15px 20px -12px color-mix(in srgb, var(--energy-luminous) 36%, transparent), inset 0 -41px 48px -33px color-mix(in srgb, var(--energy-luminous) 18%, transparent); --glow-ready: inset 0 -1.5px 0 0 color-mix(in srgb, var(--energy-deep) 85%, transparent), inset 0 -4px 7px -4px color-mix(in srgb, var(--energy-core) 28%, transparent), inset 0 -18px 24px -13px color-mix(in srgb, var(--energy-luminous) 42%, transparent), inset 0 -51px 58px -35px color-mix(in srgb, var(--energy-luminous) 24%, transparent), inset 0 -8px 20px -8px color-mix(in srgb, var(--energy-luminous) 10%, transparent); --glow-working: inset 0 -2px 0 0 color-mix(in srgb, var(--energy-deep) 100%, transparent), inset 0 -6px 10px -4px color-mix(in srgb, var(--energy-core) 36%, transparent), inset 0 -23px 30px -14px color-mix(in srgb, var(--energy-luminous) 54%, transparent), inset 0 -68px 75px -44px color-mix(in srgb, var(--energy-luminous) 32%, transparent), inset 0 -11px 31px -9px color-mix(in srgb, var(--energy-luminous) 16%, transparent); --rim-peak: var(--energy-deep);
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-mode]) { --signal-text: var(--signal-text-light); --signal-ring: var(--signal-ring-light); }
+  :root:not([data-mode]) { --signal-text: var(--signal-text-light); --signal-ring: var(--signal-ring-light); --field-hover: var(--neutral-light-surface); }
 }
 
 /* Status: always an icon and a word, never colour alone. Use *-text for text, the plain token for fills and icons. */
@@ -186,7 +187,7 @@ code, kbd, pre, .vdw-code { font: var(--type-code); }
   box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 12px;
   border: 1px solid var(--control-edge); border-radius: var(--radius-control);
   background: var(--raised); color: var(--text); font: 400 14px/1.5 var(--font-body);
-  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast), box-shadow var(--duration-fast);
 }
 .vdw-field > textarea { padding: 8px 12px; border-radius: var(--radius-overlay); resize: vertical; } /* more than one line is no pill */
 /* The arrow of a select: two strokes in the text colour, 14 px from the edge. The browser's own arrow stands in the round corner. */
@@ -198,7 +199,7 @@ code, kbd, pre, .vdw-code { font: var(--type-code); }
 @media (forced-colors: active) { .vdw-field > select { appearance: auto; background-image: none; } }
 .vdw-field > :is(input, textarea)::placeholder { color: var(--text-subtle); opacity: 1; }
 @media (hover: hover) {
-  .vdw-field > :is(input, select, textarea):hover { border-color: var(--text-muted); }
+  .vdw-field > :is(input, select, textarea):hover { border-color: var(--text-muted); background-color: var(--field-hover); }
 }
 /* The transparent outline shows in a Windows contrast theme, where box shadows are gone. */
 .vdw-field > :is(input, select, textarea):focus-visible {

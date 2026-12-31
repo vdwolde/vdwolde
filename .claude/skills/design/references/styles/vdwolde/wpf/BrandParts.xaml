@@ -632,7 +632,7 @@
                             <Setter TargetName="Rim" Property="Tag" Value="{StaticResource VdW.RadiusOverlay}"/>
                             <Setter TargetName="FocusLine" Property="CornerRadius" Value="20"/>
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.HoverEdge}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.HoverEdge}"/><Setter TargetName="Edge" Property="Background" Value="{DynamicResource VdW.FieldHover}"/></Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
                             <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.SignalRing}"/>
@@ -912,7 +912,7 @@
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.HoverEdge}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.HoverEdge}"/><Setter TargetName="Edge" Property="Background" Value="{DynamicResource VdW.FieldHover}"/></Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
                             <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.SignalRing}"/>
