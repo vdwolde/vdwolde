@@ -127,7 +127,7 @@ rules 14 and 61), optical corrections, icon size and stroke
 consistency (the numbers are in [craft-checks.md](craft-checks.md): words 12 px inside an edge, title and
 subtitle 4 to 6 px of ink apart, outer radius = inner radius + padding, a button 8 to 12 px under its field),
 `text-wrap: balance` on headings and `pretty` on paragraphs, tabular numerals for figures, one
-date and currency format, truncation with a tooltip, cursor styles, selection colour, scrollbar styling,
+date and currency format, truncation with a tooltip, cursor styles, selection colour and scrollbar styling (rules 63 and 64),
 `color-scheme` and `theme-color`, and the 404 and error pages.
 
 ## Phase 8 — Lock it in (offer; ask first)

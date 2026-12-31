@@ -2,7 +2,7 @@
 // design-tools.mjs -- deterministic helpers for the /design skill. Zero dependencies. Read-only:
 // it prints to stdout and never writes a project file. Two exceptions, both ported from unslop (CC BY 4.0, see
 // § snapshot and story): `snapshot` and `story` load Playwright (and ffmpeg for story) only when they run, and write
-// only the output paths you name (story also uses a temporary .story-frames folder next to the story file). A third:
+// only the output paths you name (story also makes a temporary .story-frames-* folder next to the story file). A third:
 // `wiring --save` writes the one record file you name (in the project's .state/).
 //
 //   node design-tools.mjs contrast <fg> <bg> [<fg> <bg> ...]   WCAG ratio per pair
@@ -635,6 +635,9 @@ function cmdSection(args, base) {
 // subcommands; argument and meta parsing split into pure functions the self-test covers; errors thrown instead of
 // process.exit; Playwright and ffmpeg resolved from this machine's global npm prefix (see resolveFromGlobal);
 // macOS/Linux Chrome paths dropped (CHROME_PATH still wins). The render logic and the video credit are unchanged.
+// Commit 86c7e48 added: local style sheets, SVG fragments, <base>, url() with brackets and quotes and a wrong-path
+// message (scripts/snapshot.mjs); grapheme splitting (scripts/story-letters.mjs); a frames folder per render and a
+// ">" inside a meta value (scripts/story.mjs); the .mjs and .json types (scripts/story-path.mjs).
 // These two are the only commands that need anything outside node: Playwright (both) and ffmpeg (story). Nothing
 // else in this file loads them, so every other command and --self-test stay zero-dependency.
 
@@ -705,8 +708,40 @@ function parseSnapshotArgs(args) {
   return { target, out, label, scheme, width, height };
 }
 
+// The url() references of a style text as [whole, value]. A quoted value may hold brackets and the other quote.
+function cssUrls(css) {
+  const found = css.matchAll(/url\(\s*(?:"([^"\\]*(?:\\.[^"\\]*)*)"|'([^'\\]*(?:\\.[^'\\]*)*)'|([^)'"\s]+))\s*\)/gi);
+  return [...found].map(([whole, double, single, bare]) => [whole, (double ?? single ?? bare).replace(/\\(["'()\\ ])/g, '$1')]);
+}
+
+// Both paths must already be real paths. The folder itself does not count: it is not a file.
+function insideFolder(folder, target) {
+  const rel = path.relative(folder, target);
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+}
+
+// Chromium does not let a page on disk read its own style sheets, so node does it: only .css files in the folder of
+// the input page or below it, judged by their real path, so neither `..` nor a symlink leads out.
+function readLocalSheets(pageUrl, hrefs) {
+  const sheets = {};
+  const page = new URL(pageUrl);
+  if (page.protocol !== 'file:' || page.hostname) return sheets;
+  const folder = fs.realpathSync(path.dirname(fileURLToPath(page)));
+  for (const href of hrefs) {
+    try {
+      const sheet = new URL(href);
+      if (sheet.protocol !== 'file:' || sheet.hostname) continue;
+      const file = fs.realpathSync(fileURLToPath(sheet));
+      if (insideFolder(folder, file) && path.extname(file).toLowerCase() === '.css') sheets[href] = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+    } catch { /* missing or unreadable: the copy keeps the link */ }
+  }
+  return sheets;
+}
+
 async function cmdSnapshot(args) {
   const { target, out, label, scheme, width, height } = parseSnapshotArgs(args);
+  // A file that is on disk became a file: URL above. A drive letter is one character, so it is not a scheme.
+  if (!/^[a-z][a-z\d+.-]+:/i.test(target)) throw new Error(`"${target}" is not a file on disk or a URL like https://example.com`);
   const { chromium } = browserKit();
   const browser = await chromium.launch(chromeOptions());
   try {
@@ -733,53 +768,77 @@ async function cmdSnapshot(args) {
       const pending = [...document.images].filter((image) => !image.complete);
       await Promise.race([Promise.all(pending.map(loaded)), pause(5000)]);
     });
-    const html = await page.evaluate(async ([label, scheme]) => {
+    const hrefs = await page.$$eval('link[rel~="stylesheet" i][href]', (links) => links.map((link) => link.href));
+    const fileStyles = readLocalSheets(target, hrefs);
+    await page.evaluate(`window.__cssUrls = ${cssUrls}`);
+    const { html, linked } = await page.evaluate(async ([label, scheme, fileStyles]) => {
       const LIMIT = 3_000_000;
-      const absolute = (value, base = location.href) => { try { return new URL(value, base).href; } catch { return value; } };
+      const absolute = (value, base = document.baseURI) => { try { return new URL(value, base).href; } catch { return value; } };
       const inlined = new Map();
+      const imports = new Set();
       const inline = async (href) => {
         if (!href || href.startsWith('data:')) return href;
-        if (!inlined.has(href)) {
-          inlined.set(href, fetch(href)
+        // The part after # picks a shape inside an SVG file: fetch the file once, put the part back on each use.
+        const hash = href.indexOf('#');
+        const [file, part] = hash < 0 ? [href, ''] : [href.slice(0, hash), href.slice(hash)];
+        if (!inlined.has(file)) {
+          inlined.set(file, fetch(file)
             .then((response) => (response.ok ? response.blob() : null))
             .then((blob) => (blob && blob.size < LIMIT
               ? new Promise((done) => { const reader = new FileReader(); reader.onload = () => done(reader.result); reader.readAsDataURL(blob); })
-              : href))
-            .catch(() => href));
+              : file))
+            .catch(() => file));
         }
-        return inlined.get(href);
+        return (await inlined.get(file)) + part;
       };
       const urls = async (css, base) => {
-        const found = [...css.matchAll(/url\((['"]?)(?!data:)([^)'"]+)\1\)/g)];
         let result = css;
-        for (const [whole, , value] of found) {
-          if (/^(#|%23)/.test(value.trim())) continue;
+        for (const [whole, value] of window.__cssUrls(css)) {
+          if (!value.trim() || /^\s*(?:#|%23|data:)/i.test(value) || imports.has(absolute(value.trim(), base))) continue;
           const data = await inline(absolute(value.trim(), base));
           result = result.split(whole).join(`url("${data}")`);
         }
         return result;
       };
-      const css = [];
-      for (const sheet of document.styleSheets) {
-        const owner = sheet.ownerNode;
-        let text = '';
-        let base = location.href;
-        if (sheet.href) {
-          base = sheet.href;
-          text = await fetch(sheet.href).then((response) => (response.ok ? response.text() : '')).catch(() => '');
-        } else if (owner && owner.textContent.trim()) {
-          text = owner.textContent;
-        }
-        if (!text) { try { text = [...sheet.cssRules].map((rule) => rule.cssText).join('\n'); } catch { /* cross-origin */ } }
-        const media = sheet.media && sheet.media.mediaText;
-        css.push(media && media !== 'all' ? `@media ${media} {\n${text}\n}` : text);
-        css[css.length - 1] = await urls(css[css.length - 1], base);
-      }
+      const forScheme = (text) => (scheme !== 'dark' && scheme !== 'light' ? text : text
+        .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${scheme}`, 'g'), 'min-width: 0px')
+        .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${scheme === 'dark' ? 'light' : 'dark'}`, 'g'), 'max-width: 0px'));
+      const unread = new Set();
       const copy = document.documentElement.cloneNode(true);
+      // Every sheet becomes a <style> of its own at its own place, so the cascade stays as it was. An alternate sheet
+      // is left out, also when a script switched it on: the browser gives no sign of that.
+      const SHEETS = 'link[rel~="stylesheet" i], style';
+      const places = copy.querySelectorAll(SHEETS);
+      for (const [index, owner] of document.querySelectorAll(SHEETS).entries()) {
+        const sheet = owner.sheet;
+        if (!sheet || sheet.disabled || owner.matches('[rel~="alternate" i]')) { places[index].remove(); continue; }
+        const base = sheet.href ?? document.baseURI;
+        let text = '';
+        if (sheet.href) text = Object.hasOwn(fileStyles, base) ? fileStyles[base] : await fetch(base).then((response) => (response.ok ? response.text() : '')).catch(() => '');
+        else if (owner.textContent.trim()) text = owner.textContent;
+        if (!text) { try { text = [...sheet.cssRules].map((rule) => rule.cssText).join('\n'); } catch { /* cross-origin */ } }
+        // A sheet that cannot be read keeps its link, or the copy would lose its styles without a word.
+        if (!text && sheet.href && !Object.hasOwn(fileStyles, base)) { unread.add(sheet.href); places[index].setAttribute('href', sheet.href); continue; }
+        // An @import stays at the top of its element, so order, layer(), supports() and media keep working. Only its
+        // address is made absolute: the copy loads it from there.
+        text = text.replace(/(?<=(?:^|[;}]|\*\/)\s*)(@import\s*)(?:(url\(\s*)(?:"([^"]*)"|'([^']*)'|([^"')\s]+))|"([^"]*)"|'([^']*)')/gi, (whole, head, url = '', ...values) => {
+          const href = absolute(values.slice(0, 5).find((value) => value !== undefined), base);
+          imports.add(href);
+          return `${head}${url}"${href}"`;
+        });
+        // in the namespace of the original: inside an <svg> the parser reads `<` and `&` as markup
+        const style = document.createElementNS(places[index].namespaceURI, 'style');
+        // A </style> in a sheet would end the element early and turn the rest into page markup.
+        style.textContent = forScheme(await urls(text, base)).replace(/<\/(?=style)/gi, '<\\/');
+        if (sheet.media.mediaText) style.media = forScheme(sheet.media.mediaText);
+        places[index].replaceWith(style);
+      }
       // Freeze the browser's selected image before removing responsive markup.
       const images = document.querySelectorAll('img');
       copy.querySelectorAll('img').forEach((node, index) => { const selected = images[index].currentSrc; if (selected) node.setAttribute('src', selected); });
-      copy.querySelectorAll("script, noscript, link[rel='stylesheet'], link[rel='preload'], link[rel='modulepreload'], style").forEach((node) => node.remove());
+      copy.querySelectorAll("script, noscript, link[rel='preload'], link[rel='modulepreload']").forEach((node) => node.remove());
+      // A relative <base> would point somewhere else from the folder of the copy.
+      copy.querySelectorAll('base[href]').forEach((node) => node.setAttribute('href', document.baseURI));
       copy.querySelectorAll('[srcset]').forEach((node) => node.removeAttribute('srcset'));
       copy.querySelectorAll('source').forEach((node) => node.remove());
       copy.querySelectorAll('[loading]').forEach((node) => node.removeAttribute('loading'));
@@ -789,35 +848,28 @@ async function cmdSnapshot(args) {
         if (value) node.setAttribute(attr, await inline(absolute(value)));
       }
       copy.querySelectorAll('a[href]').forEach((node) => node.setAttribute('href', absolute(node.getAttribute('href'))));
-      for (const node of copy.querySelectorAll("[style*='url(']")) node.setAttribute('style', await urls(node.getAttribute('style'), location.href));
-      const style = document.createElement('style');
-      let text = css.join('\n');
+      for (const node of copy.querySelectorAll("[style*='url(' i]")) node.setAttribute('style', await urls(node.getAttribute('style'), document.baseURI));
       if (scheme === 'dark' || scheme === 'light') {
-        const other = scheme === 'dark' ? 'light' : 'dark';
-        text = text
-          .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${scheme}`, 'g'), 'min-width: 0px')
-          .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${other}`, 'g'), 'max-width: 0px');
         const meta = document.createElement('meta');
         meta.name = 'color-scheme';
         meta.content = scheme;
         copy.querySelector('head').prepend(meta);
       }
-      style.textContent = text;
-      copy.querySelector('head').appendChild(style);
       if (label) {
         const meta = document.createElement('meta');
         meta.name = 'unslop-pass';
         meta.content = label;
         copy.querySelector('head').prepend(meta);
       }
-      return '<!doctype html>\n' + copy.outerHTML;
-    }, [label ?? '', scheme]);
+      return { html: '<!doctype html>\n' + copy.outerHTML, linked: [...unread, ...imports] };
+    }, [label ?? '', scheme, fileStyles]);
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(path.resolve(out), html);
     await page.evaluate(() => window.scrollTo(0, 0));
     const shot = path.resolve(out).replace(/\.html?$/, '') + '.live.png';
     await page.screenshot({ path: shot });
-    return `saved ${path.resolve(out)} and ${shot}${label ? ` as ${label}` : ''}`;
+    const kept = linked.length ? `\nnot read, kept as a link: ${linked.join(', ')}` : '';
+    return `saved ${path.resolve(out)} and ${shot}${label ? ` as ${label}` : ''}${kept}`;
   } finally {
     await browser.close();
   }
@@ -832,15 +884,15 @@ function resolveStoryFile(root, requestPath) {
   let realRoot;
   let realTarget;
   try { realRoot = fs.realpathSync(root); realTarget = fs.realpathSync(target); } catch { return null; }
-  const rel = path.relative(realRoot, realTarget);
-  if (rel === '' || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return null;
+  if (!insideFolder(realRoot, realTarget)) return null;
   return fs.statSync(realTarget).isFile() ? realTarget : null; // reading a folder would stop the server
 }
 
 // A meta tag is valid HTML whatever order its attributes are in and whichever quotes they use, so read the tag
 // first, then its attributes.
 function storyMeta(html, name) {
-  for (const [, attrs] of html.matchAll(/<meta\s+([^>]*)>/gi)) {
+  // A quoted value may hold ">", as in content="Before > After".
+  for (const [, attrs] of html.matchAll(/<meta\s+((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
     const get = (attr) => new RegExp(`(?:^|\\s)${attr}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(attrs)?.slice(1).find((value) => value !== undefined);
     if (get('name')?.toLowerCase() === name) return get('content');
   }
@@ -927,6 +979,15 @@ function storyStage(L, src, play, VIEW) {
 </body></html>`;
 }
 
+// The pieces of one word that roll in one after another. A letter on screen can be more than one code point (an
+// accent typed on its own, an emoji with a skin tone, a flag), so split into graphemes; Arabic and other joining
+// scripts fall apart per letter, so such a word moves as one. storyRuntime puts this function's source into the
+// page: it must use nothing from outside its own body.
+function letterPieces(word) {
+  if (/[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Nko}]/u.test(word)) return [word];
+  return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word), (piece) => piece.segment);
+}
+
 function storyRuntime(steps) {
   return `
 (() => {
@@ -938,6 +999,7 @@ function storyRuntime(steps) {
   const transition = [...layout.map((p) => p + " 700ms " + spring + " var(--wave, 0ms)"), ...tint.map((p) => p + " 900ms " + ease + " var(--wave, 0ms)")].join(", ");
   const rise = "cubic-bezier(0.17, 0.84, 0.44, 1)";
   const steps = ${JSON.stringify(steps)};
+  const letterPieces = ${letterPieces};
   let css = \`
     :root { interpolate-size: allow-keywords; }
     html.story-live *, html.story-live *::before, html.story-live *::after { transition: \${transition} !important; }
@@ -972,7 +1034,7 @@ function storyRuntime(steps) {
             const word = document.createElement("span");
             word.style.display = "inline-block";
             word.style.whiteSpace = "nowrap";
-            [...part].forEach((char) => {
+            letterPieces(part).forEach((char) => {
               const span = document.createElement("span");
               span.className = "ch";
               span.style.setProperty("--ci", index++);
@@ -1165,7 +1227,8 @@ function storyRuntime(steps) {
 `;
 }
 
-const STORY_TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp4': 'video/mp4' };
+// Chrome refuses a module script or a JSON module that arrives as application/octet-stream.
+const STORY_TYPES = { '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp4': 'video/mp4' };
 function storyResponder(root, stage) {
   return (request, response) => {
     let reqPath;
@@ -1184,8 +1247,9 @@ async function cmdStory(args) {
   const wide = args.includes('--wide');
   const play = args.includes('--play');
   if (!input || (!out && !play)) throw new Error(usage);
-  const ffmpeg = play ? null : ffmpegPath();
   const file = path.resolve(input);
+  if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error(`no story file at ${file}`);
+  const ffmpeg = play ? null : ffmpegPath();
   const root = path.dirname(file);
   const { steps, frame: frameBox, warnings } = parseStory(fs.readFileSync(file, 'utf8'));
   warnings.forEach((text) => console.warn(`warning: ${text}`));
@@ -1200,8 +1264,7 @@ async function cmdStory(args) {
 
   const FPS = 60;
   const LENGTH = 10;
-  const frames = path.join(root, '.story-frames');
-  if (!play) { fs.rmSync(frames, { recursive: true, force: true }); fs.mkdirSync(frames, { recursive: true }); }
+  let frames; // a folder of this render alone, inside the project, so two renders do not delete each other's frames
 
   const { chromium } = browserKit();
   const browser = await chromium.launch({ ...chromeOptions(), headless: !play });
@@ -1265,6 +1328,7 @@ async function cmdStory(args) {
         await sleep(begin + total * 1000 - Date.now());
       }
     } else {
+      frames = fs.mkdtempSync(path.join(root, '.story-frames-'));
       let next = 0;
       for (let index = 0; index <= Math.round(total * FPS); index++) {
         const now = index / FPS;
@@ -1274,7 +1338,7 @@ async function cmdStory(args) {
       }
     }
   } catch (error) {
-    if (!play) { fs.rmSync(frames, { recursive: true, force: true }); throw error; }
+    if (!play) { if (frames) fs.rmSync(frames, { recursive: true, force: true }); throw error; }
     if (browser.isConnected()) console.error(error);
   } finally {
     await browser.close().catch(() => {});
@@ -1282,7 +1346,8 @@ async function cmdStory(args) {
   }
   if (play) return 'stopped';
   try {
-    execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames, 'f-%05d.jpg'), '-vf', `scale=${L.FRAME.width * 2}:${L.FRAME.height * 2}:flags=lanczos`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'slow', '-movflags', '+faststart', path.resolve(out)]);
+    fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+    execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames.replaceAll('%', '%%'), 'f-%05d.jpg'), '-vf', `scale=${L.FRAME.width * 2}:${L.FRAME.height * 2}:flags=lanczos`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'slow', '-movflags', '+faststart', path.resolve(out)]);
   } finally {
     fs.rmSync(frames, { recursive: true, force: true });
   }
@@ -1406,6 +1471,23 @@ function selfTest() {
     assert.equal(storyKind('Spacing'), 'spacing'); assert.equal(storyKind('Details'), 'details'); assert.equal(storyKind('Color'), null);
     near(storyLayout({ x: 0, y: 0, width: 960 }, false).scale, (1080 - 72) / 960, 1e-9, 'story scale');
     assert.match(storyStage(storyLayout({ x: 0, y: 0, width: 960 }, false), 'story.html', false, 0.75), /unslop by @heydamir/, 'the video keeps its credit');
+    // story: a ">" inside a meta value, words split per grapheme (the page gets the same function), Arabic whole
+    assert.deepEqual(parseStory(story('<meta name="unslop-steps" content="Before > After, Color">')).steps, ['Before > After', 'Color']);
+    assert.equal(letterPieces('cafe\u0301').length, 4, 'a loose accent stays on its letter');
+    assert.deepEqual(letterPieces('a\u{1F44D}\u{1F3FD}\u{1F1F3}\u{1F1F1}'), ['a', '\u{1F44D}\u{1F3FD}', '\u{1F1F3}\u{1F1F1}'], 'an emoji and a flag stay whole');
+    assert.deepEqual(letterPieces('\u0645\u0631\u062D\u0628\u0627'), ['\u0645\u0631\u062D\u0628\u0627'], 'an Arabic word moves as one');
+    assert.match(storyRuntime(['Color']), /const letterPieces = function letterPieces\(word\)/);
+    // snapshot: url() forms, and the guard on which style sheets are read from disk
+    assert.deepEqual(cssUrls(`a{b:url(x.png)}c{d:URL( "i (1).svg#a" )}e{f:url('it"s.png')}g{h:url("q\\"q.png")}`).map((found) => found[1]), ['x.png', 'i (1).svg#a', 'it"s.png', 'q"q.png']);
+    const pages = path.join(dir, 'pages');
+    fs.mkdirSync(path.join(pages, 'css'), { recursive: true });
+    fs.writeFileSync(path.join(pages, 'css', 'a.css'), '\uFEFF.a{}');
+    fs.writeFileSync(path.join(pages, 'notes.txt'), 'x');
+    fs.writeFileSync(path.join(dir, 'outside.css'), '.o{}');
+    const at = (...parts) => pathToFileURL(path.join(...parts)).href;
+    const wanted = [`${at(pages, 'css', 'a.css')}?v=1`, at(dir, 'outside.css'), `${at(pages)}/..%2Foutside.css`, at(pages, 'notes.txt'), at(pages, 'gone.css'), 'https://example.com/a.css'];
+    assert.deepEqual(readLocalSheets(at(pages, 'index.html'), wanted), { [wanted[0]]: '.a{}' }, 'only a .css file in the folder of the page or below');
+    assert.deepEqual(readLocalSheets('http://127.0.0.1/index.html', wanted), {}, 'a served page reads nothing from disk');
     // story server: path guard (siblings, escapes, the root itself, symlinks where the OS allows them)
     const site = path.join(dir, 'site');
     fs.mkdirSync(path.join(site, 'sub'), { recursive: true });
@@ -1426,6 +1508,7 @@ function selfTest() {
       assert.doesNotThrow(() => assert.equal(ask(url).status, status, why), `${why}: the story server must answer, not stop`);
     }
     assert.deepEqual([ask('/__story/asset.txt'), ask('/__stage.html')], [{ status: 200, body: 'a' }, { status: 200, body: 'STAGE' }]);
+    assert.deepEqual([STORY_TYPES['.mjs'], STORY_TYPES['.json']], ['text/javascript', 'application/json']);
     let linked = false;
     try { fs.symlinkSync(path.join(dir, 'site-private', 'secret.txt'), path.join(site, 'link-out')); linked = true; } catch { /* Windows without symlink rights */ }
     if (linked) assert.equal(resolveStoryFile(site, '/__story/link-out'), null, 'symlink out');

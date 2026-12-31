@@ -22,12 +22,12 @@ geometry audit, and again only if the first review found a structural problem.
    project's own gitignored `.state/` folder (never `%TEMP%`; root `CLAUDE.md` § Windows dev-machine hygiene): desktop (1280 or
    1440) and `390x844x3,mobile,touch`, both colour modes when the app has them. Desktop apps: the screenshots
    the user supplied.
-2. A reference, if there is one: the "before" shots (improve and polish), `branding/vdwolde/screens/<slug>-dark.png`
+2. A reference, if there is one: the "before" shots (improve and polish), `branding/vdwolde/components/<section>-dark.png`
    and `-light.png` (a vdWolde project), or the user's reference screenshot. Same scale as the new ones.
 3. The Design Read line and, if it exists, `branding/DESIGN.md`. **Nothing else**: not your plan, not why you did
    it, not the audit report.
 4. The sign list as vocabulary, not as findings: [unslop/signs.md](unslop/signs.md), and in a vdWolde project
-   [unslop/conflicts.md](unslop/conflicts.md) so the brand's own backlight, mark and signal are not sent back.
+   [unslop/conflicts.md](unslop/conflicts.md) so the brand's own energy light, Rim Light, energy fill, mark and signal are not sent back.
 
 ## The brief
 
@@ -85,6 +85,8 @@ line, DESIGN.md), the scope lock (read only; change nothing), the output contrac
 - Treat each line as a candidate, like the audit's. Look at the image it points at before you act.
 - Sign findings (an ID from signs.md) are fixed in the pass order of [unslop/passes.md](unslop/passes.md) and
   [craft-checks.md](craft-checks.md) § 7, never one by one in the order they came back.
+- **One change per look.** Change one thing, retake the same screen, put old and new side by side, and keep the change only when it is
+  clearly better. If two tries at the same setting do not help, that setting is not the cause: change another one.
 - Fix the largest first. A structural finding (the eye lands on the wrong thing, the screen could be any
   product) outranks any spacing fix and may change the plan, not only the CSS.
 - A line you think is intentional is not settled: look at the picture again. If it still looks right, say so

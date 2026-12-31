@@ -11,7 +11,7 @@
   uneven-inset lopsided touching near-tangent tight-control unit-wrapped stack-gap fat-row loose-list
   text-wrap tabular-nums mixed-icons emoji-icon clipped-glyph onion-skin translucent-icon tight-mark
   squeezed gap-collapse double-corner overlay-room unnamed-control label-wrap mixed-controls crowded-head
-  card-soup nested-card.
+  card-soup nested-card broken-image viewport-edge covered-text.
   A key from this list that is missing means a check regressed. ui-audit-good.html must report none.
 -->
 <style>
@@ -99,6 +99,12 @@
 </div></section>
 
 <section id="nested-card"><div class="card" style="padding:16px"><div style="border:1px solid #bbb;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.15);padding:12px;background:#fff">Card in a card</div></div></section>
+
+<section id="broken-image"><img src="no-such-picture.png" alt="Monthly chart" width="160" height="90"></section>
+
+<section id="viewport-edge"><p style="margin:0 0 0 -20px;width:320px">This paragraph of running text starts four pixels from the left edge of the screen.</p></section>
+
+<section id="covered-text"><div style="position:relative;width:320px"><p style="margin:0">The total for this month is shown below.</p><span style="position:absolute;left:40px;top:0;width:160px;height:21px;background:#fc3;pointer-events:none"></span></div></section>
 
 <div id="overlay-room" role="dialog" style="position:fixed;left:6px;top:200px;width:200px;height:80px;background:#fff;border:1px solid #888;padding:12px">Dialog near the edge</div>
 

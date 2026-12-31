@@ -1,4 +1,4 @@
-<!-- Bold Agency WPF parts that do not depend on the mode: type, square corners, motion, buttons, focus, scroll bar, the window. Brand Guide v1.2.
+<!-- Bold Agency WPF parts that do not depend on the mode: type, square corners, motion, buttons, focus, scroll bar, the window. Brand Guide v1.3.
      Fonts: copy branding\bold-agency\fonts\*\static\*.ttf into the project as <Resource Include="Assets\Fonts\*.ttf" /> (WPF cannot read
      variable fonts). Family names "Plus Jakarta Sans" and "Inter". The code font is used only when it is installed.
      Merge order in App.xaml: Brand.<Mode>.xaml, then this file. -->
@@ -34,6 +34,11 @@
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Brand.IonUi" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#5B3FF0" Offset="0"/><GradientStop Color="#4C48EC" Offset="0.17"/><GradientStop Color="#3A4FE7" Offset="0.33"/><GradientStop Color="#2456E0" Offset="0.5"/><GradientStop Color="#0067C7" Offset="0.67"/><GradientStop Color="#0071AB" Offset="0.83"/><GradientStop Color="#0E7490" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- The Ion button under the pointer (brand.json › energy.states, Primary Button): the same in both modes. -->
+    <LinearGradientBrush x:Key="Brand.Energy.ButtonHover" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#6748F4" Offset="0"/><GradientStop Color="#2B66E6" Offset="0.6"/><GradientStop Color="#0D7F9E" Offset="1"/>
     </LinearGradientBrush>
 
     <!-- The label on Ion. A brush with a key, so that a Windows contrast theme can replace it. -->
@@ -89,28 +94,36 @@
     </Style>
 
     <!-- Buttons: Primary (one per view) and Secondary. Sizes 54 / 44 / 36; 44 is the default. A 36 px button keeps a 44 px hit area. -->
-    <!-- States: a layer that fades in over 120 ms, never a new size. Ion gets darker (a lighter Ion drops the white label under
-         4.5:1). A neutral button fills with Raised and takes the text colour as edge; pressed fills with the edge colour. -->
+    <!-- States: a layer that fades in over 120 ms, never a new size. Under the pointer Ion takes the brighter fill and casts a
+         soft glow below, with no edge (guide: energy.states, Primary Button; the white label keeps 4.5:1); pressed is darker,
+         without the glow. A neutral button fills with Raised and takes the text colour as edge; pressed fills with the edge
+         colour. -->
     <ControlTemplate x:Key="Brand.Template.PrimaryButton" TargetType="ButtonBase">
         <Grid SnapsToDevicePixels="True">
+            <!-- The glow sits behind the face, so the label never blurs. -->
+            <Border x:Name="Glow" Opacity="0" Margin="10,20,10,0" Background="{DynamicResource Brand.Energy.ButtonShadow}" IsHitTestVisible="False">
+                <Border.Effect><BlurEffect Radius="26"/></Border.Effect>
+            </Border>
             <Border x:Name="Face" Background="{TemplateBinding Background}"/>
-            <Border x:Name="HoverLayer" Opacity="0" Background="#1A000000"/>
-            <Border x:Name="PressedLayer" Opacity="0" Background="#1F000000"/>
+            <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Brand.Energy.ButtonHover}"/>
+            <Border x:Name="PressedLayer" Opacity="0" Background="#33000000"/>
             <Border x:Name="Edge" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
             </Border>
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
-                <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/><DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationFast}"/><DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Glow" Property="Visibility" Value="Collapsed"/>
                 <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
                 <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="PressedLayer" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="Face" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="Glow" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="HoverLayer" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="PressedLayer" Property="Visibility" Value="Collapsed"/>
                 <Setter TargetName="Edge" Property="Background" Value="{DynamicResource Brand.Raised}"/>
@@ -179,6 +192,242 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <!-- Energy on Demand (brand.json › energy): the Ion light marks a state and is off at rest. One Lit or Live element per
+         view; selected counts per group. Never a family colour.
+         Brand.Card       a card. Tag: Featured, Working or Ready (also Selected); no Tag = rest.
+         Brand.Card.Tile  a card you can click (Button, ToggleButton, RadioButton): Hover, focus corners, and Selected while
+                          IsChecked or Tag="Selected".
+         Brand.NewDot     the dot of something not seen (a Control); show it only then, with a word beside it.
+         Tag takes a string or a property whose value has that name. Without Windows animations
+         (SystemParameters.ClientAreaAnimation) nothing lifts, draws, turns or pings. -->
+
+    <!-- Lit comes on in 300 ms and then stands still. -->
+    <Style x:Key="Brand.LitIn" TargetType="FrameworkElement">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True">
+                <DataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Brand.DurationSlow}"/></Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- One corner of Selected: 2 px of the Ion gradient, arms of 12 px. They draw in once, in 300 ms. -->
+    <Style x:Key="Brand.Corner" TargetType="Border">
+        <Setter Property="Width" Value="12"/><Setter Property="Height" Value="12"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brand.Energy}"/>
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True"/>
+                    <Condition Binding="{Binding Path=(SystemParameters.ClientAreaAnimation)}" Value="True"/>
+                </MultiDataTrigger.Conditions>
+                <MultiDataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Width">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="2"/><SplineDoubleKeyFrame KeyTime="0:0:0.3" Value="12" KeySpline="{StaticResource Brand.EaseEnter}"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Height">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="2"/><SplineDoubleKeyFrame KeyTime="0:0:0.3" Value="12" KeySpline="{StaticResource Brand.EaseEnter}"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiDataTrigger.EnterActions>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Every light is a layer of its own, behind or over the content: no effect sits on a parent of text. -->
+    <ControlTemplate x:Key="Brand.Template.Card" TargetType="ContentControl">
+        <!-- This grid keeps its place while the card lifts, so the pointer cannot lose the card. -->
+        <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <!-- Featured: Ion light underneath. -->
+            <Grid x:Name="Under" Visibility="Collapsed" IsHitTestVisible="False" Style="{StaticResource Brand.LitIn}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="92*"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
+                <Rectangle Grid.Column="1" Height="28" VerticalAlignment="Bottom" Margin="0,0,0,-16" Fill="{DynamicResource Brand.Energy.Glow}">
+                    <Rectangle.Effect><BlurEffect Radius="32"/></Rectangle.Effect>
+                </Rectangle>
+            </Grid>
+            <Grid>
+                <Grid.RenderTransform><TranslateTransform x:Name="Lift"/></Grid.RenderTransform>
+                <Border x:Name="HintShadow" Opacity="0" Margin="16,30,16,2" Background="{DynamicResource Brand.Energy.HintShadow}" IsHitTestVisible="False">
+                    <Border.Effect><BlurEffect Radius="30"/></Border.Effect>
+                </Border>
+                <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+                <Border x:Name="HintFill" Opacity="0" Background="{DynamicResource Brand.Raised}"/>
+                <!-- Ready: the lower edge holds the light, with a soft inner glow. -->
+                <Grid x:Name="Ready" Opacity="0" IsHitTestVisible="False">
+                    <Rectangle Height="52" VerticalAlignment="Bottom" Fill="{DynamicResource Brand.Energy.ReadyGlow}">
+                        <Rectangle.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="Transparent" Offset="0"/><GradientStop Color="Black" Offset="1"/></LinearGradientBrush>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                    <Rectangle Height="2" VerticalAlignment="Bottom" Fill="{DynamicResource Brand.Energy}"/>
+                </Grid>
+                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                <Border x:Name="HintEdge" Opacity="0" BorderThickness="1" BorderBrush="{DynamicResource Brand.Energy.HintEdge}" IsHitTestVisible="False"/>
+                <Border x:Name="LitEdge" Visibility="Collapsed" BorderThickness="1" BorderBrush="{DynamicResource Brand.Energy}" IsHitTestVisible="False" Style="{StaticResource Brand.LitIn}"/>
+                <!-- Working: a still ring, and over it the same ring with a glint that turns. WPF has no conic gradient: a
+                     linear one that turns in the box of the card gives the same run of colours. -->
+                <Grid x:Name="Live" Visibility="Collapsed" Margin="-1" IsHitTestVisible="False">
+                    <Border BorderThickness="2" BorderBrush="{DynamicResource Brand.Energy}"/>
+                    <Border x:Name="TurnRing" BorderThickness="2" Visibility="Collapsed">
+                        <Border.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                <LinearGradientBrush.RelativeTransform><RotateTransform x:Name="Turn" CenterX="0.5" CenterY="0.5" Angle="90"/></LinearGradientBrush.RelativeTransform>
+                                <GradientStop Color="{DynamicResource Brand.Energy.Violet.Color}" Offset="0"/>
+                                <GradientStop Color="{DynamicResource Brand.Energy.Blue.Color}" Offset="0.25"/>
+                                <GradientStop Color="{DynamicResource Brand.Energy.Cyan.Color}" Offset="0.75"/>
+                                <GradientStop Color="{DynamicResource Brand.Energy.Glint.Color}" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.BorderBrush>
+                    </Border>
+                </Grid>
+                <!-- Selected: two corners outside the card, touching its edge. -->
+                <Grid x:Name="Corners" Visibility="Collapsed" Margin="-2" IsHitTestVisible="False">
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" BorderThickness="0,2,2,0" Style="{StaticResource Brand.Corner}"/>
+                    <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" BorderThickness="2,0,0,2" Style="{StaticResource Brand.Corner}"/>
+                </Grid>
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <!-- Hover: only a card you can focus, so only one you can click. 120 ms in, 200 ms out. -->
+            <MultiTrigger>
+                <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="Focusable" Value="True"/></MultiTrigger.Conditions>
+                <MultiTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="HintFill" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/>
+                            <DoubleAnimation Storyboard.TargetName="HintEdge" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/>
+                            <DoubleAnimation Storyboard.TargetName="HintShadow" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Brand.DurationFast}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.EnterActions>
+                <MultiTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="HintFill" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationBase}"/>
+                            <DoubleAnimation Storyboard.TargetName="HintEdge" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationBase}"/>
+                            <DoubleAnimation Storyboard.TargetName="HintShadow" Storyboard.TargetProperty="Opacity" Duration="{StaticResource Brand.DurationBase}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.ExitActions>
+            </MultiTrigger>
+            <!-- The focus corners keep their place, so a card with keyboard focus does not lift. -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                    <Condition Binding="{Binding Focusable, RelativeSource={RelativeSource Self}}" Value="True"/>
+                    <Condition Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource Self}}" Value="False"/>
+                    <Condition Binding="{Binding Path=(SystemParameters.ClientAreaAnimation)}" Value="True"/>
+                </MultiDataTrigger.Conditions>
+                <MultiDataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-3" Duration="{StaticResource Brand.DurationFast}"/></Storyboard></BeginStoryboard></MultiDataTrigger.EnterActions>
+                <MultiDataTrigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" Duration="{StaticResource Brand.DurationBase}"/></Storyboard></BeginStoryboard></MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True"><Setter TargetName="Corners" Property="Visibility" Value="Visible"/></Trigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Selected"><Setter TargetName="Corners" Property="Visibility" Value="Visible"/></DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Featured">
+                <Setter TargetName="Under" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="LitEdge" Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Working">
+                <Setter TargetName="Live" Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+            <!-- One turn in 3.6 s. With Windows animations off the turning layer stays away: the still ring is lit all round. -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Working"/>
+                    <Condition Binding="{Binding Path=(SystemParameters.ClientAreaAnimation)}" Value="True"/>
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="TurnRing" Property="Visibility" Value="Visible"/>
+                <MultiDataTrigger.EnterActions>
+                    <BeginStoryboard x:Name="Turning">
+                        <Storyboard Timeline.DesiredFrameRate="30">
+                            <DoubleAnimation Storyboard.TargetName="Turn" Storyboard.TargetProperty="Angle" From="90" To="450" Duration="0:0:3.6" RepeatBehavior="Forever"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiDataTrigger.EnterActions>
+                <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="Turning"/></MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+            <!-- Ready: in over 300 ms, holds 4 s, fades out in 600 ms. The app need not clear the Tag. -->
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Ready">
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard x:Name="Holding">
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Ready" Storyboard.TargetProperty="Opacity">
+                                <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
+                                <LinearDoubleKeyFrame KeyTime="0:0:0.3" Value="1"/>
+                                <LinearDoubleKeyFrame KeyTime="0:0:4.3" Value="1"/>
+                                <SplineDoubleKeyFrame KeyTime="0:0:4.9" Value="0" KeySpline="{StaticResource Brand.EaseLeave}"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="Holding"/></DataTrigger.ExitActions>
+            </DataTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Face" Property="Background" Value="{DynamicResource Brand.Raised}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Brand.TextSubtle}"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style x:Key="Brand.Card" TargetType="ContentControl">
+        <Setter Property="Background" Value="{DynamicResource Brand.Surface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brand.Edge}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brand.Text}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Brand.FontBody}"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="24"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template" Value="{StaticResource Brand.Template.Card}"/>
+    </Style>
+    <Style x:Key="Brand.Card.Tile" TargetType="ButtonBase" BasedOn="{StaticResource Brand.Card}">
+        <Setter Property="Focusable" Value="True"/><Setter Property="IsTabStop" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Brand.FocusVisual}"/>
+    </Style>
+
+    <!-- New and unread: an 8 px dot in Ion and a soft ring, one every 2.4 s, three at most; then only the dot. -->
+    <Style x:Key="Brand.Ring" TargetType="Ellipse">
+        <Setter Property="Opacity" Value="0"/>
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True"/>
+                    <Condition Binding="{Binding Path=(SystemParameters.ClientAreaAnimation)}" Value="True"/>
+                </MultiDataTrigger.Conditions>
+                <MultiDataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard Duration="0:0:2.4" RepeatBehavior="3x" FillBehavior="Stop">
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0.6"/><SplineDoubleKeyFrame KeyTime="0:0:1.92" Value="1.6" KeySpline="0,0,0.58,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0.6"/><SplineDoubleKeyFrame KeyTime="0:0:1.92" Value="1.6" KeySpline="0,0,0.58,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0.9"/><SplineDoubleKeyFrame KeyTime="0:0:1.92" Value="0" KeySpline="0,0,0.58,1"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiDataTrigger.EnterActions>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Brand.NewDot" TargetType="Control">
+        <Setter Property="Width" Value="8"/><Setter Property="Height" Value="8"/>
+        <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Grid>
+                        <Ellipse Margin="-5" Stroke="{DynamicResource Brand.Energy.NewRing}" StrokeThickness="1.5" RenderTransformOrigin="0.5,0.5" Style="{StaticResource Brand.Ring}">
+                            <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse Fill="{DynamicResource Brand.Energy}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Window: the guide has no title bar of its own, so Windows draws it (dark or light: AppTheme in the template). -->
     <Style x:Key="Brand.Window" TargetType="Window">
         <Setter Property="Background" Value="{DynamicResource Brand.Ground}"/>

@@ -1,4 +1,4 @@
-/* Bold Agency on Tailwind v4 + shadcn/ui on Base UI. Brand Guide v1.2.
+/* Bold Agency on Tailwind v4 + shadcn/ui on Base UI. Brand Guide v1.3.
  * Load after the preset stylesheet and after bold-agency.css: the tokens of the preset are mapped onto the guide's tokens (tokens.css). */
 
 :root,
@@ -43,7 +43,8 @@ body { --muted: var(--raised); }
 /* Ion UI is a fill, not a text colour: coloured text uses the label colour, which passes on both grounds. */
 .text-primary, .hover\:text-primary:hover { color: var(--label); }
 
-[data-slot="button"] { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.005em; }
+[data-slot="button"] { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.005em; transition-duration: var(--duration-fast); }
+[data-slot="button"]:active { translate: none; } /* pressed gets darker; a button does not move */
 /* At least 44 px high; the xs and sm sizes stay compact for dense rows. */
 [data-slot="button"]:not(.h-6, .h-8, .size-6, .size-8), [data-slot="input"] { min-height: var(--control-md); }
 [data-slot="button"].h-10 { height: 54px; padding-inline: 30px; }
@@ -53,21 +54,22 @@ body { --muted: var(--raised); }
 [data-slot="button"].size-8 { width: 36px; }
 [data-slot="button"]:is(.h-8, .size-8):not(:focus-visible)::after { content: ""; position: absolute; inset: -5px; }
 /* The default variant is the main action: Ion UI. Use it once per view. */
-[data-slot="button"].bg-primary { background-image: var(--ion-ui); }
+[data-slot="button"].bg-primary { background-image: var(--ion-ui); background-origin: border-box; background-clip: border-box; } /* no edge, at rest or under the pointer */
 [data-slot="button"]:focus-visible { border-color: transparent; }
 /* The outline button has the control edge of the guide (3:1 or more); --border is the hairline of a surface. */
 [data-slot="button"].border-border, [data-slot="button"].border-border:focus-visible { border-color: var(--control); }
 /* States. Ion gets darker. A neutral button fills with Raised, which alone is 1.03:1 on the light ground, so its edge
- * changes too; pressed fills with the edge colour. Disabled is neutral instead of faded; a link has no box. */
+ * changes too; pressed fills with the edge colour. Disabled is neutral instead of faded; a link has no box. Its rules are
+ * !important: a disabled button that keeps focus (focusableWhenDisabled) still gets the pointer, and no state may show on it. */
 @media (hover: hover) {
-  [data-slot="button"].bg-primary:hover { filter: var(--ion-hover); }
+  [data-slot="button"].bg-primary:hover { background-image: var(--energy-button-hover); box-shadow: var(--energy-button-shadow); }
   [data-slot="button"]:is(.bg-secondary, .hover\:bg-muted):hover { background-color: var(--raised); border-color: var(--control); }
   [data-slot="button"].border-border:hover { border-color: var(--text); }
 }
-[data-slot="button"].bg-primary:active { filter: var(--ion-pressed); }
+[data-slot="button"].bg-primary:active { filter: var(--ion-pressed); box-shadow: none; }
 [data-slot="button"]:is(.bg-secondary, .hover\:bg-muted):active { background-color: var(--edge); }
-[data-slot="button"]:is(:disabled, [data-disabled]) { background: var(--raised); border-color: var(--edge); color: var(--subtle); filter: none; opacity: 1; }
-[data-slot="button"].underline-offset-4:is(:disabled, [data-disabled]) { background: none; border-color: transparent; }
+[data-slot="button"]:is(:disabled, [data-disabled], [aria-disabled="true"]) { background: var(--raised) !important; border-color: var(--edge) !important; color: var(--subtle) !important; box-shadow: none !important; filter: none !important; opacity: 1 !important; cursor: not-allowed; }
+[data-slot="button"].underline-offset-4:is(:disabled, [data-disabled], [aria-disabled="true"]) { background: none !important; border-color: transparent !important; text-decoration-line: none !important; }
 [data-slot="input"] { background-color: var(--surface); border-color: var(--control); }
 [data-slot="input"]:disabled { background-color: var(--raised); border-color: var(--edge); color: var(--subtle); opacity: 1; }
 /* An error has the red 1 px edge of the guide, without the halo of the preset. */
@@ -86,5 +88,30 @@ body { --muted: var(--raised); }
 :is([data-slot$="-item"], [data-slot$="-sub-trigger"])[data-highlighted]:focus-visible::after { content: none; }
 /* Flat: a 1 px edge instead of a shadow; only overlays float. */
 [data-slot="card"] { box-shadow: 0 0 0 1px var(--edge); }
+/* The energy classes of bold-agency.css on a card: the hairline of the preset would sit outside their edge, and its
+ * clipping would cut off the light underneath, the lower line and the corners. */
+[data-slot="card"]:where(.ba-hint, .ba-featured, .ba-working) { box-shadow: none; }
+[data-slot="card"]:where(.ba-featured, .ba-ready, .ba-selected) { overflow: visible; }
+/* A card that is a link block answers the pointer (Hint), as .ba-hint does. The link is the block around it, so it takes
+ * the focus corners and stays put while the card lifts. A featured or working card keeps its own edge, and so does a card with
+ * a border-* class of yours; a card with its own bg-* class keeps that fill under the pointer. */
+:where(a[href]) > [data-slot="card"]:not(.ba-featured, .ba-working, [class*="border-"]) {
+  border: 1px solid var(--edge); border-image: linear-gradient(90deg, var(--ba-hint-1), var(--ba-hint-2), var(--ba-hint-3), var(--ba-hint-4)) 1; box-shadow: none;
+}
+@media (forced-colors: active) { :where(a[href]) > [data-slot="card"]:not(.ba-featured, .ba-working, [class*="border-"]) { border-image-source: none; } }
+:where(a[href]) > [data-slot="card"]:not(.ba-featured, .ba-working) {
+  --ba-hint-1: var(--edge); --ba-hint-2: var(--edge); --ba-hint-3: var(--edge); --ba-hint-4: var(--edge);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base), background-color var(--duration-base),
+    --ba-hint-1 var(--duration-base), --ba-hint-2 var(--duration-base), --ba-hint-3 var(--duration-base), --ba-hint-4 var(--duration-base);
+}
+@media (hover: hover) {
+  :where(a[href]:not([aria-disabled="true"], [data-disabled])):hover > [data-slot="card"]:not(.ba-featured, .ba-working) {
+    transform: translateY(var(--energy-hint-lift)); box-shadow: var(--energy-hint-shadow); transition-duration: var(--duration-fast);
+    --ba-hint-1: var(--ba-edge-1); --ba-hint-2: var(--ba-edge-2); --ba-hint-3: var(--ba-edge-3); --ba-hint-4: var(--ba-edge-4);
+  }
+  :where(a[href]:not([aria-disabled="true"], [data-disabled])):hover > [data-slot="card"].bg-card:not(.ba-featured, .ba-working) { background-color: var(--raised); }
+}
+:where(a[href]):focus-visible > [data-slot="card"]:not(.ba-featured, .ba-working) { transform: none; } /* the focus corners stay on its edge */
+@media (prefers-reduced-motion: reduce) { :where(a[href]):hover > [data-slot="card"]:not(.ba-featured, .ba-working) { transform: none; } }
 [data-slot="dialog-content"] { border: 1px solid var(--edge); box-shadow: var(--shadow-overlay); }
 h1, h2, h3, h4, [data-slot="card-title"], [data-slot="dialog-title"] { font-weight: 800; }

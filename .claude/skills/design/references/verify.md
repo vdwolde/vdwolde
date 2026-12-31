@@ -19,6 +19,9 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
 
 ## 2. The look, web (chrome-devtools)
 
+**Look first, read later.** Take the screenshots, write down what you see, and only then open the output of a tool: a list of
+findings decides where the eye goes.
+
 1. `navigate_page`, then per key screen: `emulate` viewport `390x844x3,mobile,touch`, then `resize_page`
    to 768 and 1280 wide, and to each breakpoint of the project and 1 px below it (a layout breaks at its edges);
    `take_screenshot` each. Look for overflow, clipped or wrapped-badly text,
@@ -34,6 +37,8 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
    `design-tools.mjs contrast <fg> <bg> ...`. Large text is 24px+, or 18.66px+ at weight 700+;
    it needs 3:1, everything else 4.5:1. A pair whose `bg` is `image` cannot be computed: say so and judge
    it by eye. Alpha is ignored, so composite a translucent colour first.
+   A page at rest is half the answer: hover, focus, selected, disabled and error change the colours. Put the element in that
+   state (`hover`, `press_key` Tab, an invalid submit) and probe again.
 
 7. **Reduced motion:** `emulate` with `prefersReducedMotion: reduce` (the tool takes it; pass every other
    setting in the same call, because each call replaces all emulation), reload, screenshot, and trigger one
@@ -53,8 +58,9 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
 10. **Geometry audit** ([tools/ui-audit.js](../tools/ui-audit.js)): `evaluate_script` with `sourcePath` set to the
     absolute path of `~/.claude/skills/design/tools/ui-audit.js` (build it from `%USERPROFILE%`, never a
     hard-coded user folder), once at 390, 768 and 1280 and once more in dark mode. It returns candidates
-    for about 36 defects: text jammed against a card edge, uneven padding and insets, clipped or cut text,
-    text touching a neighbour, edges 1 to 3 px out of line, title and subtitle too tight, fat and loose rows,
+    for about 39 defects: text jammed against a card or screen edge (`viewport-edge`), uneven padding and insets,
+    clipped or cut text, text that another element covers (`covered-text`), an image that did not load
+    (`broken-image`), text touching a neighbour, edges 1 to 3 px out of line, title and subtitle too tight, fat and loose rows,
     mixed icon sets, emoji icons, clipped glyphs, targets under 24 px, text under 10 px, a heading without
     `text-wrap: balance`, a control with no accessible name (`unnamed-control`), a button or nav label that wraps
     (`label-wrap`), controls of different heights in one row (`mixed-controls`), a heading closer to what precedes it
@@ -69,13 +75,21 @@ prepend `C:\Program Files\nodejs` to PATH (root `CLAUDE.md` § Windows dev-machi
     more with `emulate` `cpuThrottlingRate: 4`.
 12. **Forced colours and contrast preference:** `emulate` `forcedColors: active` (the web form of Windows High
     Contrast) and `prefersContrast: more`, one screenshot each: text, borders and focus rings stay visible and
-    no meaning is lost (an icon-only state, a colour-only badge). Reset to `auto`.
+    no meaning is lost (an icon-only state, a colour-only badge). Reset to `auto`. On a page that draws with WebGL,
+    also look once without WebGL. That snippet and the slow clock for react-spring motion are in
+    [motion-checks.md](motion-checks.md) § Before the page loads.
 13. **Wiring** (every mode that edited an existing screen): `design-tools.mjs wiring <the same paths> --against
     <project>/.state/design/wiring-before.json`, the record the playbook saved before its first edit. Exit code 2
     lists each link, field name, handler, test id, id, form action, script or file that is gone. Restore each one,
     or name it in the report with the user's agreement to drop it; never drop one silently. The scan is static:
     wiring built in plain JS (`addEventListener`, a router config) is not seen, so name that in `Not checked`.
     No record saved before the edit makes the gate `unavailable`, never `pass`.
+14. **The other engine** (a public site): every tool above drives Chrome, and every browser on an iPhone is WebKit. If the project
+    has Playwright with `webkit` installed, open each key page once at 390 px and compare it with the Chrome shot; if not, the
+    gate is `unavailable`. Look at blur and masks, `100vh` against `100dvh`, a video that must start by itself (`muted` and
+    `playsinline`), date and select fields, and a field under 16 px (the phone zooms in on it).
+15. **Uncomfortable sizes** (a public site, or a screen whose content the user types): 320 px wide, a phone on its side (844x390), the page at
+    200% zoom, and texts 40% longer with one image missing. Nothing is cut off, covered or pushed out of view.
 
 ## 3. The look, desktop (screenshot plus XAML)
 

@@ -1,9 +1,13 @@
-<!-- vdWolde signal: Orange, Dark Mode. Brand Guide v1.3. One signal per app: the primary action, the active state and the focus ring.
-     VdW.Signal = vivid (fills, rings, icons); VdW.SignalFill = fill behind labelled controls; VdW.SignalText = coloured text with 4.5:1 on this mode's surfaces.
-     VdW.OnSignal = text/icon on a signal fill (always the ink of the guide, #15171C, in both modes).
-     VdW.SignalRing = focus ring and selected edge (vivid in Dark Mode, deep in Light Mode); VdW.SignalHover / VdW.SignalPressed = the fill's states;
-     VdW.SignalSelected = the tint behind a selected item and around a focused field.
-     Edge light: a 3 px Border at the bottom edge of the window with Background={DynamicResource VdW.EdgeLightMiddle} (or Low/High). -->
+<!-- vdWolde signal: Orange, Dark Mode. Brand Guide v1.7. One signal per app: the light, the primary action, the active state and
+     the focus line. Every value and gradient here comes from brand.json: scripts/SyncBranding.ps1 -Kit writes it, so do not
+     edit it by hand (Signal.Violet.*.xaml are the pattern of all colours).
+     VdW.Signal = vivid (rings, icons); VdW.SignalFill = flat fill behind a label; VdW.SignalText = coloured text with 4.5:1 on this mode's surfaces.
+     VdW.OnSignal = text and icon on a signal fill (always the ink of the guide, in both modes).
+     VdW.SignalRing = the 2 px focus line; VdW.SignalHover / VdW.SignalPressed = the flat fill's states;
+     VdW.SignalSelected = the tint behind a selected item, VdW.SignalSelectedEdge = its 1 px edge.
+     Energy: VdW.EnergyDeep, Core, Luminous and Hot are the four tones; VdW.EnergyFill (Hover) is the fill of a primary button, the
+     switch that is on and the checked box; VdW.GlowRest, Ready and Working are the light on the lower edge of the one lit surface
+     (the VdW.Light style in BrandParts.xaml draws them); VdW.RimBefore, RimAfter and RimPeak are the hues of the Rim Light. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Color x:Key="VdW.Signal.Color">#FF7A2F</Color>
     <SolidColorBrush x:Key="VdW.Signal" Color="{StaticResource VdW.Signal.Color}"/>
@@ -13,66 +17,138 @@
     <SolidColorBrush x:Key="VdW.SignalText" Color="{StaticResource VdW.SignalText.Color}"/>
     <Color x:Key="VdW.OnSignal.Color">#15171C</Color>
     <SolidColorBrush x:Key="VdW.OnSignal" Color="{StaticResource VdW.OnSignal.Color}"/>
-    <Color x:Key="VdW.SignalRing.Color">#FF7A2F</Color>
+    <Color x:Key="VdW.SignalRing.Color">#FFB68D</Color>
     <SolidColorBrush x:Key="VdW.SignalRing" Color="{StaticResource VdW.SignalRing.Color}"/>
-    <Color x:Key="VdW.SignalHover.Color">#FF8A48</Color>
+    <Color x:Key="VdW.SignalHover.Color">#FF9D65</Color>
     <SolidColorBrush x:Key="VdW.SignalHover" Color="{StaticResource VdW.SignalHover.Color}"/>
-    <Color x:Key="VdW.SignalPressed.Color">#FF9A61</Color>
+    <Color x:Key="VdW.SignalPressed.Color">#FF7A2F</Color>
     <SolidColorBrush x:Key="VdW.SignalPressed" Color="{StaticResource VdW.SignalPressed.Color}"/>
     <Color x:Key="VdW.SignalSelected.Color">#29FF7A2F</Color>
     <SolidColorBrush x:Key="VdW.SignalSelected" Color="{StaticResource VdW.SignalSelected.Color}"/>
-    <!-- Backlight, Low glow (x0.6). Put it on the window's root surface only; never on cards, never stacked, never animated. -->
-    <DrawingBrush x:Key="VdW.BacklightLow" Stretch="Fill" Viewbox="0,0,1,1" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="RelativeToBoundingBox">
-      <DrawingBrush.Drawing>
-        <DrawingGroup>
-          <GeometryDrawing Geometry="M0,0 L1,0 L1,1 L0,1 Z"><GeometryDrawing.Brush>
-            <RadialGradientBrush Center="0.5,1.2" GradientOrigin="0.5,1.2" RadiusX="1.2" RadiusY="0.72">
-              <GradientStop Color="#34FF7A2F" Offset="0"/><GradientStop Color="#12FF7A2F" Offset="0.46"/><GradientStop Color="#00FF7A2F" Offset="0.74"/>
-            </RadialGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-          <GeometryDrawing Geometry="M0,0 L1,0 L1,1 L0,1 Z"><GeometryDrawing.Brush>
-            <RadialGradientBrush Center="0.5,1" GradientOrigin="0.5,1" RadiusX="0.46" RadiusY="0.11">
-              <GradientStop Color="#34FF7A2F" Offset="0"/><GradientStop Color="#11FF7A2F" Offset="0.55"/><GradientStop Color="#00FF7A2F" Offset="1"/>
-            </RadialGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-        </DrawingGroup>
-      </DrawingBrush.Drawing>
-    </DrawingBrush>
-    <LinearGradientBrush x:Key="VdW.EdgeLightLow" StartPoint="0,0.5" EndPoint="1,0.5">
-      <GradientStop Color="#00FF7A2F" Offset="0"/><GradientStop Color="#15FF7A2F" Offset="0.2"/><GradientStop Color="#57FF7A2F" Offset="0.4"/><GradientStop Color="#99FF7A2F" Offset="0.5"/><GradientStop Color="#57FF7A2F" Offset="0.6"/><GradientStop Color="#15FF7A2F" Offset="0.8"/><GradientStop Color="#00FF7A2F" Offset="1"/>
+    <Color x:Key="VdW.SignalSelectedEdge.Color">#FF7A2F</Color>
+    <SolidColorBrush x:Key="VdW.SignalSelectedEdge" Color="{StaticResource VdW.SignalSelectedEdge.Color}"/>
+    <!-- The energy tones: deep fades into the surface, core is the colour itself, luminous is the bloom, hot is the line. -->
+    <Color x:Key="VdW.EnergyDeep.Color">#C43F06</Color>
+    <SolidColorBrush x:Key="VdW.EnergyDeep" Color="{StaticResource VdW.EnergyDeep.Color}"/>
+    <Color x:Key="VdW.EnergyCore.Color">#FF7A2F</Color>
+    <SolidColorBrush x:Key="VdW.EnergyCore" Color="{StaticResource VdW.EnergyCore.Color}"/>
+    <Color x:Key="VdW.EnergyLuminous.Color">#FDBC91</Color>
+    <SolidColorBrush x:Key="VdW.EnergyLuminous" Color="{StaticResource VdW.EnergyLuminous.Color}"/>
+    <Color x:Key="VdW.EnergyHot.Color">#FFE6D2</Color>
+    <SolidColorBrush x:Key="VdW.EnergyHot" Color="{StaticResource VdW.EnergyHot.Color}"/>
+    <!-- Rim Light: the two neighbour hues and the bright peak (hot in Dark Mode, deep in Light Mode). -->
+    <Color x:Key="VdW.RimBefore.Color">#FE89A1</Color>
+    <Color x:Key="VdW.RimAfter.Color">#E7AF1E</Color>
+    <Color x:Key="VdW.RimPeak.Color">#FFE6D2</Color>
+    <!-- The energy fill: the signal with its light rising from the lower left; with white over it on hover. -->
+    <RadialGradientBrush x:Key="VdW.EnergyFill" Center="0.28,1.18" GradientOrigin="0.28,1.18" RadiusX="1.3" RadiusY="1.5">
+      <GradientStop Offset="0" Color="{StaticResource VdW.EnergyHot.Color}"/>
+      <GradientStop Offset="0.3" Color="{StaticResource VdW.EnergyLuminous.Color}"/>
+      <GradientStop Offset="0.74" Color="{StaticResource VdW.SignalFill.Color}"/>
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="VdW.EnergyFillHover" Center="0.28,1.18" GradientOrigin="0.28,1.18" RadiusX="1.3" RadiusY="1.5">
+      <GradientStop Offset="0" Color="#FFEDDE"/>
+      <GradientStop Offset="0.3" Color="#FECDAE"/>
+      <GradientStop Offset="0.74" Color="#FF9D65"/>
+    </RadialGradientBrush>
+    <!-- The filled part of a progress bar. -->
+    <LinearGradientBrush x:Key="VdW.EnergyProgress" StartPoint="0,0.5" EndPoint="1,0.5">
+      <GradientStop Offset="0" Color="{StaticResource VdW.EnergyDeep.Color}"/>
+      <GradientStop Offset="0.5" Color="{StaticResource VdW.EnergyCore.Color}"/>
+      <GradientStop Offset="1" Color="{StaticResource VdW.EnergyLuminous.Color}"/>
     </LinearGradientBrush>
-    <!-- Backlight, Middle glow (x1). Put it on the window's root surface only; never on cards, never stacked, never animated. -->
-    <DrawingBrush x:Key="VdW.BacklightMiddle" Stretch="Fill" Viewbox="0,0,1,1" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="RelativeToBoundingBox">
-      <DrawingBrush.Drawing>
-        <DrawingGroup>
-          <GeometryDrawing Geometry="M0,0 L1,0 L1,1 L0,1 Z"><GeometryDrawing.Brush>
-            <RadialGradientBrush Center="0.5,1.2" GradientOrigin="0.5,1.2" RadiusX="1.2" RadiusY="0.72">
-              <GradientStop Color="#57FF7A2F" Offset="0"/><GradientStop Color="#1FFF7A2F" Offset="0.46"/><GradientStop Color="#00FF7A2F" Offset="0.74"/>
-            </RadialGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-          <GeometryDrawing Geometry="M0,0 L1,0 L1,1 L0,1 Z"><GeometryDrawing.Brush>
-            <RadialGradientBrush Center="0.5,1" GradientOrigin="0.5,1" RadiusX="0.46" RadiusY="0.11">
-              <GradientStop Color="#57FF7A2F" Offset="0"/><GradientStop Color="#1CFF7A2F" Offset="0.55"/><GradientStop Color="#00FF7A2F" Offset="1"/>
-            </RadialGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-        </DrawingGroup>
-      </DrawingBrush.Drawing>
+    <!-- Glow by state (brand.json glow): a band of 112 px for the lower edge of a surface. Rest: nothing is asked. Ready: the app
+         waits for you. Working: the app is busy. -->
+    <DrawingBrush x:Key="VdW.GlowRest" Stretch="Fill" Viewbox="0,0,1,112" ViewboxUnits="Absolute">
+      <DrawingBrush.Drawing><DrawingGroup>
+        <!-- deep -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#23C43F06"/><GradientStop Offset="0.1071" Color="#18C43F06"/><GradientStop Offset="0.2143" Color="#0EC43F06"/>
+            <GradientStop Offset="0.3214" Color="#07C43F06"/><GradientStop Offset="0.4286" Color="#03C43F06"/><GradientStop Offset="0.5357" Color="#01C43F06"/>
+            <GradientStop Offset="0.6429" Color="#00C43F06"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- deep -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#3FC43F06"/><GradientStop Offset="0.0446" Color="#2BC43F06"/><GradientStop Offset="0.0893" Color="#19C43F06"/>
+            <GradientStop Offset="0.1339" Color="#0CC43F06"/><GradientStop Offset="0.1786" Color="#05C43F06"/><GradientStop Offset="0.2232" Color="#01C43F06"/>
+            <GradientStop Offset="0.2679" Color="#00C43F06"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- core -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#2EFF7A2F"/><GradientStop Offset="0.0089" Color="#20FF7A2F"/><GradientStop Offset="0.0179" Color="#13FF7A2F"/>
+            <GradientStop Offset="0.0268" Color="#0BFF7A2F"/><GradientStop Offset="0.0357" Color="#05FF7A2F"/><GradientStop Offset="0.0446" Color="#02FF7A2F"/>
+            <GradientStop Offset="0.0536" Color="#01FF7A2F"/><GradientStop Offset="0.0625" Color="#00FF7A2F"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- luminous -->
+        <GeometryDrawing Geometry="M0,111 H1 V112 H0 Z" Brush="#70FDBC91"/>
+      </DrawingGroup></DrawingBrush.Drawing>
     </DrawingBrush>
-    <LinearGradientBrush x:Key="VdW.EdgeLightMiddle" StartPoint="0,0.5" EndPoint="1,0.5">
-      <GradientStop Color="#00FF7A2F" Offset="0"/><GradientStop Color="#24FF7A2F" Offset="0.2"/><GradientStop Color="#91FF7A2F" Offset="0.4"/><GradientStop Color="#FFFF7A2F" Offset="0.5"/><GradientStop Color="#91FF7A2F" Offset="0.6"/><GradientStop Color="#24FF7A2F" Offset="0.8"/><GradientStop Color="#00FF7A2F" Offset="1"/>
-    </LinearGradientBrush>
-    <!-- Backlight, High glow (x1.7). Put it on the window's root surface only; never on cards, never stacked, never animated. -->
-    <DrawingBrush x:Key="VdW.BacklightHigh" Stretch="Fill" Viewbox="0,0,1,1" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="RelativeToBoundingBox">
-      <DrawingBrush.Drawing>
-        <DrawingGroup>
-          <GeometryDrawing Geometry="M0,0 L1,0 L1,1 L0,1 Z"><GeometryDrawing.Brush>
-            <RadialGradientBrush Center="0.5,1.2" GradientOrigin="0.5,1.2" RadiusX="1.2" RadiusY="0.72">
-              <GradientStop Color="#93FF7A2F" Offset="0"/><GradientStop Color="#34FF7A2F" Offset="0.46"/><GradientStop Color="#00FF7A2F" Offset="0.74"/>
-            </RadialGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-          <GeometryDrawing Geometry="M0,0 L1,0 L1,1 L0,1 Z"><GeometryDrawing.Brush>
-            <RadialGradientBrush Center="0.5,1" GradientOrigin="0.5,1" RadiusX="0.46" RadiusY="0.11">
-              <GradientStop Color="#93FF7A2F" Offset="0"/><GradientStop Color="#30FF7A2F" Offset="0.55"/><GradientStop Color="#00FF7A2F" Offset="1"/>
-            </RadialGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-        </DrawingGroup>
-      </DrawingBrush.Drawing>
+    <DrawingBrush x:Key="VdW.GlowReady" Stretch="Fill" Viewbox="0,0,1,112" ViewboxUnits="Absolute">
+      <DrawingBrush.Drawing><DrawingGroup>
+        <!-- core -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#0DFF7A2F"/><GradientStop Offset="0.0446" Color="#08FF7A2F"/><GradientStop Offset="0.0893" Color="#04FF7A2F"/>
+            <GradientStop Offset="0.1339" Color="#02FF7A2F"/><GradientStop Offset="0.1786" Color="#01FF7A2F"/><GradientStop Offset="0.2232" Color="#00FF7A2F"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- deep -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#36C43F06"/><GradientStop Offset="0.125" Color="#28C43F06"/><GradientStop Offset="0.25" Color="#1AC43F06"/>
+            <GradientStop Offset="0.375" Color="#0EC43F06"/><GradientStop Offset="0.5" Color="#06C43F06"/><GradientStop Offset="0.625" Color="#02C43F06"/>
+            <GradientStop Offset="0.75" Color="#01C43F06"/><GradientStop Offset="0.875" Color="#00C43F06"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- core -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#3DFF7A2F"/><GradientStop Offset="0.0536" Color="#2BFF7A2F"/><GradientStop Offset="0.1071" Color="#1AFF7A2F"/>
+            <GradientStop Offset="0.1607" Color="#0DFF7A2F"/><GradientStop Offset="0.2143" Color="#05FF7A2F"/><GradientStop Offset="0.2679" Color="#02FF7A2F"/>
+            <GradientStop Offset="0.3214" Color="#00FF7A2F"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- luminous -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#33FDBC91"/><GradientStop Offset="0.0179" Color="#1DFDBC91"/><GradientStop Offset="0.0357" Color="#0DFDBC91"/>
+            <GradientStop Offset="0.0536" Color="#04FDBC91"/><GradientStop Offset="0.0714" Color="#01FDBC91"/><GradientStop Offset="0.0893" Color="#00FDBC91"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- hot -->
+        <GeometryDrawing Geometry="M0,110.5 H1 V112 H0 Z" Brush="#6BFFE6D2"/>
+      </DrawingGroup></DrawingBrush.Drawing>
     </DrawingBrush>
-    <LinearGradientBrush x:Key="VdW.EdgeLightHigh" StartPoint="0,0.5" EndPoint="1,0.5">
-      <GradientStop Color="#00FF7A2F" Offset="0"/><GradientStop Color="#3DFF7A2F" Offset="0.2"/><GradientStop Color="#F7FF7A2F" Offset="0.4"/><GradientStop Color="#FFFF7A2F" Offset="0.5"/><GradientStop Color="#F7FF7A2F" Offset="0.6"/><GradientStop Color="#3DFF7A2F" Offset="0.8"/><GradientStop Color="#00FF7A2F" Offset="1"/>
-    </LinearGradientBrush>
+    <DrawingBrush x:Key="VdW.GlowWorking" Stretch="Fill" Viewbox="0,0,1,112" ViewboxUnits="Absolute">
+      <DrawingBrush.Drawing><DrawingGroup>
+        <!-- core -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#16FF7A2F"/><GradientStop Offset="0.0714" Color="#0EFF7A2F"/><GradientStop Offset="0.1429" Color="#07FF7A2F"/>
+            <GradientStop Offset="0.2143" Color="#03FF7A2F"/><GradientStop Offset="0.2857" Color="#01FF7A2F"/><GradientStop Offset="0.3571" Color="#00FF7A2F"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- deep -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#4BC43F06"/><GradientStop Offset="0.1696" Color="#38C43F06"/><GradientStop Offset="0.3393" Color="#24C43F06"/>
+            <GradientStop Offset="0.5089" Color="#13C43F06"/><GradientStop Offset="0.6786" Color="#08C43F06"/><GradientStop Offset="0.8482" Color="#03C43F06"/>
+            <GradientStop Offset="1" Color="#00C43F06"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- core -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#55FF7A2F"/><GradientStop Offset="0.0714" Color="#3EFF7A2F"/><GradientStop Offset="0.1429" Color="#26FF7A2F"/>
+            <GradientStop Offset="0.2143" Color="#13FF7A2F"/><GradientStop Offset="0.2857" Color="#07FF7A2F"/><GradientStop Offset="0.3571" Color="#02FF7A2F"/>
+            <GradientStop Offset="0.4286" Color="#01FF7A2F"/><GradientStop Offset="0.5" Color="#00FF7A2F"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- luminous -->
+        <GeometryDrawing Geometry="M0,0 H1 V112 H0 Z"><GeometryDrawing.Brush>
+          <LinearGradientBrush MappingMode="Absolute" StartPoint="0,112" EndPoint="0,0">
+            <GradientStop Offset="0" Color="#57FDBC91"/><GradientStop Offset="0.0179" Color="#42FDBC91"/><GradientStop Offset="0.0357" Color="#2EFDBC91"/>
+            <GradientStop Offset="0.0536" Color="#1CFDBC91"/><GradientStop Offset="0.0714" Color="#0FFDBC91"/><GradientStop Offset="0.0893" Color="#07FDBC91"/>
+            <GradientStop Offset="0.1071" Color="#03FDBC91"/><GradientStop Offset="0.125" Color="#01FDBC91"/><GradientStop Offset="0.1429" Color="#00FDBC91"/>
+          </LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <!-- hot -->
+        <GeometryDrawing Geometry="M0,110 H1 V112 H0 Z" Brush="#9EFFE6D2"/>
+      </DrawingGroup></DrawingBrush.Drawing>
+    </DrawingBrush>
 </ResourceDictionary>

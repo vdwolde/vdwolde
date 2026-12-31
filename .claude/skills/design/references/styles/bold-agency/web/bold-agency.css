@@ -1,4 +1,4 @@
-/* Bold Agency, web recipe. Brand Guide v1.2.
+/* Bold Agency, web recipe. Brand Guide v1.3.
  * Load order: fonts/<family>/<family>.css and tokens/tokens.css (both from branding/bold-agency/), then this file.
  * tokens.css follows the system (Dark Mode is the default); data-theme="light" or "dark" on <html> overrides it.
  * Rules this file cannot enforce: Ion only on the one main action, one frame per view, status always an icon plus a word.
@@ -22,6 +22,11 @@
   --danger: var(--status-danger);
   --info: var(--status-info);
   --signal-text: var(--label);
+  /* The stops of the Hint edge: brand.json › energy.colour at edge_strength 0.75. Apart, so that they can fade. */
+  --ba-edge-1: color-mix(in srgb, light-dark(#6A4CF5, #8B6CFF) 75%, var(--raised));
+  --ba-edge-2: color-mix(in srgb, light-dark(#4F5BEF, #7179FF) 75%, var(--raised));
+  --ba-edge-3: color-mix(in srgb, light-dark(#2B6FE0, #3D8BFF) 75%, var(--raised));
+  --ba-edge-4: color-mix(in srgb, light-dark(#0E95B0, #2FD3EA) 75%, var(--raised));
 }
 [data-theme=light] { color-scheme: light; }
 [data-theme=dark] { color-scheme: dark; }
@@ -50,12 +55,12 @@
 .ba-glow { background: var(--bg-glow); }
 .ba-surface { background: var(--bg-surface); border: 1px solid var(--edge); }
 
-/* The one main action: Ion UI with a white label. Hover and pressed are darker: a lighter Ion drops the label under 4.5:1.
-   Disabled is neutral, never faded. */
-.ba-primary { background: var(--ion-ui) border-box; color: var(--on-ion-ui); border: 1px solid transparent; font-family: var(--font-display); font-weight: 600; transition: filter var(--duration-fast); }
-@media (hover: hover) { .ba-primary:hover { filter: var(--ion-hover); } }
-.ba-primary:active { filter: var(--ion-pressed); }
-.ba-primary:is(:disabled, [aria-disabled="true"]) { background: var(--raised); color: var(--subtle); border-color: var(--edge); filter: none; cursor: not-allowed; }
+/* The one main action: Ion UI with a white label. Hover takes the brighter fill of the guide (the label keeps 4.5:1) and a
+   glow below, with no edge; pressed is darker. Disabled is neutral, never faded. */
+.ba-primary { background: var(--ion-ui) border-box; color: var(--on-ion-ui); border: 1px solid transparent; font-family: var(--font-display); font-weight: 600; transition: filter var(--duration-fast), box-shadow var(--duration-fast); }
+@media (hover: hover) { .ba-primary:hover { background: var(--energy-button-hover) border-box; box-shadow: var(--energy-button-shadow); } }
+.ba-primary:active { filter: var(--ion-pressed); box-shadow: none; }
+.ba-primary:is(:disabled, [aria-disabled="true"], [data-disabled]) { background: var(--raised); color: var(--subtle); border-color: var(--edge); box-shadow: none; filter: none; cursor: not-allowed; }
 
 /* One frame per view, flush against the element, the inside never tinted. .ba-frame = corners (FR2), .ba-frame-full = full (FR1).
    Set --frame to the thickness: a card 4px (default), a button 3px, a headline word 0.11em, an image max(6px, 1.5%). */
@@ -81,7 +86,7 @@ button.ba-frame, a.ba-frame { --frame: 3px; }
 :is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible::before,
 :is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible::after {
   content: ""; position: absolute; inset: auto; width: 8px; height: 8px; padding: 0; border: 0 solid var(--focus);
-  background: none; clip-path: none; mask: none; pointer-events: none;
+  background: none; clip-path: none; mask: none; pointer-events: none; opacity: 1; filter: none; z-index: auto;
 }
 :is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible::before { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
 :is(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible::after { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
@@ -104,3 +109,54 @@ input:is([type="checkbox"], [type="radio"], [type="range"], [type="color"], [typ
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-property: opacity !important; transition-duration: var(--duration-fast) !important; }
 }
+
+/* Energy on Demand (brand.json › energy): the Ion light is for attention states only. At rest nothing shines. Always Ion,
+   never a family colour. One Lit or Live element per view; selected counts per group. */
+/* Hint: a card, tile or link block under the pointer. The four colours of the edge are registered, so they fade in (120 ms)
+   and out (200 ms); a gradient itself cannot fade. The edge is a border-image, so the element keeps its own background. */
+@property --ba-hint-1 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --ba-hint-2 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --ba-hint-3 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --ba-hint-4 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+.ba-hint {
+  border: 1px solid var(--edge); border-image: linear-gradient(90deg, var(--ba-hint-1), var(--ba-hint-2), var(--ba-hint-3), var(--ba-hint-4)) 1;
+  --ba-hint-1: var(--edge); --ba-hint-2: var(--edge); --ba-hint-3: var(--edge); --ba-hint-4: var(--edge);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base), background-color var(--duration-base),
+    --ba-hint-1 var(--duration-base), --ba-hint-2 var(--duration-base), --ba-hint-3 var(--duration-base), --ba-hint-4 var(--duration-base);
+}
+@media (hover: hover) {
+  .ba-hint:where(:not(:disabled, [aria-disabled="true"], [data-disabled])):hover {
+    background-color: var(--raised); transform: translateY(var(--energy-hint-lift)); box-shadow: var(--energy-hint-shadow); transition-duration: var(--duration-fast);
+    --ba-hint-1: var(--ba-edge-1); --ba-hint-2: var(--ba-edge-2); --ba-hint-3: var(--ba-edge-3); --ba-hint-4: var(--ba-edge-4);
+  }
+}
+@media (forced-colors: active) { .ba-hint { border-image-source: none; } } /* a border-image keeps its own colours there; the build empties the short form */
+/* Lit, selected: the two corners in the Ion gradient of the mode, outside the element, 2 px with 12 px arms (brand.json
+   arm_px). They draw in once, in 300 ms. Use with .ba-frame. A tab keeps its underline, a chip its edge. */
+.ba-frame.ba-selected { --frame: var(--energy-selected-corner); }
+.ba-frame.ba-selected::before, .ba-frame.ba-selected::after { width: 12px; height: 12px; background: var(--energy-ion); }
+@media (prefers-reduced-motion: no-preference) { .ba-frame.ba-selected::before, .ba-frame.ba-selected::after { animation: ba-draw var(--duration-slow) var(--ease-out); } }
+@keyframes ba-draw { from { width: var(--frame); height: var(--frame); } }
+/* Lit, featured: an even Ion edge and Ion light underneath. One per view. The card's own box is cut out of the light, so the light
+   stays under any background of the card and never covers text. 4.3478% of the light is the 4% inset of the card. */
+.ba-featured { position: relative; isolation: isolate; border: var(--energy-lit-edge-width) solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--energy-ion) border-box; }
+.ba-featured::after { content: ""; position: absolute; z-index: -1; inset: auto 4% -16px 4%; height: 28px; background: var(--energy-ion); filter: blur(var(--energy-lit-glow-blur)); opacity: var(--energy-lit-glow-opacity); pointer-events: none; --out: calc(var(--energy-lit-glow-blur) * 3); --side: calc(4.3478% + var(--energy-lit-edge-width)); --foot: calc(12px + var(--energy-lit-edge-width)); clip-path: polygon(calc(var(--out) * -1) calc(var(--out) * -1), calc(var(--side) * -1) calc(var(--out) * -1), calc(var(--side) * -1) var(--foot), calc(100% + var(--side)) var(--foot), calc(100% + var(--side)) calc(var(--out) * -1), calc(100% + var(--out)) calc(var(--out) * -1), calc(100% + var(--out)) calc(100% + var(--out)), calc(var(--out) * -1) calc(100% + var(--out))); }
+/* Live, working: the Ion light runs round the edge. One per view; still with reduced motion. */
+@property --ba-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.ba-working { border: var(--energy-live-edge-width) solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, conic-gradient(from var(--ba-turn), var(--energy-live-stops)) border-box; animation: ba-turn var(--energy-live-turn) linear infinite; }
+@keyframes ba-turn { to { --ba-turn: 360deg; } }
+/* Lit, ready: the lower edge holds the light, with a soft inner glow behind the content. It fades in, holds 4 s and fades out
+   by itself (reduced motion: on and off at once); for the next result remove the class and add it again. Subtle text on a
+   ready element takes the muted colour: subtle on the strongest tint is under 4.5:1. */
+@property --ba-lit { syntax: "<number>"; inherits: false; initial-value: 1; }
+.ba-ready { position: relative; isolation: isolate; --subtle: var(--text-muted); }
+.ba-ready::before { content: ""; position: absolute; inset: auto -1px -1px -1px; height: 2px; background: var(--energy-ion); opacity: var(--ba-lit); pointer-events: none; }
+.ba-ready::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0 0; height: 52px; background: var(--energy-ion); opacity: calc(var(--ba-lit) * var(--energy-ready-glow-opacity)); mask: linear-gradient(0deg, #000, transparent); pointer-events: none; }
+.ba-ready::before, .ba-ready::after { animation: ba-lit-in var(--duration-slow) var(--ease-out), ba-lit-out var(--energy-ready-fade) var(--ease-in) calc(var(--duration-slow) + var(--energy-ready-hold)) forwards; }
+@keyframes ba-lit-in { from { --ba-lit: 0; } }
+@keyframes ba-lit-out { to { --ba-lit: 0; } }
+/* Hint, new and unread: the dot turns Ion and sends out three soft rings. */
+.ba-new { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--energy-ion); }
+.ba-new::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--label); opacity: 0; animation: ba-ping var(--energy-new-ring) ease-out 3; }
+@keyframes ba-ping { 0% { transform: scale(.6); opacity: .9; } 80%, 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ba-working, .ba-new::after { animation: none; } .ba-hint:hover { transform: none; } }

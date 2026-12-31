@@ -48,6 +48,18 @@ dependency. Every animation needs a reduced-motion path. Where a project's docs 
 | 19 | **Idempotency keys** | Anything that creates a record or takes a payment | Reads | A create/pay request with no key, or a button that stays enabled while it runs | A UUID per user action, the same `Idempotency-Key` on every retry, the button disabled while pending; the server caches the first 2xx (replay it), answers `422` for the same key with another body, never caches failures |
 | 20 | **Safe triangle** | A hover menu with submenus | Flat menus, click-to-open menus | Hover submenus that flip while the cursor travels diagonally | Floating UI `safePolygon()`, or the menu library's own |
 
+## Dialogs and alerts
+
+Not one of the twenty: these hold for every dialog, new or existing.
+
+- **When:** the task has to interrupt, or needs protected focus. Otherwise the answer stays in the page (an inline form, a panel, an Undo toast).
+- **Title:** what happens or what is asked, with the object in it ("Delete 3 invoices?"), never only "Error", "Warning" or "Are you sure?".
+- **Text:** only when it adds something the title does not say. It never explains the buttons.
+- **Buttons:** the verb of the action ("Delete invoices"), three at most, never Yes, No or OK. Cancel is the quiet one and comes
+  first; the main action is last. The platform's own order wins in a desktop app.
+- **Long content** scrolls inside; the title and the buttons stay in view.
+- **Money, privacy or deleted work:** no joke and no guessed cause. Say what happened, what is safe, and what to do now.
+
 ## Gotchas learned the hard way
 
 - **A skeleton delay is CSS, not JS**, so it cannot be skipped by a re-render and costs no timer.

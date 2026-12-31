@@ -1,4 +1,4 @@
-/* Bold Agency design tokens, version 1.2. Dark Mode is the default; Light Mode follows the system or [data-theme=light]. */
+/* Bold Agency design tokens, version 1.3. Dark Mode is the default; Light Mode follows the system or [data-theme=light]. */
 :root {
   --ground: #070B1E;
   --surface: #0E1330;
@@ -92,6 +92,24 @@
   --duration-slow: 300ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* Energy on Demand: Ion light for attention states only (brand.json › energy). Never a family colour. */
+  --energy-ion: linear-gradient(90deg,#8B6CFF,#7179FF,#3D8BFF,#2FD3EA);
+  --energy-hint-edge: linear-gradient(90deg,color-mix(in srgb,#8B6CFF 75%,var(--raised)),color-mix(in srgb,#7179FF 75%,var(--raised)),color-mix(in srgb,#3D8BFF 75%,var(--raised)),color-mix(in srgb,#2FD3EA 75%,var(--raised)));
+  --energy-hint-lift: -3px;
+  --energy-hint-shadow: 0 14px 30px -16px rgba(113,121,255,.55);
+  --energy-lit-edge-width: 1px;
+  --energy-lit-glow-opacity: .55;
+  --energy-lit-glow-blur: 16px;
+  --energy-selected-corner: 2px;
+  --energy-live-edge-width: 2px;
+  --energy-live-turn: 3.6s;
+  --energy-live-stops: #8B6CFF,#3D8BFF,#2FD3EA,#EEF1FF,#2FD3EA,#3D8BFF,#8B6CFF;
+  --energy-ready-glow-opacity: .22;
+  --energy-ready-hold: 4s;
+  --energy-ready-fade: 600ms;
+  --energy-button-hover: linear-gradient(135deg,#6748F4,#2B66E6 60%,#0D7F9E);
+  --energy-button-shadow: 0 10px 26px -10px rgba(61,139,255,.9);
+  --energy-new-ring: 2.4s;
   --glass-blur: blur(6px) saturate(170%) brightness(1.06);
   --lens-blur: blur(4px) saturate(150%) brightness(1.3);
 }
@@ -120,6 +138,13 @@
     --status-warn: #8F5F12;
     --status-danger: #B4232A;
     --status-info: #1F4FB8;
+    --energy-ion: linear-gradient(90deg,#6A4CF5,#4F5BEF,#2B6FE0,#0E95B0);
+    --energy-hint-edge: linear-gradient(90deg,color-mix(in srgb,#6A4CF5 75%,var(--raised)),color-mix(in srgb,#4F5BEF 75%,var(--raised)),color-mix(in srgb,#2B6FE0 75%,var(--raised)),color-mix(in srgb,#0E95B0 75%,var(--raised)));
+    --energy-hint-shadow: 0 14px 30px -16px rgba(91,63,240,.28);
+    --energy-lit-glow-opacity: .35;
+    --energy-live-stops: #6A4CF5,#2B6FE0,#0E95B0,#EEF1FF,#0E95B0,#2B6FE0,#6A4CF5;
+    --energy-ready-glow-opacity: .14;
+    --energy-button-shadow: 0 10px 26px -10px rgba(43,111,224,.6);
   }
 }
 [data-theme=light] {
@@ -146,4 +171,11 @@
   --status-warn: #8F5F12;
   --status-danger: #B4232A;
   --status-info: #1F4FB8;
+  --energy-ion: linear-gradient(90deg,#6A4CF5,#4F5BEF,#2B6FE0,#0E95B0);
+  --energy-hint-edge: linear-gradient(90deg,color-mix(in srgb,#6A4CF5 75%,var(--raised)),color-mix(in srgb,#4F5BEF 75%,var(--raised)),color-mix(in srgb,#2B6FE0 75%,var(--raised)),color-mix(in srgb,#0E95B0 75%,var(--raised)));
+  --energy-hint-shadow: 0 14px 30px -16px rgba(91,63,240,.28);
+  --energy-lit-glow-opacity: .35;
+  --energy-live-stops: #6A4CF5,#2B6FE0,#0E95B0,#EEF1FF,#0E95B0,#2B6FE0,#6A4CF5;
+  --energy-ready-glow-opacity: .14;
+  --energy-button-shadow: 0 10px 26px -10px rgba(43,111,224,.6);
 }

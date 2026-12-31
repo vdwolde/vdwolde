@@ -1,10 +1,10 @@
 {
   "$schema_note": "Every value in the Bold Agency Brand Guide. The guide PDF shows them; this file is the source for code and AI agents.",
   "brand": "Bold Agency",
-  "version": "1.2",
-  "date": "25-12-2026",
-  "guide": "Bold Agency Brand Guide - V1.2.pdf",
-  "guide_note": "The PDF and the live guide artifact are both version 1.2. After a later change the artifact wins.",
+  "version": "1.3",
+  "date": "30-12-2026",
+  "guide": "Bold Agency Brand Guide - V1.3.pdf",
+  "guide_note": "The PDF and the live guide artifact are both version 1.3. After a later change the artifact wins.",
   "contact": {
     "name": "Bold Agency",
     "address": "Dordtselaan 198-D, 3073 GR Rotterdam",
@@ -30,7 +30,7 @@
     {
       "no": 2,
       "title": "Ion Is the Accent",
-      "rule": "One gradient, violet to cyan, for every accent. Neutrals do the rest. A family colour only appears in its two-tone mark and on that service’s own pages."
+      "rule": "One gradient, violet to cyan, for every accent. Neutrals do the rest. A family colour only appears in its two-tone mark and in four small accents on that service’s own pages."
     },
     {
       "no": 3,
@@ -172,9 +172,10 @@
       "rule": "Ion is the only accent. Ion UI behind white labels (5.36:1 at its lightest point). Ion Light for gradient text on dark grounds."
     },
     "intensity": {
-      "whisper": "14% wash, documents and product screens",
-      "glow": "75% wash, hero, covers, social, behind the glass mark",
-      "full": "solid Ion, once per view"
+      "whisper": "Ion at 14%, a background behind long reading: documents and product screens",
+      "glow": "Ion at 75%, a background for first impressions: hero, covers, social, behind the glass mark and The Click",
+      "full": "Ion at full strength never fills a background: once per view, as one rule or one word in a large headline, and for rims, outlines and frames",
+      "where": "The guide shows Whisper and Glow in Colour › Backgrounds."
     },
     "family": [
       {
@@ -185,7 +186,10 @@
         "vivid": "#5B3FF0",
         "light": "#A090F6",
         "deep": "#4731BB",
-        "ui": "#5B3FF0"
+        "ui": "#5B3FF0",
+        "contrast_badge_white_label": 6.15,
+        "contrast_text_dark": 6.77,
+        "contrast_text_light": 8.03
       },
       {
         "code": "F2",
@@ -195,7 +199,10 @@
         "vivid": "#2F6BFF",
         "light": "#86A9FF",
         "deep": "#2553C7",
-        "ui": "#2F6AFC"
+        "ui": "#2F6AFC",
+        "contrast_badge_white_label": 4.58,
+        "contrast_text_dark": 7.91,
+        "contrast_text_light": 6.2
       },
       {
         "code": "F3",
@@ -205,7 +212,10 @@
         "vivid": "#0891B2",
         "light": "#70BFD2",
         "deep": "#06718B",
-        "ui": "#07819E"
+        "ui": "#07819E",
+        "contrast_badge_white_label": 4.52,
+        "contrast_text_dark": 8.72,
+        "contrast_text_light": 5.2
       },
       {
         "code": "F4",
@@ -215,7 +225,10 @@
         "vivid": "#C026D3",
         "light": "#DA81E5",
         "deep": "#961EA5",
-        "ui": "#C026D3"
+        "ui": "#C026D3",
+        "contrast_badge_white_label": 4.71,
+        "contrast_text_dark": 7.15,
+        "contrast_text_light": 6.44
       },
       {
         "code": "F5",
@@ -225,7 +238,10 @@
         "vivid": "#9333EA",
         "light": "#C089F3",
         "deep": "#7328B7",
-        "ui": "#9333EA"
+        "ui": "#9333EA",
+        "contrast_badge_white_label": 5.38,
+        "contrast_text_dark": 7.03,
+        "contrast_text_light": 7.17
       },
       {
         "code": "F6",
@@ -235,7 +251,10 @@
         "vivid": "#059669",
         "light": "#6EC2A8",
         "deep": "#047552",
-        "ui": "#04875E"
+        "ui": "#04875E",
+        "contrast_badge_white_label": 4.53,
+        "contrast_text_dark": 8.61,
+        "contrast_text_light": 5.3
       },
       {
         "code": "F7",
@@ -245,7 +264,10 @@
         "vivid": "#D97706",
         "light": "#E9B06F",
         "deep": "#A95D05",
-        "ui": "#B26205"
+        "ui": "#B26205",
+        "contrast_badge_white_label": 4.52,
+        "contrast_text_dark": 9.45,
+        "contrast_text_light": 4.58
       }
     ],
     "free_for_new_services": [
@@ -259,7 +281,7 @@
         "note": "use last, close to AI"
       }
     ],
-    "family_rule": "A family colour only appears in its two-tone mark and on that service's own pages, always next to Ion. Light shade for text in Dark Mode, deep shade in Light Mode, UI fill behind white labels.",
+    "family_rule": "A family colour only appears in its two-tone mark and in four small accents on that service's own pages, always next to Ion and never instead of it. Vivid for the mark panel, the UI fill for the badge behind a white label, the light shade for text in Dark Mode, the deep shade for text in Light Mode.",
     "status": [
       {
         "name": "ok",
@@ -308,7 +330,203 @@
         "surface": "#FFFFFF"
       }
     },
-    "texture": "Fine 28 px grid, two thin lines, a dot and a square. Only for judging glass, never in finished work."
+    "texture": "Fine 28 px grid, two thin lines, a dot and a square. Only for judging glass, never in finished work.",
+    "family_accents": {
+      "rule": "A service or product page is a Bold Agency page: neutrals, type, glass, square corners, the Ion button and all energy stay the house style. The family colour appears in four small places and never more.",
+      "places": [
+        {
+          "no": 1,
+          "name": "Second Panel of the Mark",
+          "use": "The two-tone mark; the name next to it stays in the house colours.",
+          "shade": "vivid"
+        },
+        {
+          "no": 2,
+          "name": "Badge and Label",
+          "use": "The product badge, in the UI fill with a white word, and the small capitals above a title, in the text shade.",
+          "shade": "ui, light or deep"
+        },
+        {
+          "no": 3,
+          "name": "Icon Tiles",
+          "use": "Feature icons on a tint of the family colour (18% in Dark Mode, 10% in Light Mode), the icon in the text shade.",
+          "shade": "vivid tint, light or deep"
+        },
+        {
+          "no": 4,
+          "name": "The Key Figure",
+          "use": "One number or one chart series that is the product's own result: a score, a rating, a count.",
+          "shade": "light or deep"
+        }
+      ],
+      "never": "Buttons, links, energy, focus, backgrounds, Glow, frames, headings and body text stay house style.",
+      "note": "Websites shares its violet with Ion UI and Site Scanner sits close to it, so their accents read almost as the house; the mark and the name tell them apart."
+    },
+    "contrast_method": "Text needs 4.5:1. Dark Mode is measured on the surface, Light Mode on white and the light ground, and the lower score counts."
+  },
+  "energy": {
+    "rule": "The Ion light switches on only when something asks for attention, and off again when it is done. At rest every page looks exactly as the guide shows it. The level follows the state of an element, never the taste of the page.",
+    "colour": {
+      "dark_mode": [
+        "#8B6CFF",
+        "#7179FF",
+        "#3D8BFF",
+        "#2FD3EA"
+      ],
+      "light_mode": [
+        "#6A4CF5",
+        "#4F5BEF",
+        "#2B6FE0",
+        "#0E95B0"
+      ],
+      "never": "A family colour. Energy is always Ion, on every service and product page."
+    },
+    "levels": [
+      {
+        "name": "Rest",
+        "light": "none",
+        "use": "Everything that is not asking for attention.",
+        "limit": "none",
+        "motion": "none"
+      },
+      {
+        "name": "Hint",
+        "light": "a whisper of Ion",
+        "use": "Answers the person: hover on a card or the Ion button, a new item.",
+        "limit": "none, it follows the pointer",
+        "motion": "120 ms in, 200 ms out"
+      },
+      {
+        "name": "Lit",
+        "light": "full Ion light, still",
+        "use": "Marks a choice or the one thing to pick: selected, featured, just finished.",
+        "limit": "one featured element per view, one selected item per group",
+        "motion": "300 ms in, then still"
+      },
+      {
+        "name": "Live",
+        "light": "Ion light that moves",
+        "use": "Shows the system is working. The only light that moves, apart from The Click.",
+        "limit": "one per view",
+        "motion": "3.6 s per turn while working"
+      }
+    ],
+    "states": [
+      {
+        "name": "Hover",
+        "level": "Hint",
+        "when": "The pointer rests on a card, tile or link.",
+        "light": "An even 1 px Ion edge at 75% fades in, the card lifts 3 px and casts a faint Ion shadow.",
+        "css": {
+          "edge_px": 1,
+          "edge_strength": 0.75,
+          "lift_px": 3,
+          "shadow_dark": "0 14px 30px -16px rgba(113,121,255,.55)",
+          "shadow_light": "0 14px 30px -16px rgba(91,63,240,.28)",
+          "in_ms": 120,
+          "out_ms": 200
+        }
+      },
+      {
+        "name": "Keyboard Focus",
+        "level": "Rest",
+        "when": "Someone moves through the page with the keyboard.",
+        "light": "None. Focus keeps the Lilac corners of Icon as a Frame (FR2, 2 px), flush against the element. Energy never changes them."
+      },
+      {
+        "name": "Selected and Active",
+        "level": "Lit",
+        "when": "The chosen card or tile in a group, or the current page.",
+        "light": "The two corners of Icon as a Frame (FR2) in the Ion gradient, 2 px, outside the element and touching its edge. A tab keeps its Ion underline, a chip its Lilac edge.",
+        "css": {
+          "corner_px": 2,
+          "arm_px": 12,
+          "draw_in_ms": 300
+        }
+      },
+      {
+        "name": "Featured",
+        "level": "Lit",
+        "when": "The one thing on a page people should pick.",
+        "light": "An even 1 px Ion edge all round, with Ion light underneath across almost the full width.",
+        "css": {
+          "edge_px": 1,
+          "glow_inset": "4%",
+          "glow_height_px": 28,
+          "glow_offset_px": 16,
+          "glow_blur_px": 16,
+          "glow_opacity_dark": 0.55,
+          "glow_opacity_light": 0.35
+        }
+      },
+      {
+        "name": "Primary Button",
+        "level": "Hint",
+        "when": "The pointer rests on the Ion button.",
+        "light": "Ion brightens and casts a soft glow below, without an edge. Pressed, it gets darker.",
+        "css": {
+          "fill": "linear-gradient(135deg,#6748F4,#2B66E6 60%,#0D7F9E)",
+          "shadow_dark": "0 10px 26px -10px rgba(61,139,255,.9)",
+          "shadow_light": "0 10px 26px -10px rgba(43,111,224,.6)",
+          "ms": 120
+        }
+      },
+      {
+        "name": "Working",
+        "level": "Live",
+        "when": "The system is busy: a scan runs, a site builds, AI writes.",
+        "light": "The Ion light runs round the edge.",
+        "css": {
+          "edge_px": 2,
+          "turn_s": 3.6,
+          "gradient": "conic-gradient(from 0deg,#8B6CFF,#3D8BFF,#2FD3EA,#EEF1FF,#2FD3EA,#3D8BFF,#8B6CFF)",
+          "reduced_motion": "still Lit"
+        }
+      },
+      {
+        "name": "Ready",
+        "level": "Lit",
+        "when": "Work has just finished and needs a look.",
+        "light": "The lower edge holds the light, with a soft inner glow in the same colours rising from it.",
+        "css": {
+          "line_px": 2,
+          "inner_glow_height_px": 52,
+          "inner_glow_opacity_dark": 0.22,
+          "inner_glow_opacity_light": 0.14,
+          "hold_s": 4,
+          "fade_ms": 600
+        }
+      },
+      {
+        "name": "New and Unread",
+        "level": "Hint",
+        "when": "Something arrived that the person has not seen.",
+        "light": "The dot turns Ion and sends out a soft ring.",
+        "css": {
+          "dot_px": 8,
+          "ring_every_s": 2.4,
+          "rings_max": 3
+        }
+      }
+    ],
+    "do": [
+      "Let the light follow the state. If nothing is happening, nothing shines.",
+      "Use Hint for the person, Lit for a choice, Live for work in progress.",
+      "Keep the Lilac focus corners. Energy never changes or replaces them.",
+      "Count selected corners as the view's one frame. Where a view already has a frame, a selected item gets the Lit edge instead.",
+      "Show Live as still Lit when someone prefers reduced motion."
+    ],
+    "dont": [
+      "Two Lit or Live elements in one view. Selected counts per group, featured per view.",
+      "Light at rest, as decoration, or on a whole section or background.",
+      "Energy on the logo, body text, icons or the glass panels of the mark.",
+      "Family colours in the light.",
+      "Energy in print, PDF or documents. It exists on screens only; every page must work at Rest alone."
+    ],
+    "reference": [
+      "components/states-dark.png",
+      "components/states-light.png"
+    ]
   },
   "typography": {
     "families": {
@@ -793,17 +1011,21 @@
       36
     ],
     "button_label": "Plus Jakarta Sans 600",
-    "primary": "Ion UI fill, white label, one per view; the button in the menu is secondary when the page has its own main action",
-    "focus": "FR2 corners, 2 px, Lilac or Violet, flush",
+    "primary": "Ion UI fill, white label, never a family colour, one per view; the button in the menu is secondary when the page has its own main action",
+    "focus": "FR2 corners, 2 px, Lilac or Violet, flush. Energy never changes them.",
     "glass_card": "55% ink or 62% white fill behind text, blur 20 px",
     "min_target_px": 44,
-    "small_button": "The 36 px button keeps its look and gets a 44 px hit area."
+    "small_button": "The 36 px button keeps its look and gets a 44 px hit area.",
+    "selected": "FR2 corners, 2 px, in the Ion gradient, outside the element. Tabs keep an Ion underline, chips a Lilac edge.",
+    "states": "Every state is shown once, in Components › States and Energy; values in energy.states.",
+    "surfaces": "Ground, surface and raised are in colour.neutrals."
   },
   "motion": {
     "durations_ms": {
       "hover_press": 120,
       "menus_toasts": 200,
-      "dialogs_pages": 300
+      "dialogs_pages": 300,
+      "hint_light": 120
     },
     "ease_out": "cubic-bezier(0.2, 0.8, 0.2, 1)",
     "ease_in": "cubic-bezier(0.4, 0, 1, 1)",
@@ -842,8 +1064,9 @@
         "logo/the-click/the-click.gif"
       ]
     },
-    "never_moves": "wordmark, backgrounds, Ion gradient",
-    "reduced_motion": "The Click shows the final mark; slides become 120 ms fades"
+    "never_moves": "wordmark, backgrounds, Ion gradient; only the Live light runs, and only while something works",
+    "reduced_motion": "The Click shows the final mark; slides become 120 ms fades; the Live light stands still",
+    "live_turn_s": 3.6
   },
   "writing": [
     {
@@ -886,7 +1109,7 @@
   "accessibility": [
     {
       "topic": "Contrast",
-      "rule": "4.5:1 for text, 3:1 for rings, strokes and icons. Every colour is tested in Colour › Contrast Levels."
+      "rule": "4.5:1 for text, 3:1 for rings, strokes and icons. Every colour in the guide carries its measured ratio."
     },
     {
       "topic": "Never Colour Alone",
@@ -894,7 +1117,7 @@
     },
     {
       "topic": "Visible Focus",
-      "rule": "The corners of Icon as a Frame, 2 px in Lilac, flush against everything you can click or type in."
+      "rule": "The corners of Icon as a Frame, 2 px in Lilac, flush against everything you can click or type in. Energy never changes them."
     },
     {
       "topic": "Keyboard",
@@ -922,7 +1145,7 @@
     }
   ],
   "files": {
-    "guide": "Bold Agency Brand Guide - V1.2.pdf",
+    "guide": "Bold Agency Brand Guide - V1.3.pdf",
     "tokens": [
       "tokens/tokens.css",
       "tokens/tokens.json"
@@ -933,7 +1156,6 @@
     "family": "family/",
     "templates": "templates/",
     "social": "social/",
-    "screens": "screens/",
     "components": "components/"
   }
 }

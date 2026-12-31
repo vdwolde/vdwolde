@@ -160,6 +160,7 @@ only screenshots). `create`, `improve` and `polish` read [unslop/signs.md](refer
 [unslop/passes.md](references/unslop/passes.md) (plus `conflicts.md` in a vdWolde project): `create` builds against the
 sign list, `improve` keeps a dial from adding a sign, `polish` audits against it and fixes in its pass order
 ([craft-checks.md](references/craft-checks.md) § 7). Each playbook skips phases that do not apply and says so in one line.
+Before you draw a product, a machine or a process as a line figure, read [line-figures.md](references/line-figures.md).
 
 **Helper:** `node ~/.claude/skills/design/tools/design-tools.mjs` (`contrast`, `oklch`, `hex`, `ramp`,
 `retint`, `inventory`, `wiring`) does the maths a model gets wrong. Use it, never an estimate. `wiring` records the

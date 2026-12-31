@@ -41,10 +41,10 @@ request failing (devtools offline, or a stopped backend).
 
 | ID | Sign | Find it | Fix | Brand |
 |---|---|---|---|---|
-| C1 | Hue-to-hue gradients (purple to blue, violet to pink) on backgrounds, cards, buttons, the active nav item | `(from\|via\|to)-(purple\|violet\|indigo\|fuchsia\|pink)-\d\|linear-gradient\(` | One neutral surface; the accent only where it means something | The one backlight on the root surface is brand, not slop (X1) |
+| C1 | Hue-to-hue gradients (purple to blue, violet to pink) on backgrounds, cards, buttons, the active nav item | `(from\|via\|to)-(purple\|violet\|indigo\|fuchsia\|pink)-\d\|linear-gradient\(` | One neutral surface; the accent only where it means something | The energy fill of a primary button and the energy light on a lower edge are brand, not slop (X1) |
 | C2 | Gradient text in headings, numbers or the logo | `bg-clip-text\|background-clip:\s*text\|text-fill-color:\s*transparent` | Solid primary text colour | |
-| C3 | Coloured glows: `shadow-[0_0_20px_…]`, drop-shadow on emoji, glowing pills | `shadow-\[0_0_\|drop-shadow\|text-shadow\|box-shadow:[^;]*\b0 0 \d+px` | Remove; depth from surface steps and hairlines | The "vdW" mark's six-colour glow is brand (X2) |
-| C4 | Radial colour washes or blurred blobs behind content | `radial-gradient\|blur-(2xl\|3xl)\|filter:\s*blur\(\d{2,}` | Remove | Except the brand backlight (X1) |
+| C3 | Coloured glows: `shadow-[0_0_20px_…]`, drop-shadow on emoji, glowing pills | `shadow-\[0_0_\|drop-shadow\|text-shadow\|box-shadow:[^;]*\b0 0 \d+px` | Remove; depth from surface steps and hairlines | The "vdW" mark's six-colour glow is brand (X2); so are the hover glow of a primary button and the bloom of the Rim Light (X1) |
+| C4 | Radial colour washes or blurred blobs behind content | `radial-gradient\|blur-(2xl\|3xl)\|filter:\s*blur\(\d{2,}` | Remove | Except the brand's energy light (X1) |
 | C5 | Neon or high-contrast coloured borders | `border-(purple\|violet\|fuchsia\|pink\|cyan)-[3-5]00` | Hairline: primary text at 6 to 10% | Hairline token from `tokens.css` |
 | C6 | Many near-identical tints of one hue for text (five lavenders) | `inventory` (near-duplicate colour clusters) | Three text roles from one neutral ramp | `neutral-*` tokens |
 | C7 | Everything highlighted, so nothing stands out | eye | One accent, once or twice per screen | One signal per app: primary action, active state, focus ring (X5) |
@@ -137,13 +137,13 @@ request failing (devtools offline, or a stopped backend).
 | V4 | An image with a hard edge and a different black | eye | Edges matched to the page, soft mask | |
 | V5 | A visual on every section | eye | One visual where it helps, usually the hero | |
 | V6 | A hand-drawn browser bar (three dots, a URL pill) or OS window, or a styled-div mock of a product that exists and could be captured | `(?i)traffic-?light\|window-dots\|browser-(bar\|chrome\|frame)` | A real screenshot of the product in a `<figure>`, or no chrome | X3 for app icons |
-| V7 | A drawn illustration of the subject (a loaf, a plant, a person) past icon size, or an empty gradient box where a photograph belongs | eye; inline `<svg>` over 120 px with no `role="img"` and no data | A real photograph, the product itself, or type at scale | |
+| V7 | A drawn illustration of the subject (a loaf, a plant, a person) past icon size, or an empty gradient box where a photograph belongs | eye; inline `<svg>` over 120 px with no `role="img"` and no data | A real photograph, the product itself, or type at scale. Not a sign: a technical line figure of the real product or process that passes [line-figures.md](../line-figures.md) | |
 
 ## Motion (M)
 
 | ID | Sign | Find it | Fix | Brand |
 |---|---|---|---|---|
-| M1 | `animate-pulse`, `animate-ping`, breathing glows on things that are not live | `animate-(pulse\|ping\|bounce)\|@keyframes\s+\w*(pulse\|glow\|breath\|float)` | Static | The backlight is never animated (rule 3) |
+| M1 | `animate-pulse`, `animate-ping`, breathing glows on things that are not live | `animate-(pulse\|ping\|bounce)\|@keyframes\s+\w*(pulse\|glow\|breath\|float)` | Static | The Rim Light turns only on the one element that is working; the energy light never pulses (X1) |
 | M2 | `transition-all` and `hover:scale` on cards and buttons | `transition-all\|transition:\s*all\|hover:scale-` | Colour or surface step on hover, tiny scale on press | |
 | M3 | Bouncy springs and overshoot on simple UI | `(?i)spring\|bounce\|cubic-bezier\([^)]*,\s*1\.[1-9]` | One ease-out curve | Brand enter/leave curves (X6) |
 | M4 | Everything flying in on load from different sides | eye; `motion\.\|initial=\{\{\|animate-(in\|slide)` | One short fade and rise, small stagger | |

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// vdWolde contrast gate (Brand Guide v1.3). Zero dependencies.
+// vdWolde contrast gate (Brand Guide v1.7). Zero dependencies.
 // Run: node contrast-check.mjs [--tokens <tokens.css>] [--self-test]
 // Reads the colour tokens from tokens.css (default: ./snapshot/tokens.css, a copy of branding/vdwolde/tokens/tokens.css) and checks
 // the pairs the guide promises: 4.5:1 for text, 3:1 for rings, strokes and icons, in Dark Mode and Light Mode.
@@ -86,12 +86,24 @@ function selfTest() {
   }
   t(/:focus-visible \{ outline: 2px solid var\(--signal-ring\)/.test(css), 'the focus outline uses --signal-ring');
   t((css.match(/--signal-ring: var\(--signal-ring-light\)/g) ?? []).length === 2, 'Light Mode sets the ring for data-mode and for the system setting');
-  // The field focus of the guide: a 2 px edge and a 4 px halo in the selected tint, in the kit and in the shadcn file of the
-  // two React starters. The copy of this skill in ~/.claude has no starters next to it.
-  const starters = join(HERE, '../../../../../../../templates/archetypes');
+  // The field focus of the guide: one 2 px line on the edge (the 1 px border and 1 px inside it) in the text shade of the
+  // signal, no halo; a field in error has the same line in the danger colour and still shows focus. In the kit and in the
+  // shadcn file of the two React starters. The copy of this skill in ~/.claude has no starters next to it.
+  const starters = join(HERE, '../../../../../../templates/archetypes');
   const sheets = [css, ...(existsSync(starters) ? ['nextjs-web/src/app/brand/shadcn.css', 'node-ts-tool/src/brand/shadcn.css'].map((f) => readFileSync(join(starters, f), 'utf8')) : [])];
-  for (const [i, sheet] of sheets.entries()) for (const colour of ['signal', '(status-)?danger'])
-    t(new RegExp(`:focus-visible \\{[^}]*box-shadow: inset 0 0 0 1px [^}]*, 0 0 0 4px color-mix\\(in srgb, var\\(--${colour}\\) var\\(--selected-tint\\)`).test(sheet), `sheet ${i}: a focused field has the ${colour} halo`);
+  const value = (rule, prop) => rule.body.match(new RegExp(`(?:^|;)\\s*${prop}:\\s*([^;]*[^;\\s])`))?.[1];
+  for (const [i, sheet] of sheets.entries()) {
+    // Every rule that styles a field with focus or in error; what a :not() excludes does not count.
+    const rules = [...sheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+      .map(([, sel, body]) => ({ sel: sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, ''), body }))
+      .filter((r) => /\.vdw-field|\[data-slot="input"\]/.test(r.sel) && /:focus|\[aria-invalid/.test(r.sel));
+    const [ring, danger] = i ? ['var(--ring)', 'var(--destructive)'] : ['var(--signal-ring)', 'var(--danger-text)'];
+    const line = (set, colour) => set.some((r) => value(r, 'border-color') === colour) && set.some((r) => value(r, 'box-shadow'))
+      && set.every((r) => [undefined, `inset 0 0 0 1px ${colour}`].includes(value(r, 'box-shadow')));
+    t(line(rules.filter((r) => !r.sel.includes('[aria-invalid')), ring), `sheet ${i}: a focused field has one 2 px line in the signal`);
+    const invalid = rules.filter((r) => r.sel.includes('[aria-invalid'));
+    t(line(invalid, danger) && invalid.some((r) => r.sel.includes(':focus-visible') && value(r, 'outline') === `2px solid ${ring}`), `sheet ${i}: a field in error has the 2 px danger line and still shows focus`);
+  }
   const bad = rows.filter((c) => c.r < c.min && !KNOWN_GAPS.has(c.name));
   t(bad.length === 0, `kit tokens pass the gate (${bad.map((b) => b.name + ' ' + b.r.toFixed(2)).join('; ')})`);
   console.log(fail ? `self-test: ${fail} failed` : 'self-test: passed');

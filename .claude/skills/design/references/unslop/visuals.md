@@ -5,7 +5,7 @@ How to replace decorative filler with a visual that belongs to this product, and
 ## Decide what the visual is
 
 1. **Does the screen need one?** Dashboards, settings and most app screens do not. Landing heroes and empty states usually do.
-2. **Is there an image tool?** For a landing hero, generate a scene from the world as the background of the whole hero, with the subject on one side and calm space for the headline on the other. Then show the product rising from the bottom edge. This is the strongest hero.
+2. **Is there an image tool?** One strong landing hero, when the direction asks for a world: generate a scene from it as the background of the whole hero, with the subject on one side and calm space for the headline on the other, and show the product rising from the bottom edge. It is one option, not the default: a page that has a real photo, a drawing or the product itself starts from that.
 3. **Show the product.** Below the scene, or as the visual when there is no tool, build a preview in code of what the page already promises. Pick the one moment that proves the headline, not the whole app. A scheduling tool shows one week with a booked slot, a code review tool shows one diff with a comment, a habit app shows a streak on one card. Use the project's own components when they exist, otherwise careful HTML in the new palette, with plausible data and real looking names. Frame it like a window or a device only if that helps it read.
 4. **Write the scene as one sentence.** Use the world and character from the direction and write the subject as one plain sentence before generating anything. If you cannot say it in one sentence, it is not clear yet.
 
@@ -29,6 +29,7 @@ Pick one that fits the character, and keep it for the whole page.
 - **Light and optics.** One physical phenomenon on a dark field, like light splitting through a prism. Good for technical or data products.
 - **Engraving or print.** A monochrome engraving or woodcut in one ink on a soft tinted page, with type and palette that belong to the same world. Good for products with heritage, craft or an editorial voice.
 - **A code treatment over an image.** Rendering a generated image as glyphs, dots or a duotone in the page palette, so it feels made for the page. See [effects.md](effects.md).
+- **A line figure of the real thing.** The product, the machine or the process as a precise isometric line drawing with one bright line. Rules and look list: [line-figures.md](../line-figures.md).
 
 What tends to fail:
 
@@ -36,6 +37,9 @@ What tends to fail:
 - A print style, like engraving, woodcut or risograph, on one image while the rest of the page is a plain modern interface. It reads as a filter. The same styles work well when the whole brand lives in them, with matching type and a paper palette, like a monochrome engraving on a soft tinted page.
 - Several subjects or a busy collage. The idea stops reading in a second.
 - Purple and blue glossy abstractions of any kind.
+- The same element stamped in a row, or things spread evenly. It reads as wallpaper. Vary the size (big, middle, small), the angle and the distance, in clumps with gaps, and leave about 70% of the frame calm.
+- Warm light against blue shade by reflex. Take the pair of colours from the subject.
+- A second and third picture made from words alone. They drift apart. Give the tool the first accepted picture as reference and repeat its light, palette and viewpoint word for word.
 
 ## Objects for moments
 
@@ -56,6 +60,7 @@ Look for an image generation tool among the tools you have, for example an MCP s
 - Show the user the prompt, the model, the size and the cost, and ask before running. A paid generation is a stop in this base (root `CLAUDE.md` § Stop and ask before; [conflicts.md](conflicts.md) X11), even mid-pass.
 - Run once. Judge the result against the one sentence and the palette before trying again, and change the prompt rather than rerolling the same one.
 - Save the result into the project's assets, not a temporary URL.
+- A prompt, a file name and an uploaded reference carry no name of a client or a person, no project name and no path: they go to someone else's server.
 
 If there is no tool and the screen needs a scene or an object, say so before the Visuals pass and offer to connect one, like an MCP server for fal, Replicate, OpenAI images or Higgsfield, then go on once it is connected. If the user skips it, leave the slot empty and put the prompt in your report, not on the page. The empty slot is a plain surface step of the exact size with the radius of the layout and no text inside, so nothing unfinished can ship by accident. Tell the user which kind of service can generate it and the file name to save it under.
 
@@ -78,7 +83,9 @@ Build the prompt from these parts, in this order:
 - Keep it static or give it one slow, subtle motion that fits the subject. No parallax.
 - A treatment in code, like a duotone into the page palette, can make a generated image feel native. Use one only when it fits the character, and never as new decoration.
 - Load the hero image with high priority and give it fixed dimensions so the layout does not jump.
+- Look at the crop at every width: it never cuts a face, a hand or the product. Set `object-position`, or give the phone its own crop.
+- No overlay so strong that the picture is gone. If the text needs that much, the text needs another place.
 
 ---
 
-Adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Changes: see [README.md](README.md).
+Adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0. Changes: see [README.md](README.md). The points on repeated elements, colour pairs, drift, names in prompts, crops and overlays are ours, and point 2 of the first list is ours in part (2026-12-31).

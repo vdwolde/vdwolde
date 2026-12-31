@@ -18,4 +18,18 @@
     <SolidColorBrush x:Key="Brand.Ion" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
     <SolidColorBrush x:Key="Brand.IonUi" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
     <SolidColorBrush x:Key="Brand.OnIon" Color="{DynamicResource {x:Static SystemColors.HighlightTextColorKey}}"/>
+    <!-- Energy on Demand: a state keeps its edge, corners, line or dot in a system colour, and no light: no glow, shadow
+         or ping ring. The turning layer of Working is transparent, so the still ring under it shows. -->
+    <SolidColorBrush x:Key="Brand.Energy" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="Brand.Energy.HintEdge" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="Brand.Energy.ButtonHover" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="Brand.Energy.Glow" Color="Transparent"/>
+    <SolidColorBrush x:Key="Brand.Energy.ReadyGlow" Color="Transparent"/>
+    <SolidColorBrush x:Key="Brand.Energy.HintShadow" Color="Transparent"/>
+    <SolidColorBrush x:Key="Brand.Energy.ButtonShadow" Color="Transparent"/>
+    <SolidColorBrush x:Key="Brand.Energy.NewRing" Color="Transparent"/>
+    <Color x:Key="Brand.Energy.Violet.Color">#00000000</Color>
+    <Color x:Key="Brand.Energy.Blue.Color">#00000000</Color>
+    <Color x:Key="Brand.Energy.Cyan.Color">#00000000</Color>
+    <Color x:Key="Brand.Energy.Glint.Color">#00000000</Color>
 </ResourceDictionary>

@@ -73,7 +73,7 @@ vendored `components/ui/*`, `node_modules` or generated files). Read
 `~/.claude/skills/design/references/unslop/signs.md` and run each row's "Find it" pattern with `Grep` over those
 files; every hit is a candidate, read the line before reporting it. In a vdWolde project (any project under the
 Development Base unless its docs say otherwise) read `unslop/conflicts.md` first: its rows are the brand's own
-choices (the one backlight, the mark's glow, the signal, Title Case, the brand tokens) and are never findings.
+choices (the energy light, the Rim Light, the energy fill, the mark's glow, the signal, Title Case, the brand tokens) and are never findings.
 
 Report every sign found, one line each: `path:line — UI slop <ID> <sign> — <fix>`. The fix names the brand's own
 value where the brand owns it (a token from `tokens.css`, the brand radius, the motion token, Sora tabular figures),

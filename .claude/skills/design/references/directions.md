@@ -43,6 +43,15 @@ the user knows what they are choosing between: familiar, a step away, or a bet.
   regulated, public-sector) apply to **all** directions. A direction may be bold; it may not fail
   contrast or ignore the audience.
 
+## Two tests before you keep a direction
+
+- **The trade test.** Cover the name. If someone can guess the look from the trade alone (navy and a serif for a law firm), it is the
+  category's look, not this product's. Then ask it again of your way out: the plain opposite of the category is just as easy to guess.
+- **The sister test.** Hold the first screen next to the last three things you made. If they could be sisters, it is your habit.
+
+What the user names (a colour, a face, a style, an era) wins over both tests and over the ban list: say what it costs, then do it
+well. Light or dark follows from who reads it, where and in which light, never from the trade; the house brands owe both.
+
 ## Stack limits
 
 - Web on shadcn: every direction must be expressible as shadcn tokens on Base UI.
@@ -83,7 +92,8 @@ Rules that come with it:
 - **The calibrated contradictions.** These are the generated look unless the material itself is the reason:
   cream paper + high-contrast serif + terracotta accent; mono labels on a material that is not mono; tracked
   capitals on labels, tags or controls; one coloured or bold word in a heading; middle-dot meta and arrow
-  suffixes; an italic display as decoration; glow and radial halos on dark. A direction that wants one says so in
+  suffixes; an italic display as decoration; glow and radial halos on dark; near-black with one neon colour; a newspaper of
+  hairlines with mono captions; flat colour with hard offset shadows; warm light against blue shade. A direction that wants one says so in
   its `material` line, or it does not have it.
 - **Every value is a token.** Durations, easings, colours and space in the build hint come from the token block,
   never a raw number or a named colour.

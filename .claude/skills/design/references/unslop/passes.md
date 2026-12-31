@@ -77,7 +77,7 @@ Five short lines, derived from what the page says the product does and for whom.
 - **Moments.** One or two places that get rich colour, material and detail, chosen from what the product shows.
 - **Signature.** One small detail only this product has, used consistently. One, not five.
 
-**In a vdWolde project** Character and World are given by the brand (graphite, the app's signal, the backlight), so
+**In a vdWolde project** Character and World are given by the brand (graphite, the app's signal, the energy light), so
 write only Product, Moments and Signature, inside the brand (conflicts.md X4). If the product has a real brand
 (logo, colour, typeface that is not slop), keep it; a violet-to-blue gradient, sparkles and glow are slop even in a
 logo, unless the user says otherwise.
@@ -130,7 +130,7 @@ logo, unless the user says otherwise.
 - Text on the accent reaches 4.5:1; accent as text uses a deeper shade (brand: rule 4 shades per mode).
 - Semantic colours only carry meaning, toned to sit in the palette (brand: red is danger only).
 - Remove hue gradients on surfaces, gradient text, coloured glows and shadows, radial washes, neon borders (brand
-  exception: the one backlight, X1).
+  exception: the energy light, the Rim Light and the energy fill, X1).
 - Borders are hairlines at 6 to 10% of the primary text colour. Depth on dark comes from surface steps and
   hairlines (brand: elevation by lightness, no drop shadows).
 - A gradient is allowed only as a small tone shift inside one neutral.
@@ -225,7 +225,7 @@ logo, unless the user says otherwise.
 - [ ] Every spacing value on the scale; equal things have equal sizes
 - [ ] Icons, labels and numbers each in one aligned column
 - [ ] One neutral ramp, three text roles, one accent with enough contrast
-- [ ] No hue gradients, gradient text, glows, coloured shadows or colour blobs (brand backlight excepted)
+- [ ] No hue gradients, gradient text, glows, coloured shadows or colour blobs (the brand's energy light, Rim Light and energy fill excepted)
 - [ ] No emoji left in the interface; one icon set at one size and stroke
 - [ ] Type from the brand or chosen for the character; no uppercase tracked labels, no italic, no negative tracking on small text
 - [ ] RTL screens follow [rtl.md](rtl.md)

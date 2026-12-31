@@ -17,6 +17,10 @@ sentence" rule by this section existing.
 - **Base:** `base` (Base UI), matching the one headless library already in use on this machine
   (`projects/Website Builder/app/modules/website-cloner/`). Never Radix, never React Aria — `asChild`
   is a Radix-only prop; Base UI composes via a `render` prop instead (`shadcn.csv` rows 59/68).
+- **Base UI habits:** a link that looks like a button is `<a className={buttonVariants()}>`, never
+  `<Button render={<a />}>` (Base UI gives that link the role and the keys of a button). A `<Button>` or trigger that renders
+  a `<div>` or a `<span>` takes `nativeButton={false}`. `<Select>` needs `items` (value to label) on its root, or the closed field shows the raw value.
+  `<ToggleGroup>` and `<Accordion>` allow one choice until you set `multiple`; their value is always an array.
 - **Provisioning:** `npx shadcn@latest init --preset b7ClRmdZS` (or `add <component>` /
   `apply --preset b7ClRmdZS` on an existing project). `npx` is the provider — it runs inside the
   already-trusted `node.exe` process, which is why Defender ASR does not
@@ -46,6 +50,8 @@ sentence" rule by this section existing.
 - **Versions (2026-12-23):** Song Snitch pins `shadcn` 4.24.1 and `vite` 8.3.8 (8.3.5's dev server has a critical
   advisory, GHSA-p4f5-76q4-ffq7). Start a new project at least there. `npm` writes `^` ranges for what `shadcn add`
   installs: pin them exactly (root CLAUDE.md § Security defaults).
+- **Long text** (a policy, an article, CMS or markdown output): `<article className="typeset max-w-[48ch]">` around plain HTML.
+  Copy `src/app/typeset.css` from the `nextjs-web` archetype and import it after Tailwind; never style each tag by hand.
 - **Content scan:** Tailwind v4 reads class names from the whole project, docs included. Write
   `@import "tailwindcss" source(none);` and name the code folders with `@source` (paths relative to the
   stylesheet). With it, Song Snitch's CSS went from 56 to 34 kB (262368a).
@@ -57,12 +63,16 @@ sentence" rule by this section existing.
   project that both guides except (a client site) keeps `mist` as its start, and `/design` then re-themes it from its
   own 192-palette catalog.
 - **Shapes: the brand guide wins over the preset** (owner, 2026-12-25). Radius, border, control height and focus come from
-  the guide, not from `luma` (pills, a borderless field, a soft halo as focus). They live in one file,
+  the guide, not from `luma` (a borderless field, a soft halo as focus). They live in one file,
   `brand/shadcn.css`, that `brand/theme.css` imports; the generated `components/ui/` files stay as shadcn ships them. Both
-  React archetypes have it for vdWolde (8 px controls, 40 px high, a 1 px control edge, a 2 px ring with a 2 px gap); the
-  Bold Agency one is `~/.claude/skills/design/references/styles/bold-agency/web/shadcn.css`. The rules select on
-  `data-slot` plus the preset class they replace: after `shadcn add` or a preset update, check that the class is still
-  there, and add a rule for a new component that has a shape of its own.
+  React archetypes have it for vdWolde (pill controls 40 px high, 24 px cards, 16 px menus, one 2 px focus line, the
+  energy fill on the primary button; `theme.css` draws the glow by state and the Rim Light); the Bold Agency one is
+  `~/.claude/skills/design/references/styles/bold-agency/web/shadcn.css`. In the vdWolde file a rule that only adds sits
+  in `@layer components`, so a utility of yours wins; a rule that replaces a preset class sits in `@layer brand` and
+  names that class, so it lets go when `cn()` drops it. A utility with a variant in front (`sm:px-10`) on such a property
+  needs `!`. The rules find a Button and a Toggle by their `group/button` and `group/toggle` class (a trigger or a link
+  has another `data-slot`), the rest by `data-slot`: after `shadcn add` or a preset update, check that the classes are
+  still there, and add a rule for a new component that has a shape of its own.
 - **A Vite (non-Next) project needs a `@/*` path alias** (the `node-ts-tool` archetype has it; another scaffold may
   not): in the root `tsconfig.json`, and where the root only references `tsconfig.app.json` (the standard Vite
   project-references shape), in **both**. The shadcn CLI's alias detection only reads the root file — if the alias

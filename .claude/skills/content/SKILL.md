@@ -44,6 +44,13 @@ the options. Never run two modes on one request without saying so.
 again while Development Base's `.claude/toolkit/user-settings.base.json` lists it. `/content` removes the
 tells of AI writing from any other text and checks that no fact moved. The patterns are English; Dutch text is not covered.
 
+## Public web pages
+
+If the text is, or becomes, a page of a public website (also its title or meta description), read
+[findable.md](references/findable.md) too, in every mode and any language. `humanize`, `tighten` and `voice` keep to
+its rules; `audit` adds its "Check before done" answers to the report. On such a page a missing fact becomes
+`[open: what is missing, who knows it]`, not a general sentence.
+
 ## Rules for every mode
 
 1. **Preserve the information, not the shape.** Every claim in the source survives. If keeping information
@@ -93,5 +100,5 @@ inventing a detail a sentence seems to need (ask for it, or leave the sentence g
 ## Reference files
 
 [patterns.md](references/patterns.md) (the tells, read whole by `humanize` and `audit`; `tighten` reads only its
-"Filler and hedging" section), [checkpoints.md](references/checkpoints.md) (folder jobs and `voice` only). Only the
-chosen mode's playbook is read.
+"Filler and hedging" section), [checkpoints.md](references/checkpoints.md) (folder jobs and `voice` only),
+[findable.md](references/findable.md) (public web pages only). Only the chosen mode's playbook is read.

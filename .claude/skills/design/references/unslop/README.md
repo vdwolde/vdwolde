@@ -33,6 +33,20 @@ the Unslopping series on X. Upstream: <https://github.com/heydamir/unslop>. Lice
 credit, a link to the licence and an indication of changes. That indication is the list below. Harvested
 2026-11-15 from the Claude Code plugin `unslop@heydamir`, cache hash **`620163eedb35`**.
 
+Repairs taken over on 2026-12-30 from upstream commit **`86c7e48a902b3ebab404a79489efdf16ae068773`**:
+
+- `snapshot` inlines local style sheets. It keeps the part after `#` of an SVG address and follows `<base>`. It reads
+  `url()` with brackets and quotes, and it says when a path is wrong.
+- `story` splits words per grapheme. Each render has its own frames folder. It serves `.mjs` and `.json` with their
+  types, and it accepts `>` in a meta value.
+- [story.md](story.md) guards step 0.
+
+Our own changes, not upstream's:
+
+- The glyph ramp in [effects.md](effects.md) starts with the space. Upstream has `".:17408$%"` there.
+- `snapshot` gives each style sheet its own `<style>`. An `@import` stays a link, and the output lists it.
+- `snapshot` escapes a `</style>` that it finds in a sheet. `story` works in a folder with `%` in its name.
+
 ## What changed
 
 - **Split and re-homed.** The plugin's `SKILL.md` became [passes.md](passes.md) (process, direction, passes,
@@ -45,7 +59,7 @@ credit, a link to the licence and an indication of changes. That indication is t
   and a brand note. Detection lives in the design reviewer through these patterns, not in a script.
 - **tokens.md:** a header limits it to projects with no brand. Values unchanged.
 - **visuals.md:** "Generate it" names this machine's tools and makes paid generation a stop. Otherwise unchanged.
-- **effects.md, rtl.md:** unchanged apart from the footer.
+- **effects.md:** the default glyph ramp changed (above). **rtl.md:** unchanged apart from the footer.
 - **refs.md:** three of five images copied; the other two described in words with an upstream link.
 - **Scripts:** ported into `design-tools.mjs` (see the fold table). Paths and install commands changed to this
   machine's: Playwright and ffmpeg from the base's `.state/npm-global`; output into the project's `.state/unslop/`.
@@ -67,7 +81,8 @@ credit, a link to the licence and an indication of changes. That indication is t
 | `refs/beacon-engraving.webp` (569 KB), `refs/meadow-3d.webp` (287 KB) | Not folded | 66% of the image weight, vendored into every project repo by the toolkit sync; their lesson is in [refs.md](refs.md) in words with the upstream link |
 | `scripts/snapshot.mjs` | Folded | `design-tools.mjs snapshot` |
 | `scripts/story.mjs` | Folded | `design-tools.mjs story` |
-| `scripts/story-path.mjs` | Folded | `resolveStoryFile` in `design-tools.mjs`, covered by the self-test |
+| `scripts/story-path.mjs` | Folded | `resolveStoryFile` and the file types in `design-tools.mjs`, covered by the self-test |
+| `scripts/story-letters.mjs` | Folded | `letterPieces` in `design-tools.mjs`, covered by the self-test |
 | `test/*.test.mjs` | Folded | Their cases in `design-tools.mjs --self-test` (the symlink case runs only where the OS allows symlinks) |
 | `examples/dashboard.html`, `hero.html`, `store.html`, `assets/blob.webp` | Not folded | Deliberately sloppy practice screens; upstream keeps them. Not needed to run the passes |
 | `agents/openai.yaml` | Not folded | Codex manifest; this machine uses Claude Code only |

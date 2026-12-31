@@ -24,7 +24,8 @@ scale rule in row 8, the interrupt test and the slowed replay restate ideas of `
    no restart), ends in the state of the last input, and a closing layer takes no clicks (`pointer-events: none`).
    For "by eye, slowed", run this before you trigger it, and reload to stop it:
    `(function slow() { document.getAnimations().forEach((a) => (a.playbackRate = 0.1)); requestAnimationFrame(slow); })()`.
-   It also slows an animation that starts some frames late, but not motion driven from JavaScript (react-spring).
+   It also slows an animation that starts some frames late, but not motion driven from JavaScript (react-spring):
+   for that, load the slow clock below before the page.
 2. **Decide `fits` / `does not fit`** per rule. A purely static screen has no motion findings; say so.
 3. **A rule applies only to motion that exists.** Never add a transition to satisfy a rule: this file fixes
    motion that is there, and `create` adds motion only as far as the chosen tier says.
@@ -33,6 +34,61 @@ scale rule in row 8, the interrupt test and the slowed replay restate ideas of `
    or moves what the user is aiming at (a menu that jumps under the pointer, content shoved down as you click);
    **Medium** when it reads as glitchy; **Low** when it is taste.
 6. Every fix keeps the global reduced-motion rule and a complete result without the movement.
+
+## Before the page loads: a slow clock, or no WebGL
+
+Both must run before the page's own scripts. Pass the text as `initScript` to chrome-devtools `navigate_page`, or
+to `addInitScript` (Playwright) / `evaluateOnNewDocument` (Puppeteer). A new navigation without it undoes it.
+
+**Slow clock**, for motion driven from JavaScript (react-spring reads `performance.now` and runs on
+`requestAnimationFrame`). The page runs at normal speed until you set `window.__speed`, so load it, run
+`() => { window.__speed = 0.1 }` with `evaluate_script`, then trigger the interaction. `setTimeout` keeps real time.
+CSS animations keep their own clock: use the `playbackRate` line above for those.
+
+```js
+(() => {
+  window.__speed = 1;
+  const raf = window.requestAnimationFrame.bind(window), clock = performance.now.bind(performance);
+  let base, shown;
+  /* one clock for both: two clocks drift apart while the page is idle, and a tween then takes many times too long */
+  window.requestAnimationFrame = (callback) => raf(() => callback(performance.now()));
+  performance.now = () => {
+    const now = clock();
+    if (base === undefined) base = shown = now;
+    shown += (now - base) * window.__speed; base = now; return shown;
+  };
+})();
+```
+
+**No WebGL, WebGL2 or WebGPU**, to see what a visitor without them gets: the static alternative, not an empty box.
+It does not reach a canvas that a worker draws.
+
+```js
+(() => {
+  for (const Canvas of [window.HTMLCanvasElement, window.OffscreenCanvas]) {
+    if (!Canvas) continue;
+    const get = Canvas.prototype.getContext;
+    Canvas.prototype.getContext = function (kind, ...rest) {
+      return /webgl|webgpu/.test(String(kind)) ? null : get.call(this, kind, ...rest);
+    };
+  }
+  delete Navigator.prototype.gpu;
+})();
+```
+
+The two snippets are adapted from `scripts/drive.mjs` of anatomy (<https://github.com/wheresryan22/anatomy>,
+commit `1482e84`): renamed and reformatted, WebGPU and `OffscreenCanvas` added. Its licence:
+
+> MIT License. Copyright (c) 2026 Ryan. Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal in the Software without restriction,
+> including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following
+> conditions: The above copyright notice and this permission notice shall be included in all copies or substantial
+> portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+> INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+> NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+> SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## The checks
 

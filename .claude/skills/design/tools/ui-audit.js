@@ -3,8 +3,9 @@
    Run it through chrome-devtools: evaluate_script { sourcePath: "<this file>" } (format "function").
    It returns JSON: viewport, what it scanned, counts per check, and at most 40 findings.
    Every finding is a CANDIDATE to look at (screenshot it, read the selector's code), never a verdict.
-   It reads the page; the one exception is `squeezed`, which sets flex-shrink:0 on a few small flex items for
-   one measurement and restores the inline value in a finally block.
+   It reads the page, with two exceptions that are undone in a finally block: `squeezed` sets flex-shrink:0 on a
+   few small flex items for one measurement, and `covered-text` scrolls the window and scroll boxes to each
+   text that something can cover, and makes every element hit-testable while it asks what lies on top.
    Run it at 390, 768 and 1280 wide, and again with emulate colorScheme dark.
    `inconclusive: true` (almost nothing scanned: a canvas, an iframe-only page) means the gate is
    `unavailable`, not `pass`. Iframes and shadow roots are counted in `scanned`, never entered.
@@ -76,6 +77,26 @@
     }
     return false;
   };
+  /* aria-hidden text is decoration, unless it is the visible half of an animated heading: the same words are then
+     given to a screen reader by an aria-label or a sibling */
+  const words = (t) => (t || '').replace(/\s+/g, '').toLowerCase();
+  const decorative = (e) => {
+    const h = e.closest('[aria-hidden=true]');
+    if (!h) return false;
+    const t = words(h.textContent), p = h.parentElement;
+    return words(p.getAttribute('aria-label')) !== t && ![...p.children].some((c) => c !== h && words(c.textContent) === t);
+  };
+  /* a row that moves sideways: the box itself or one around it scrolls, or it is a short box that clips wider content
+     (a marquee, a carousel), where text passes the edge by design */
+  const inStrip = (e) => {
+    for (let a = e; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+      const o = S(a).overflowX;
+      if (o === 'visible' || a.scrollWidth <= a.clientWidth + 1) continue;
+      /* a tall box that also scrolls down is the page's own scroller, not a row */
+      if (/auto|scroll/.test(o) ? !(a.clientHeight >= H * 0.8 && a.scrollHeight > a.clientHeight + 1) : a.clientHeight < H / 2) return true;
+    }
+    return false;
+  };
   const union = (rs) => {
     let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
     for (const q of rs) { l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); }
@@ -100,7 +121,7 @@
     const tops = rs.map((q) => q.top).sort((a, b) => a - b);
     let lines = 1;
     for (let i = 1; i < tops.length; i++) if (tops[i] > tops[i - 1] + 0.6 * rs[0].height) lines++;
-    runs.push({ el: p, r: u, lines, fs: num(S(p).fontSize), text: n.nodeValue.trim() });
+    runs.push({ el: p, node: n, r: u, lines, fs: num(S(p).fontSize), text: n.nodeValue.trim() });
   }
   const icons = els.filter((e) => e.tagName.toLowerCase() === 'svg' && R(e).width <= 40 && R(e).height <= 40);
   const replaced = els.filter((e) => /^(IMG|VIDEO|CANVAS|INPUT|SELECT|PROGRESS|METER)$/.test(e.tagName) || (e.tagName.toLowerCase() === 'svg'));
@@ -123,12 +144,42 @@
     return false;
   };
 
+  /* the element that holds a text as a whole: the first ancestor that is not inline */
+  const blockOf = (e) => { while (e.parentElement && /^(inline|contents)/.test(S(e).display)) e = e.parentElement; return e; };
+  /* the part of a rect that no clipping ancestor cuts away; null when nothing is left (visually hidden text) */
+  const shown = (e, q) => {
+    let l = q.left, t = q.top, r = q.right, b = q.bottom;
+    for (let a = e; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+      const s = S(a);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const c = a.getBoundingClientRect();
+      if (s.overflowX !== 'visible') { l = Math.max(l, c.left); r = Math.min(r, c.right); }
+      if (s.overflowY !== 'visible') { t = Math.max(t, c.top); b = Math.min(b, c.bottom); }
+    }
+    return r - l >= 2 && b - t >= 2 ? { left: l, top: t, right: r, bottom: b } : null;
+  };
+
   /* ---- page level ---- */
   run('page-overflow', () => {
     const sw = document.documentElement.scrollWidth;
     if (sw > W + 1) {
       const off = els.filter((e) => R(e).right > W + 1 && !inScroller(e) && S(e).position !== 'fixed').slice(0, 4).map(sel);
       add('page-overflow', document.body, `page is ${sw}px wide in a ${W}px viewport (horizontal scroll); first offenders: ${off.join(' | ') || 'n/a'}`, 'fail');
+    }
+  });
+
+  run('broken-image', () => {
+    for (const e of document.body.querySelectorAll('img')) {
+      if (!e.complete || e.naturalWidth > 0) continue;
+      const src = e.getAttribute('src') || e.getAttribute('srcset');
+      /* not counted: a lazy image that has not started, one that a script fills from data-src, a hidden placeholder */
+      if (/\sdata-(src|srcset|original)=/.test((e.closest('picture') || e).outerHTML) || (!src && !vis(e))) continue;
+      /* nor a tracking pixel (declared 0 or 1 px, or parked off the page); a failed file that only collapsed counts */
+      let tiny = false;
+      for (let a = e; a && !tiny; a = a.parentElement) tiny = (a === e || S(a).overflow !== 'visible') && ['width', 'height'].some((k) => /^[01]px$/.test(a.computedStyleMap().get(k)) && (a === e || R(a)[k] <= 1));
+      const q = e.getBoundingClientRect();
+      if (tiny || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || q.right + scrollX < 0 || q.bottom + scrollY < 0) continue;
+      add('broken-image', e, src ? `image did not load: ${(e.currentSrc || src).slice(0, 80)}` : 'a visible image without a source', 'fail');
     }
   });
 
@@ -147,11 +198,40 @@
     for (const x of runs) {
       const r = x.r;
       const cross = (r.left < -1 && r.right > 1) || (r.right > W + 1 && r.left < W - 1);
-      if (cross && !inScroller(x.el) && S(x.el).position !== 'fixed') add('words-cut', x.el, `text "${x.text.slice(0, 30)}" crosses the viewport edge (${r1(r.left)} to ${r1(r.right)} of ${W})`);
+      if (cross && !inScroller(x.el) && !inStrip(x.el) && S(x.el).position !== 'fixed') add('words-cut', x.el, `text "${x.text.slice(0, 30)}" crosses the viewport edge (${r1(r.left)} to ${r1(r.right)} of ${W})`);
     }
     for (const e of els.filter((q) => q.matches('button,[role=button],a[href],input,select'))) {
       const r = R(e);
       if (((r.left < -1 && r.right > 1) || (r.right > W + 1 && r.left < W - 1)) && !inScroller(e) && S(e).position !== 'fixed') add('words-cut', e, `control crosses the viewport edge (${r1(r.left)} to ${r1(r.right)} of ${W})`);
+    }
+  });
+  run('viewport-edge', () => {
+    const VW = document.documentElement.clientWidth, min = W <= 480 ? 12 : 16;
+    const blocks = new Map();
+    for (const x of runs) {
+      /* 24 px and up is display type, which may run to the edge on purpose */
+      if (x.fs >= 24 || x.el.closest('[inert],marquee') || decorative(x.el) || inStrip(x.el)) continue;
+      const q = shown(x.el, x.r);
+      /* off screen at a side or the top: a hidden header or skip link */
+      if (!q || q.right <= 0 || q.left >= VW || q.bottom <= 0) continue;
+      const k = blockOf(x.el);
+      if (!blocks.has(k)) blocks.set(k, []);
+      blocks.get(k).push({ ...x, q });
+    }
+    for (const [b, xs] of blocks) {
+      const text = xs.map((x) => x.text).join(' ');
+      if (text.length < 40) continue;
+      /* a fixed bar that pads its own sides has chosen its gutter */
+      let fixedPad = { Left: 0, Right: 0 };
+      for (let a = b; a && a !== document.body; a = a.parentElement) {
+        const s = S(a);
+        if (/fixed|sticky/.test(s.position)) fixedPad = { Left: num(s.paddingLeft), Right: num(s.paddingRight) };
+      }
+      const u = union(xs.map((x) => x.q));
+      /* a vertical or turned side label is no running text */
+      if (u.width < 48 || S(b).writingMode !== 'horizontal-tb') continue;
+      const near = [['left', u.left, fixedPad.Left], ['right', VW - u.right, fixedPad.Right]].find(([, d, pad]) => d > -1 && d < min - 0.5 && pad < 8);
+      if (near) add('viewport-edge', b, `running text "${text.slice(0, 30)}" is ${r1(Math.max(0, near[1]))}px from the ${near[0]} edge of the screen (at least ${min})`);
     }
   });
   run('clipped', () => {
@@ -538,6 +618,135 @@
         if (enclosed(a) && framed(a) && R(c).width > 0.5 * R(a).width) { add('nested-card', c, `a framed card inside the framed card ${sel(a)}: one containment layer (a well takes a fill, not a second frame)`); break; }
       }
     }
+  });
+
+  /* ---- covered text (last: it scrolls) ----
+     Not seen: a cover that is a canvas, an svg shape, a video, a gradient or a background picture; one that hides
+     fewer than 2 of the 5 points tested on a line, or only line 4 and later; the content of an open <details> that
+     spills over other text; text behind a sideways scroll; a fixed panel with a button and a sentence (a banner the
+     visitor closes). Not undone: what a page script does on scroll (a header that hides). */
+  run('covered-text', () => {
+    const OVERLAY = 'dialog,[role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[aria-modal=true],details[open]';
+    const modal = [...document.querySelectorAll('dialog:modal,[aria-modal=true]')].find(vis);
+    const inside = (e, x, y) => [...e.getClientRects()].some((q) => x >= q.left && x <= q.right && y >= q.top && y <= q.bottom);
+    const lineBoxes = (n) => {
+      const v = n.nodeValue, rg = document.createRange();
+      rg.setStart(n, v.length - v.trimStart().length); rg.setEnd(n, v.trimEnd().length);
+      return [...rg.getClientRects()].filter((q) => q.width > 1 && q.height > 1);
+    };
+    const solid = new Map();
+    /* a cut-out picture over type is a design; only a picture without one see-through pixel hides what is under it */
+    const solidImage = (img) => {
+      if (solid.has(img)) return solid.get(img);
+      let ok = false;
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 16;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0, 16, 16);
+        const d = g.getImageData(0, 0, 16, 16).data;
+        ok = img.naturalWidth > 0 && d.every((v, i) => i % 4 !== 3 || v === 255) && !/(contain|scale-down|none)/.test(S(img).objectFit);
+      } catch { /* cross-origin pixels cannot be read: not reported */ }
+      solid.set(img, ok);
+      return ok;
+    };
+    /* does `o` paint something that hides the text at this point */
+    const hides = (o, p, x, y) => {
+      if (!inside(o, x, y)) return false; /* hit through a pseudo-element that reaches past the box */
+      let opacity = 1;
+      for (let a = o; a; a = a.parentElement) {
+        const s = S(a);
+        opacity *= +s.opacity;
+        const see = s.filter.match(/opacity\(([\d.]+)(%?)\)/);
+        if (see) opacity *= see[2] ? see[1] / 100 : +see[1];
+        if (s.mixBlendMode !== 'normal' || s.clipPath !== 'none' || (s.maskImage && s.maskImage !== 'none')) return false;
+        /* the page scrolls under a sticky layer by design, and a fixed panel that asks for an answer (a cookie
+           banner, a toast: buttons and a sentence, not pinned to the top) is closed by the visitor */
+        if (s.position === 'sticky' && !a.contains(p)) return false;
+        if (s.position === 'fixed' && !a.contains(p) && a.getBoundingClientRect().top > 0 && a.querySelector('button') && a.textContent.trim().length >= 40) return false;
+      }
+      if (opacity < 0.9) return false;
+      if (o.tagName === 'IMG') return solidImage(o);
+      if (alpha(S(o).backgroundColor) >= 0.9 && S(o).backgroundClip !== 'text') return true;
+      return blockOf(o) !== blockOf(p) && alpha(S(o).color) > 0.5 &&
+        [...o.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim() && lineBoxes(n).some((q) => x >= q.left && x <= q.right && y >= q.top + q.height * 0.2 && y <= q.bottom - q.height * 0.2));
+    };
+    /* an aria-hidden copy with the same words is a shadow or an outline of the text, not a cover */
+    const twin = (a, b) => { const h = a.closest('[aria-hidden=true]'), t = words(blockOf(b).textContent); return !!h && t !== '' && words(h.textContent).includes(t); };
+    /* all that hides() can call a cover. Text that none of them can reach is never scrolled to or hit-tested */
+    const covers = everything.filter((e) => e.tagName === 'IMG' || alpha(S(e).backgroundColor) >= 0.9 ||
+      (alpha(S(e).color) > 0.5 && [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()))).map((e) => {
+      let pinned = false; /* a fixed cover stays when the window scrolls */
+      for (let a = e; a && !pinned; a = a.parentElement) pinned = S(a).position === 'fixed';
+      /* plain numbers: a page has millions of text and cover pairs, and reading a DOMRect is slow */
+      const { left, right, top, bottom } = R(e);
+      return { e, left, right, top, bottom, pinned };
+    });
+    const root = document.scrollingElement || document.documentElement;
+    const x0 = scrollX, y0 = scrollY, saved = new Map(), todo = [], found = new Map(), LIMIT = 250;
+    /* the scroll that brings `mid` to the middle of a box at `top` with height `h`; 0 when it is near there */
+    const centre = (mid, top, h, pos, max) => (mid < top + h * 0.3 || mid > top + h * 0.7 ? Math.max(0, Math.min(pos + mid - top - h / 2, max)) - pos : 0);
+    for (const x of runs) {
+      const p = x.el;
+      if (p.closest('[inert]') || decorative(p) || (modal && !modal.contains(p)) || alpha(S(p).color) < 0.1) continue;
+      const lines = lineBoxes(x.node);
+      if (!lines.length) continue;
+      /* plan the scroll (own boxes, then the window): a fixed bar then covers only text that no scroll frees */
+      let mid = lines[0].top + lines[0].height / 2, fixed = false, sticky = false;
+      const scrolls = [];
+      for (let a = p; a && a !== document.documentElement; a = a.parentElement) {
+        const s = S(a);
+        /* sticky text scrolls like any other until it sticks */
+        if (s.position === 'fixed') fixed = true;
+        if (s.position === 'sticky') sticky = true;
+        /* the overflow of body is the window's own when html has none */
+        if (!/auto|scroll/.test(s.overflowY) || a.scrollHeight <= a.clientHeight + 1 || (a === document.body && S(document.documentElement).overflowY === 'visible')) continue;
+        const d = centre(mid, R(a).top, R(a).height, a.scrollTop, a.scrollHeight - a.clientHeight);
+        if (d) { saved.set(a, a.scrollTop); scrolls.push([a, a.scrollTop + d, d]); mid -= d; }
+      }
+      const w = fixed ? 0 : centre(mid, 0, H, y0, root.scrollHeight - root.clientHeight);
+      /* where the text will lie against each cover: a scroll moves the text away from all that stays behind */
+      const u = union(lines.slice(0, 3));
+      const near = covers.some((c) => {
+        if (c.left >= u.right || c.right <= u.left) return false;
+        let dy = c.pinned ? w : 0;
+        for (const [a, , d] of scrolls) if (!a.contains(c.e)) dy += d;
+        /* text that is stuck now stays where it is: test it against the covers there too */
+        return [dy, sticky ? 0 : dy].some((d) => c.top < u.bottom - d && c.bottom > u.top - d) && !c.e.contains(p) && !p.contains(c.e);
+      });
+      if (near) todo.push({ x, p, w, scrolls });
+    }
+    const hittable = document.createElement('style');
+    hittable.textContent = '*{pointer-events:auto!important}';
+    try {
+      document.head.appendChild(hittable);
+      for (const { x, p, w, scrolls } of todo.slice(0, LIMIT)) {
+        if (found.has(p)) continue;
+        for (const [a, top] of scrolls) a.scrollTo({ top, behavior: 'instant' });
+        window.scrollTo({ left: x0, top: y0 + w, behavior: 'instant' });
+        let points = 0, hit = 0, by = null;
+        for (const q of lineBoxes(x.node).slice(0, 3)) {
+          const v = shown(p, q);
+          if (!v) continue;
+          for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+            const px = v.left + (v.right - v.left) * f, py = (v.top + v.bottom) / 2;
+            if (px < 0 || py < 0 || px >= W || py >= H) continue;
+            const stack = document.elementsFromPoint(px, py), at = stack.indexOf(p);
+            if (at < 0) continue;
+            points++;
+            const o = stack.slice(0, at).find((e) => !e.contains(p) && !p.contains(e) && !twin(e, p) && !twin(p, e) && !(e.closest(OVERLAY) && !e.closest(OVERLAY).contains(p)) && hides(e, p, px, py));
+            if (o) { hit++; by = o; }
+          }
+        }
+        if (hit >= 2) found.set(p, `text "${x.text.slice(0, 30)}" is covered by ${sel(by)} (${hit} of ${points} points)`);
+        for (const [a] of scrolls) a.scrollTo({ top: saved.get(a), behavior: 'instant' });
+      }
+    } finally {
+      hittable.remove();
+      for (const [a, top] of saved) a.scrollTo({ top, behavior: 'instant' });
+      window.scrollTo({ left: x0, top: y0, behavior: 'instant' });
+    }
+    if (todo.length > LIMIT) notes.push(`covered-text: ${todo.length} texts can be reached by a cover, only the first ${LIMIT} were hit-tested`);
+    if (modal) notes.push('covered-text: a modal dialog is open, so only its own text was measured');
+    for (const [p, detail] of found) add('covered-text', p, detail);
   });
 
   /* ---- result ---- */

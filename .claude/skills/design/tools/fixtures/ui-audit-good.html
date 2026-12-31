@@ -23,6 +23,15 @@
   .stat { font-size: 32px; line-height: 1.2; white-space: nowrap; }
   td { font-variant-numeric: tabular-nums; padding: 4px 12px 4px 0; }
   @media (pointer: coarse) { nav a { width: 44px; height: 44px; } .btn { height: 44px; } }
+  .strip { overflow: hidden; width: 100vw; margin-left: -16px; white-space: nowrap; }
+  .strip p { display: inline-block; margin: 0; min-width: 1800px; transform: translateX(-40px); }
+  .scroller { overflow-x: auto; margin: 16px -12px 0; white-space: nowrap; }
+  .scroller p { margin: 0; min-width: 1800px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .veil { position: relative; min-height: 48px; }
+  .veil > span, .veil > a { position: absolute; inset: 0; }
+  .notice { position: fixed; left: 16px; right: 16px; bottom: 16px; background: #fff; border: 1px solid #bbb; border-radius: 12px; padding: 16px; }
+  .sticky { position: sticky; top: 0; background: #fff; padding: 12px; z-index: 1; }
 </style>
 </head>
 <body>
@@ -54,5 +63,23 @@
 </div>
 
 <table><tr><td>Rent</td><td>1,234.50</td></tr><tr><td>Power</td><td>98.10</td></tr></table>
+
+<!-- Look-alikes that are not faults: each one is here because a simpler measurement would report it. -->
+<img alt="" style="display:none">
+<img alt="" hidden src="no-such-picture.png">
+<img alt="Blue square" width="24" height="24" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%2336c'/%3E%3C/svg%3E">
+<div class="strip"><p>A marquee line that is long enough to leave the screen on the left and on the right side, again and again, without an end.</p></div>
+<div class="scroller"><p>A wide row that the reader scrolls sideways, with running text that starts close to the edge of the screen on purpose.</p></div>
+<p style="font-size:40px;margin:16px -12px;line-height:1.2">Display type runs wide</p>
+<div class="veil"><p>A card with a see-through link over all of it.</p><a href="#card" aria-label="Open the card"></a></div>
+<div class="veil"><p>Text under a see-through decoration layer.</p><span style="pointer-events:none;background:linear-gradient(transparent,transparent)"></span></div>
+<a class="sr-only" href="#note">Skip to the note field further down on this page</a>
+<div class="sticky">A sticky heading the page scrolls under</div>
+<p>The text below a sticky heading stays readable.</p>
+<div style="height:3000px"></div>
+<p>The last paragraph, far down the page, is readable too.</p>
+<img loading="lazy" alt="A picture far down the page" width="40" height="40" src="no-such-picture-lazy.png" style="margin-top:9000px">
+<dialog><p>A closed dialog covers nothing.</p></dialog>
+<section class="notice" aria-label="Cookies"><p style="margin:0 0 12px">We use only the cookies that keep this page working.</p><button class="btn" type="button">Accept</button></section>
 </body>
 </html>
