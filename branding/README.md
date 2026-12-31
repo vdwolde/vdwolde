@@ -5,7 +5,7 @@ this page points to them. Keep it up to date when such a file is added, moved or
 
 ## Instructions
 
-- Brand Guide v1.3: `branding/vdwolde/` in the Development Base owns every colour, size and rule
+- Brand Guide v1.7: `branding/vdwolde/` in the Development Base owns every colour, size and rule
 
 ## Images
 

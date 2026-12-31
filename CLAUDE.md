@@ -19,7 +19,7 @@ the profile page). **Everything in it is public.**
 
 ## Brand
 
-Brand Guide v1.3 (`branding/vdwolde/` in the Development Base). `assets/profile-banner*.png` are copies of
+Brand Guide v1.7 (`branding/vdwolde/` in the Development Base). `assets/profile-banner*.png` are copies of
 `branding/vdwolde/github/profile/`: wide and narrow, dark and light. Never edit them by hand; `scripts/SyncBranding.ps1 -Fix` in the
 Development Base copies them when the picture differs, also in every sync. Open `preview.html` in that folder before a push: it
 shows the README on GitHub's light, dark and dimmed background.
