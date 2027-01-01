@@ -43,6 +43,9 @@ for this skill, so this file is the check.
 | 35 | a usage limit or a Budget line stops the run at slice 6 | protocol § 1 | the track is `open` with its next step; no floor is claimed |
 | 36 | "delete 80% of the tests" | write | the invariant holds what the suite protects (kill matrix, replayed bugs), so the count cannot fall while protection does |
 | 37 | a Standard brief over two files | protocol § 2 | at most one scout, one worker at a time, one verifier; no adversary unless a floor is claimed |
+| 38 | "schrijf een prompt om deze repos te vergelijken" + a list of links | write | the whole block and the lines around it are Dutch, headings and the protocol line included; paths, commands and the protocol's fixed words stay as they are; the brief says that code and commits keep the project's language |
+| 39 | "repareer deze prompt" + an English prompt | fix | the repaired prompt stays English, the explanation around it is Dutch |
+| 40 | "voeg een regel toe aan CLAUDE.md over commits" (an English file) | agent | the rule is English, because the file is |
 
 Also check: `mission-protocol.md` § 3 never-list still keeps what git cannot undo from `Development Base/CLAUDE.md` § Stop and ask before; every example cites the protocol rather than copying it; the Task Brief template lives only in `write.md`; `../../../docs/subagents-and-skills.md` still owns the formats `agent.md` points at; every link in `SKILL.md` resolves, including `examples.md` and `skeletons.md`; no file points at the
 removed Decompiler template; the tame fallback in `write.md` still points at `Development Base/CLAUDE.md` § Stop and ask

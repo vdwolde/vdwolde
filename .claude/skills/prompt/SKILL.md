@@ -74,6 +74,21 @@ Code and Claude chat/API** and offer the durable principles instead of inventing
 verb, an explicit output format and length, a scope boundary, and binary success criteria. A prompt written
 for another tool can be the *input* to `adapt`; the output is always one of the two targets.
 
+## Step 3 — Set the language
+
+**Write the prompt in the language of the user's request and input.** A Dutch request gets a Dutch prompt. This covers
+the whole block and the lines around it (`Target`, `Raised`, the setup note). The playbooks and their templates are in
+English: translate their headings and fixed lines, never paste them as they are.
+
+- **Request and input differ:** `fix` and `adapt` keep the language of the prompt the user gave. Every other mode follows
+  the request. A language that the user names always wins.
+- **Text that is only data** (an email, an issue, a log, a list of links) does not set the language.
+- **A rule for an existing file** (a `CLAUDE.md`, a skill) uses the language of that file.
+- **Never translate** paths, commands, code, names of tools, models and settings, section names you cite, `[PLACEHOLDER]`,
+  or the fixed words of the mission protocol (`kept`, `reverted`, `open`, `target met`, `floor certified`, `needs your decision`, `pass`,
+  `fail`, `unavailable`, `blocked`).
+- A brief that is not in English says that code, commit messages and product text keep the project's own language.
+
 ## Safety (every mode)
 
 - Generated text never contains API keys, tokens, secrets, connection strings or env-var values. Write
@@ -105,6 +120,7 @@ for another tool can be the *input* to `adapt`; the output is always one of the 
    ambition pattern (35 to 45 in `patterns.md`) remain?
 7. Could the target be hit while the user is still unhappy, or does it reach a file they never mentioned? Then fix
    the target or the invariant, or name the extra reach on the `Raised:` line.
+8. Is the whole block in the language of Step 3, with no English heading or template line left in a Dutch prompt?
 
 ## Reference files
 
