@@ -632,7 +632,11 @@
                             <Setter TargetName="Rim" Property="Tag" Value="{StaticResource VdW.RadiusOverlay}"/>
                             <Setter TargetName="FocusLine" Property="CornerRadius" Value="20"/>
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.HoverEdge}"/><Setter TargetName="Edge" Property="Background" Value="{DynamicResource VdW.FieldHover}"/></Trigger>
+                        <!-- Hover adds light, but not where the field cannot change or already says more (focus, an error). -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="IsKeyboardFocused" Value="False"/><Condition Property="IsReadOnly" Value="False"/><Condition Property="Validation.HasError" Value="False"/></MultiTrigger.Conditions>
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.HoverEdge}"/><Setter TargetName="Edge" Property="Background" Value="{DynamicResource VdW.FieldHover}"/>
+                        </MultiTrigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
                             <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.SignalRing}"/>
@@ -912,7 +916,11 @@
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.HoverEdge}"/><Setter TargetName="Edge" Property="Background" Value="{DynamicResource VdW.FieldHover}"/></Trigger>
+                        <!-- Hover adds light, but not where the field cannot change or already says more (focus, an error). -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="IsKeyboardFocusWithin" Value="False"/><Condition Property="Validation.HasError" Value="False"/></MultiTrigger.Conditions>
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.HoverEdge}"/><Setter TargetName="Edge" Property="Background" Value="{DynamicResource VdW.FieldHover}"/>
+                        </MultiTrigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
                             <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource VdW.SignalRing}"/>

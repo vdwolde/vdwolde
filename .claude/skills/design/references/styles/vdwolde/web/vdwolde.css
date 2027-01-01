@@ -199,7 +199,8 @@ code, kbd, pre, .vdw-code { font: var(--type-code); }
 @media (forced-colors: active) { .vdw-field > select { appearance: auto; background-image: none; } }
 .vdw-field > :is(input, textarea)::placeholder { color: var(--text-subtle); opacity: 1; }
 @media (hover: hover) {
-  .vdw-field > :is(input, select, textarea):hover { border-color: var(--text-muted); background-color: var(--field-hover); }
+  /* Not where the field cannot change or already says more: focus, an error. */
+  .vdw-field > :is(input, select, textarea):hover:not(:focus-visible, :disabled, [readonly], [aria-invalid="true"]) { border-color: var(--text-muted); background-color: var(--field-hover); }
 }
 /* The transparent outline shows in a Windows contrast theme, where box shadows are gone. */
 .vdw-field > :is(input, select, textarea):focus-visible {
