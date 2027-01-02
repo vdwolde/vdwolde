@@ -40,7 +40,8 @@ suggestions trade against correctness (caches, shortcuts) so the user chooses.
 
 First the confirmed findings, then the route (`SKILL.md` § Reach the target). The referee is the captured output of each path
 you touch; the baseline is the median of 5 runs, quiet machine. After each kept step, profile again: the slowest thing has
-changed. The floor here is the same unavoidable work without the app around it, measured on the same machine.
+changed. Guard a removed cost with a test that counts it (queries, requests, renders, reads), never one that times it.
+The floor here is the same unavoidable work without the app around it, measured on the same machine.
 
 ## Next
 

@@ -39,6 +39,8 @@
 - Test overrides targeting the wrong dependency.
 - `allow_origins=["*"]` combined with credentialed CORS.
 - Missing request validation for write endpoints.
+- A request model without `extra="forbid"`: Pydantic drops an unknown key, so a misspelled field silently
+  becomes its default.
 
 ### Suggested
 

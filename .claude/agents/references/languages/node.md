@@ -12,7 +12,9 @@ safety and async correctness.
 - **Static or file-serving routes** without a path-traversal guard (`path.resolve` then `realpath`, then check
   the prefix).
 - **Validation at every boundary**: request bodies, query, params and headers go through a schema (Fastify's
-  JSON schema or zod). Every gate is enforced on the server; a client check is not a boundary.
+  JSON schema or zod). Every gate is enforced on the server; a client check is not a boundary. An unknown key is
+  refused, not dropped, or a misspelled field silently becomes its default: `z.strictObject` instead of `z.object`; in
+  Fastify `additionalProperties: false` **and** Ajv `removeAdditional: false` (its default `true` drops the key).
 - **SQL**: parameterised statements only (`db.prepare('… ?').run(value)`); never a template literal with input.
 - **Secrets** read through one config module, never hardcoded, never in logs. **PII** pseudonymised at the
   logger, not at each call site.

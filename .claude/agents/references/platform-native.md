@@ -1,7 +1,7 @@
 # Platform-native lookup — does the platform already do this?
 
 Read by the `design` lens when it tags a finding `native:`, and by anyone climbing rung 4 of
-`CLAUDE.md` § Coding principles ("does a native platform feature cover it?"). Not loaded up
+`CLAUDE.md` § Coding principles ("the platform does it"). Not loaded up
 front. Each row: what people hand-roll or import a library for → what the platform ships.
 
 **Check browser support before recommending a web row.** The Support column is Baseline status from the

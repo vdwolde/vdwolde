@@ -1630,17 +1630,18 @@ const BASE_BY_PATH = [
 ];
 // The sections of the base CLAUDE.md for these lenses and files, whole, plus an index of the ones left out (with their line
 // ranges) so a reviewer can read any of them with Read when its files fall under it. A section moved to .claude/docs/ keeps
-// its heading in CLAUDE.md with a summary and a link; the full section of the same title is taken from that file instead.
+// its heading in CLAUDE.md with a summary and the doc's name (`windows.md`); the full section of the same title is taken from that file instead.
 function fullSection(baseDir, h, rows) {
   const stub = rows.slice(h.start, h.end).join('\n').trimEnd();
-  const m = /\]\(\.claude\/docs\/([\w.-]+\.md)\)/.exec(stub);
-  if (!m) return stub;
-  const doc = (readText(path.join(baseDir, '.claude', 'docs', m[1])) || '').split(/\r?\n/);
-  const at = doc.findIndex((l) => l.trim() === `## ${h.title}`);
-  if (at < 0) return stub;
-  let end = doc.findIndex((l, i) => i > at && /^## /.test(l));
-  if (end < 0) end = doc.length;
-  return doc.slice(at, end).join('\n').trimEnd();
+  for (const [, name] of stub.matchAll(/`([\w-]+\.md)`/g)) {
+    const doc = (readText(path.join(baseDir, '.claude', 'docs', name)) || '').split(/\r?\n/);
+    const at = doc.findIndex((l) => l.trim() === `## ${h.title}`);
+    if (at < 0) continue;
+    let end = doc.findIndex((l, i) => i > at && /^## /.test(l));
+    if (end < 0) end = doc.length;
+    return doc.slice(at, end).join('\n').trimEnd();
+  }
+  return stub;
 }
 function baseRules(baseFile, lenses, files) {
   const text = readText(baseFile) || '';
@@ -2883,7 +2884,7 @@ function selfTest() {
         try {
           fs.mkdirSync(path.join(b, 'Projects', 'X'), { recursive: true }); fs.mkdirSync(path.join(b, '.claude'), { recursive: true });
           fs.writeFileSync(path.join(b, '.claude', 'projects.json'), '{}');
-          fs.writeFileSync(path.join(b, 'CLAUDE.md'), '# Base\n\n## Hard rules — start here\nHR-TEXT\n\n## Docs-first\nDOCS-TEXT\n\n## Windows dev-machine hygiene\nWIN-STUB, see [windows.md](.claude/docs/windows.md)\n\n## Syncing two machines\nSYNC-TEXT\n');
+          fs.writeFileSync(path.join(b, 'CLAUDE.md'), '# Base\n\n## Hard rules — start here\nHR-TEXT\n\n## Docs-first\nDOCS-TEXT\n\n## Windows dev-machine hygiene\nWIN-STUB for `README.md`. Read `windows.md`\n\n## Syncing two machines\nSYNC-TEXT\n');
           fs.mkdirSync(path.join(b, '.claude', 'docs'), { recursive: true });
           fs.writeFileSync(path.join(b, '.claude', 'docs', 'windows.md'), '# W\n\n## One-click launchers\nLAUNCH-TEXT\n\n## Windows dev-machine hygiene\nWIN-TEXT\n');
           fs.writeFileSync(path.join(b, 'Projects', 'X', 'CLAUDE.md'), '# X\nPROJECT-TEXT\n');
@@ -2900,6 +2901,14 @@ function selfTest() {
           assert.match(self, /also the Development Base rules/); assert.equal((self.match(/HR-TEXT/g) || []).length, 1, 'the base is not inlined twice');
           assert.match(inlineRules(tmp, b, {}, ['correctness'], { shared: false, langs: false }).join('\n'), /No CLAUDE\.md found/, 'a project outside the base with no CLAUDE.md says so');
         } finally { fs.rmSync(b, { recursive: true, force: true }); }
+      });
+      ok('the real base: every doc that CLAUDE.md names exists, and a moved section comes back whole', () => {
+        const b = findBase(path.dirname(fileURLToPath(import.meta.url)));
+        if (!b) return; // the tool runs without the base
+        const named = [...readText(path.join(b, 'CLAUDE.md')).matchAll(/Read\s+`([\w-]+\.md)`/g)].map((m) => m[1]);
+        assert.deepEqual(named.filter((n) => !fs.existsSync(path.join(b, '.claude', 'docs', n))), []);
+        const { text } = baseRules(path.join(b, 'CLAUDE.md'), ['docs'], [{ file: 'scripts/Sync.ps1' }]);
+        for (const title of ['Windows dev-machine hygiene', 'Syncing two machines', 'Docs-first']) assert.ok(text.split(`## ${title}\n`)[1].split('\n## ')[0].length > 2000, `${title} is only the summary`);
       });
       ok('briefs are self-contained and carry only the shared sections addressed to the unit', () => {
         cmdRun(tmp, ['init', ...base, '--fresh']);

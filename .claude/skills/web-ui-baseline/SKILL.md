@@ -11,8 +11,8 @@ the one-line rule (hard rule 13) and a stub.
 Every React web project on this machine builds its UI on **Tailwind CSS v4 +
 shadcn/ui on Base UI** — not Radix, not React Aria, and not a hand-rolled component layer per
 project. This is a standing decision, not a per-project choice each new build re-argues; the
-shadcn dependency set below is pre-justified under root CLAUDE.md § Minimal dependencies' "justifiable in one
-sentence" rule by this section existing.
+shadcn dependency set below is pre-justified under root CLAUDE.md § Minimal dependencies' "justify every added
+dependency in one sentence" rule by this section existing.
 
 - **Base:** `base` (Base UI), matching the one headless library already in use on this machine
   (`projects/Website Builder/app/modules/website-cloner/`). Never Radix, never React Aria — `asChild`

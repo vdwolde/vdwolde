@@ -37,6 +37,7 @@ several areas or a whole codebase. The verifier is the one role that never shrin
 dispatch subagents, do the slices yourself, re-run every check from a clean shell in place of the verifier, and mark
 each result `self-verified` in the report.
 
+- **One first.** Before several workers, or a long batch, get one new brief or command: run one and read its result.
 - **Findings are leads, not facts.** A worker reproduces a lead before acting on it, and reports `rejected`
   with the evidence when it does not hold.
 - **Nobody grades their own work.** The verifier is always a different agent from the worker.
@@ -109,11 +110,13 @@ is worth keeping in the project becomes its own slice later.
    of `~/.claude/agents/references/lenses/performance.md` § How to measure (work done, nothing failed, limit named).
 3. **The referee.** Build what the brief names from the unchanged code. Capture every oracle twice; the two
    captures must be identical. If they differ, make the capture deterministic (clock, seed, ports, data,
-   ordering); never add a tolerance. Put a hash manifest of the referee files in the ledger. From here on the
-   referee is frozen: no slice edits it.
+   ordering); never add a tolerance. A capture holds what a caller can see: return value, error type and text, changed
+   arguments, output, files written. Then plant one known break in a scratch copy: a referee that stays green proves
+   nothing. Put a hash manifest in the ledger of the referee files and of what decides which checks run (test runner
+   config, test scripts, `tsconfig`, lint config). From here on the referee is frozen: no slice edits it.
 4. **Gates.** Run the brief's gates on the unchanged code and record what already fails (the known-failing
    list). A failure that exists before the first slice is recorded, never silently fixed, and never counted
-   against a slice.
+   against a slice. Compare a test gate by case and count: a new failing case, fewer cases run, or no count is a `fail`.
 5. **Floors.** Run the lower-bound experiment of every metric (§ 7, or the brief's), so you know the gap.
 6. **Holdout.** If the work optimises against a set (mutants, fixtures, eval inputs, sample files), split it
    with a fixed seed into a training set (to choose) and a sealed holdout that only you read, for the verdict.
@@ -156,7 +159,8 @@ attempt another certificate until a lead that the rejection named has been tried
 - No deleting, skipping, weakening or loosening a test or an assertion to get green. Skip, xfail, retries and
   quarantine markers are banned; a skipped test counts as present and failing.
 - Moved code is not deleted code. Code moved into tests, fixtures, config, JSON or YAML, generated or vendored
-  files, docs or a new dependency still counts. Reformatting and joining lines are not cuts.
+  files, docs or a new dependency still counts. Reformatting and joining lines are not cuts. Nor are
+  deleted comments or docstrings, code packed into strings or an encoded table, and a home-made mini-language.
 - A result is judged by the frozen referee, never by a check the slice itself wrote.
 - Asking a model or a system to do less (fewer sections, a cheaper model, shorter output, less data) is a
   change to the invariant, not a gain.

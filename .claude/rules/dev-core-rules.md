@@ -96,33 +96,20 @@ you use a question dialog, still end the text with the block.
 
 ### Stop and ask before
 
-The warnings scattered through this file, such as a high-blast-radius OS
-change, are instances of one convention, named once here. Because every project is its own separate git
-repo (§ Git), each project's own `CLAUDE.md` carries its own copy of the list that applies to
-it rather than linking back to this file — this is the source text to copy from, not a single
-runtime link. An agent should pause and ask before:
+Each project's own `CLAUDE.md` carries a copy of the list that applies to it; this is the source text. Pause and
+ask before:
 
 - Deleting any file.
 - Adding or removing a dependency.
 - Changing a database schema or migration.
 - Touching anything outside the stated scope.
-- Taking an irreversible or high-blast-radius action (§ Security defaults) not already covered
-  by an explicit, pre-approved instruction.
-- Running `git commit`, `git push`, or opening a PR. **Never commit or push on your own** —
-  stage nothing, commit nothing, push nothing unless the user asks for it in that same turn.
-  Finishing a task means the working tree is left clean-but-uncommitted, with a summary of
-  what changed. This doesn't apply to a script the user runs themselves (e.g.
-  `scripts/CreateNewProject.ps1`, `scripts/SyncProjects.ps1`) — that's the user committing, not an
-  agent doing it unasked. It also doesn't apply to `/code --commit`, which is a review
-  *scope* ("review the diff about to be committed"), not an instruction to commit.
-- **Running `/code`, `/code-review` (including `ultra`), `/security-review`, `/simplify`, or
-  `/design polish`, `/design overhaul` or any `/design` audit/critique.** They have fired unprompted at the end of
-  routine tasks — they're heavy, multi-subagent, token-intensive
-  skills (§ Context economy), not a free finishing touch. **Never run one of these just
-  because a change is "done"** — not after writing code, not after a build succeeds, not as
-  a self-imposed quality gate. Run one only when the user's own message in that turn asks
-  for a review, audit, or critique by name. A project's `CLAUDE.md`/`.claude/REVIEW.md`
-  naming a quality-gate command documents *which* command to reach for when asked — it is
-  never standing authorization to run it unprompted; any project doc phrased as "after any
-  change, run X" is wrong and should be corrected to match this rule. `/prompt` and
-  `/content` are unaffected — they're not review passes.
+- Taking an irreversible or high-blast-radius action (§ Security defaults) not already covered by an explicit,
+  pre-approved instruction.
+- Running `git commit`, `git push`, or opening a PR. **Never commit or push on your own:** stage, commit and push
+  nothing unless the user asks for it in that same turn. Finish with the work uncommitted and a summary of what
+  changed. A script that the user runs (`scripts/SyncProjects.ps1`) is the user committing; `/code --commit` names a
+  review *scope*, not an instruction to commit.
+- **Running a review pass** (hard rule 11, also `/code-review ultra` and any `/design` audit/critique). **Never run one
+  because a change is "done".** Run one only when the user's own message in that turn asks for a review, audit, or
+  critique by name. A project doc that names a quality-gate command says *which* one to use when asked; one that says
+  "after any change, run X" is wrong and gets corrected. `/prompt` and `/content` are not review passes.
